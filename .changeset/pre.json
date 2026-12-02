@@ -50,6 +50,7 @@
     "location-condition-target",
     "negative-unit-scaling",
     "new-card-from-energy-dashboard",
-    "readme-canonical-docs"
+    "readme-canonical-docs",
+    "solar-hidden-below-tolerance"
   ]
 }
