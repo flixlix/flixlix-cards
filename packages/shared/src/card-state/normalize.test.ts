@@ -334,4 +334,18 @@ describe("presence", () => {
     );
     expect(presence.grid).toBe(true);
   });
+
+  test.each<[number, boolean]>([
+    [1, false],
+    [49, false],
+    [51, true],
+  ])("solar at %s W with a 50 W tolerance and display_zero off is drawn: %s", (total, drawn) => {
+    const { presence } = normalize(
+      input({
+        solar: { entity: "sensor.solar", display_zero: false, display_zero_tolerance: 50 },
+      }),
+      readings({ solar: { total, secondary: 0 } })
+    );
+    expect(presence.solar).toBe(drawn);
+  });
 });
