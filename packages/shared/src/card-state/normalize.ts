@@ -180,7 +180,9 @@ const presenceOf = (
   const { entities } = input.config;
   return {
     grid: hasEntity(entities.grid) && shownWithTotals(entities.grid, nodes.toleratedGrid),
-    solar: hasEntity(entities.solar) && (entities.solar?.display_zero !== false || nodes.solar > 0),
+    solar:
+      hasEntity(entities.solar) &&
+      (entities.solar?.display_zero !== false || nodes.toleratedSolar > 0),
     battery: hasEntity(entities.battery) && shownWithTotals(entities.battery, nodes.battery),
     individuals: individuals.map((total, index) =>
       individualShown(input, entities.individual?.[index], total)
