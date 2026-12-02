@@ -1,5 +1,11 @@
 # energy-flow-card-plus
 
+## 0.5.2-beta.5
+
+### Patch Changes
+
+- **Fix:** With `display_zero: false`, the solar circle now hides when production is below `display_zero_tolerance`, instead of staying visible at 0 W. ([#557](https://github.com/flixlix/flixlix-cards/pull/557))
+
 ## 0.5.2-beta.4
 
 ### Patch Changes
