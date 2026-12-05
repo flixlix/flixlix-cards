@@ -104,7 +104,7 @@ export const lineDuration = (secondsPerReferenceLine: number, lengthPixels: numb
   secondsPerReferenceLine * Math.sqrt(lengthPixels / REFERENCE_LINE_LENGTH);
 
 /** Lines with nothing flowing are hidden, greyed out or faded per `display_zero_lines`. */
-const zeroLine = (config: FlowCardPlusConfig, value: number, visible: boolean) => {
+export const zeroLine = (config: FlowCardPlusConfig, value: number, visible: boolean) => {
   const mode = config.display_zero_lines?.mode;
   if (value > 0 || mode === undefined || mode === "show") {
     return { visible, lineClass: "" };
