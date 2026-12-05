@@ -161,6 +161,9 @@
     "connect_to_none": "Ingen (ingen linje)",
     "energy_entities": "Vælger live / periode",
     "views": "Visninger",
-    "default_view": "Åbner med"
+    "default_view": "Åbner med",
+    "solar_second_entity": "Anden enhed",
+    "name_solar_first_entity": "Navn på første enhed",
+    "name_solar_second_entity": "Navn på anden enhed"
   }
 }

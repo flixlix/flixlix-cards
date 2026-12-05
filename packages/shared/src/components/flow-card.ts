@@ -16,6 +16,7 @@ import { individualElement } from "./individual-element";
 import { cardButtonsElement } from "./misc/card-buttons";
 import { nonFossilElement } from "./non-fossil";
 import { solarElement } from "./solar";
+import { solarStringsElement } from "./solar-strings";
 import { spacer } from "./spacer";
 
 type RowContext = { main: CardMainContext; config: FlowCardPlusConfig; cardState: ReadyCardState };
@@ -28,6 +29,18 @@ const rowGap = html`<div class="row-gap"></div>`;
 
 const gridColumn = (layout: CardLayout, content: TemplateResult) =>
   layout.hasGridColumn ? content : nothing;
+
+/** Two PV systems above the solar node, in the same columns as the top row. */
+const solarStringsRow = ({ main, config, cardState }: RowContext) => {
+  const { nodes, layout, animate } = cardState;
+  if (!nodes.solar.has || !nodes.solar.strings) {
+    return nothing;
+  }
+  return html`<div class="row">
+    ${gridColumn(layout, spacer)} ${solarStringsElement(main, config, nodes.solar.strings, animate)}
+    ${spacer} ${layout.hasRightIndividual ? spacer : nothing}
+  </div>`;
+};
 
 /** Non-fossil, solar and the top individual slots. */
 const topRow = ({ main, config, cardState }: RowContext) => {
@@ -126,8 +139,8 @@ export const flowCard = (
         id=${contentId}
         style="--optical-shift: ${cardState.layout.opticalShift}; ${config.style_card_content ?? ""}"
       >
-        ${topRow(rows)} ${cardState.layout.showTopRow ? rowGap : nothing} ${middleRow(rows)}
-        ${cardState.layout.showBottomRow ? rowGap : nothing} ${bottomRow(rows)}
+        ${solarStringsRow(rows)} ${topRow(rows)} ${cardState.layout.showTopRow ? rowGap : nothing}
+        ${middleRow(rows)} ${cardState.layout.showBottomRow ? rowGap : nothing} ${bottomRow(rows)}
         ${flowElement(cardState, config, flowLayout)}
       </div>
       ${cardButtonsElement(main, config, hass)}

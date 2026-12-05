@@ -1313,3 +1313,66 @@ describe("custom CSS", () => {
     expect(colorOf(root, "#home-icon")).not.toBe("rgb(255, 0, 0)");
   });
 });
+
+const mountTwoSystems = async (states: Record<string, string>, solar: object = {}) =>
+  mountCard(
+    PowerFlowCardPlus,
+    {
+      type: "custom:power-flow-card-plus",
+      clickable_entities: true,
+      entities: {
+        grid: { entity: "sensor.grid" },
+        solar: { entity: "sensor.roof", solar_second_entity: "sensor.garage", ...solar },
+      },
+    },
+    fakeHass({ states: { "sensor.grid": "0", ...states } })
+  );
+
+const textsOf = (root: ShadowRoot, selector: string) =>
+  [...root.querySelectorAll(selector)].map((element) =>
+    element.textContent?.replace(/\s+/g, " ").trim()
+  );
+
+describe("two PV systems", () => {
+  test("shows each system and their sum in the solar node", async () => {
+    const { root, text } = await mountTwoSystems(
+      { "sensor.roof": "300", "sensor.garage": "200" },
+      { name_solar_second_entity: "Garage" }
+    );
+    expect(textsOf(root, ".solar-string")).toEqual(["PV 1 300 W", "Garage 200 W"]);
+    expect(text(".circle-container.solar span.solar")).toBe("500 W");
+    expect(root.querySelectorAll(".solar-string-lines svg.flow-dot")).toHaveLength(2);
+    expectDotsOnLines(root);
+  });
+
+  test("a system drawing standby power does not reduce the other", async () => {
+    const { root, text } = await mountTwoSystems({ "sensor.roof": "300", "sensor.garage": "-20" });
+    expect(textsOf(root, ".solar-string-value")).toEqual(["300 W", "0 W"]);
+    expect(text(".circle-container.solar span.solar")).toBe("300 W");
+    expect(root.querySelectorAll(".solar-string-lines svg.flow-dot")).toHaveLength(1);
+  });
+
+  test("follows invert_state", async () => {
+    const { root } = await mountTwoSystems(
+      { "sensor.roof": "-300", "sensor.garage": "-200" },
+      { invert_state: true }
+    );
+    expect(textsOf(root, ".solar-string-value")).toEqual(["300 W", "200 W"]);
+  });
+
+  test("updates when only the second system changes", async () => {
+    const mounted = await mountTwoSystems({ "sensor.roof": "300", "sensor.garage": "200" });
+    await mounted.setHass(
+      fakeHass({ states: { "sensor.grid": "0", "sensor.roof": "300", "sensor.garage": "400" } })
+    );
+    expect(textsOf(mounted.root, ".solar-string-value")).toEqual(["300 W", "400 W"]);
+  });
+
+  test("a tap on a system opens its entity", async () => {
+    const { card, root } = await mountTwoSystems({ "sensor.roof": "300", "sensor.garage": "200" });
+    const events = recordHaEvents(card);
+    const second = root.querySelectorAll<HTMLElement>(".solar-string")[1];
+    await userEvent.click(second!);
+    expect(events).toEqual([{ type: "hass-more-info", detail: { entityId: "sensor.garage" } }]);
+  });
+});
