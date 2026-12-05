@@ -584,6 +584,24 @@ const SOLAR_OPTIONS: OptionRow[] = [
       "Override the label. A list of name parts (area, device, entity, floor, text) composes it from the registries (Home Assistant 2026.4+).",
   },
   { name: "icon", type: "string", default: "mdi:solar-power", description: "Solar circle icon." },
+  {
+    name: "solar_second_entity",
+    type: "string",
+    description:
+      "Power Flow Card Plus only. Second PV system, added to entity and shown with it above the solar circle.",
+  },
+  {
+    name: "name_solar_first_entity",
+    type: "string",
+    default: "PV 1",
+    description: "Label of entity while solar_second_entity is set.",
+  },
+  {
+    name: "name_solar_second_entity",
+    type: "string",
+    default: "PV 2",
+    description: "Label of solar_second_entity.",
+  },
   { name: "color", type: "string", description: "HEX color for solar circle, label and lines." },
   {
     name: "color_icon",

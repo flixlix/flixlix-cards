@@ -161,6 +161,9 @@
     "connect_to_none": "Нет (без линии)",
     "energy_entities": "Переключатель сейчас / период",
     "views": "Виды",
-    "default_view": "Открывается на"
+    "default_view": "Открывается на",
+    "solar_second_entity": "Вторая сущность",
+    "name_solar_first_entity": "Название первой сущности",
+    "name_solar_second_entity": "Название второй сущности"
   }
 }

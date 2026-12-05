@@ -22,6 +22,19 @@ const twoWay = (read: EntityReader, entity: string | ComboEntity | undefined): T
   };
 };
 
+/**
+ * Two PV systems added up, still signed. A system reading against the production direction (e.g.
+ * standby draw at night) counts as 0 instead of reducing the other one.
+ */
+const sumStrings = (strings: (number | null)[], invert: boolean): number | null => {
+  const available = strings.filter((value) => value !== null);
+  if (available.length === 0) {
+    return null;
+  }
+  const producing = invert ? Math.min : Math.max;
+  return available.reduce((sum, value) => sum + producing(value, 0), 0);
+};
+
 const solarReading = (hass: HomeAssistant, config: FlowCardPlusConfig, read: EntityReader) => {
   const solar = config.entities.solar;
   if (!solar?.entity) {
@@ -32,10 +45,14 @@ const solarReading = (hass: HomeAssistant, config: FlowCardPlusConfig, read: Ent
     solar.secondary_info?.sum_total && secondaryEntity
       ? Math.max(getEntityStateWatts(hass, secondaryEntity), 0)
       : 0;
-  const production = read(solar.entity);
+  const strings = solar.solar_second_entity
+    ? [read(solar.entity), read(solar.solar_second_entity)]
+    : undefined;
+  const production = strings ? sumStrings(strings, !!solar.invert_state) : read(solar.entity);
   return {
     total: production === null && !secondary ? null : (production ?? 0) + secondary,
     secondary,
+    strings,
   };
 };
 

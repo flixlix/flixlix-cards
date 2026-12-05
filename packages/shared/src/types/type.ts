@@ -189,7 +189,22 @@ export type GridObject = ActionConfigSet & {
   };
 };
 
+/** One of two PV systems feeding the solar node. */
+export type SolarString = {
+  entity: string;
+  name: string;
+  /** The formatted production. */
+  display: string;
+  /** Whether a dot runs along its line. */
+  flowing: boolean;
+  durationSeconds: number;
+  visible: boolean;
+  lineClass: string;
+};
+
 export type SolarObject = ActionConfigSet & {
+  /** Present only with a second PV system. */
+  strings?: SolarString[];
   entity: string | undefined;
   has: boolean;
   state: {
