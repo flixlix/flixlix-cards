@@ -171,6 +171,11 @@ export const styles = css`
     animation: pulse linear infinite;
     /* a pulse's length follows its power: grow and shrink it rather than snap */
     transition: stroke-dasharray 0.6s ease;
+    /*
+     * its own compositing layer: the moving dashes repaint every frame, and without a layer of
+     * their own each frame also re-rasters the house drawn under them
+     */
+    will-change: transform;
   }
 
   @keyframes pulse {
