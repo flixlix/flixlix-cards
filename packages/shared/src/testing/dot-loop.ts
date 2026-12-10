@@ -8,7 +8,9 @@ const centerOf = (element: Element | null) => {
 
 /**
  * How far on screen the flow dot matching `selector` travels in one loop, walking it in small
- * steps, and how many seconds the loop takes. Pauses the dot.
+ * steps up to just before it jumps back to the start, and how many seconds the loop takes. Pauses
+ * the dot. A last step at exactly the loop's end would count the jump back or not depending on how
+ * the time rounds.
  */
 export const dotLoop = (
   root: ShadowRoot,
@@ -23,7 +25,7 @@ export const dotLoop = (
   const duration = Number(animation.effect?.getTiming().duration);
   animation.pause();
   const points = Array.from({ length: steps + 1 }, (_, step) => {
-    animation.currentTime = (duration * step) / steps;
+    animation.currentTime = Math.min((duration * step) / steps, duration * (1 - 1e-6));
     return centerOf(dot.querySelector("circle"));
   });
   const pixels = points

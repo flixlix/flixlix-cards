@@ -50,7 +50,9 @@ const distance = (point: Point, { cx, cy }: Ring) => Math.hypot(point.x - cx, po
 const ROUNDING = 0.01;
 
 const ends = (layout: FlowLayout, connection: AuxiliaryConnection = "grid") => {
-  const { home, grid, solar, battery, rightTop, rightBottom, auxiliary } = layout;
+  const { home, grid, solar, battery, lowCarbon, leftTop, leftBottom, rightTop, rightBottom } =
+    layout;
+  const { auxiliary } = layout;
   return {
     solarToHome: [solar, home],
     solarToGrid: [solar, grid],
@@ -58,6 +60,9 @@ const ends = (layout: FlowLayout, connection: AuxiliaryConnection = "grid") => {
     gridToHome: [grid, home],
     batteryToHome: [battery, home],
     batteryToGrid: [battery, grid],
+    lowCarbonToGrid: [lowCarbon, grid],
+    leftTopToHome: [leftTop, home],
+    leftBottomToHome: [leftBottom, home],
     rightTopToHome: [rightTop, home],
     rightBottomToHome: [rightBottom, home],
     auxiliary: [auxiliary, connection === "battery" ? battery : grid],
@@ -70,6 +75,9 @@ const nodeSets = fc.record({
   battery: fc.boolean(),
   right: fc.boolean(),
   auxiliary: fc.boolean(),
+  lowCarbon: fc.boolean(),
+  leftTop: fc.boolean(),
+  leftBottom: fc.boolean(),
 });
 
 const connections = fc.constantFrom(...AUXILIARY_CONNECTIONS);
@@ -80,6 +88,9 @@ const axisOf = (nodes: { solar: boolean; battery: boolean }) => {
   const start = sample(flowPaths(layout, { hasBottomRow: nodes.battery }).gridToHome?.d ?? "")[0];
   return (start?.y ?? Number.NaN) - layout.home.cy;
 };
+
+const onAxis = (d: string | undefined, ring: Ring | undefined) =>
+  sample(d ?? "").every((point) => Math.abs(point.x - (ring?.cx ?? Number.NaN)) < ROUNDING);
 
 const startX = (line: { d: string } | undefined) => sample(line?.d ?? "")[0]?.x ?? Number.NaN;
 
@@ -207,6 +218,21 @@ describe("flow paths", () => {
       line("battery").every((point) => Math.abs(point.y - (auxiliary?.cy ?? 0)) < ROUNDING)
     ).toBe(true);
     expect(line("none")).toEqual([]);
+  });
+
+  test("the low-carbon line and the lines above and below the home run down their node's axis", () => {
+    const nodes = { grid: true, solar: true, battery: true, right: false };
+    const layout = nominalLayout(400, {
+      ...nodes,
+      lowCarbon: true,
+      leftTop: true,
+      leftBottom: true,
+    });
+    const paths = flowPaths(layout, { hasBottomRow: true });
+
+    expect(onAxis(paths.lowCarbonToGrid?.d, layout.lowCarbon)).toBe(true);
+    expect(onAxis(paths.leftTopToHome?.d, layout.leftTop)).toBe(true);
+    expect(onAxis(paths.leftBottomToHome?.d, layout.leftBottom)).toBe(true);
   });
 
   test("the auxiliary line waits for the node it connects to", () => {

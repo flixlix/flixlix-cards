@@ -103,15 +103,6 @@ const individualCircle = (
   });
 };
 
-type LeftKey = "left-top" | "left-bottom";
-type RightKey = "right-top" | "right-bottom";
-
-/** The left slots' lines, drawn from the device to the home inside their 80×30 boxes. */
-const leftLines: Record<LeftKey, string> = {
-  "left-top": "M40 -10 v50",
-  "left-bottom": "M40 40 v-40",
-};
-
 const dotPaths: Record<IndividualKey, string> = {
   "left-top": "individual-top",
   "left-bottom": "individual-bottom",
@@ -139,43 +130,20 @@ const individualDot = (
   });
 };
 
-type Parts = {
-  slot: IndividualSlot;
-  line: string;
-  label: TemplateResult;
-  circle: TemplateResult;
-  dot: TemplateResult | typeof nothing;
-};
+/** Room for the line between the circle and the home; the line itself is in the flow overlay. */
+const lineRoom = html`<div class="flow-line-box"></div>`;
 
-/** Where label, circle and line sit for each slot around the home. */
+type Parts = { label: TemplateResult; circle: TemplateResult; lineShown: boolean };
+
+/** Where label and circle sit for each slot around the home. */
 const layouts: Record<IndividualKey, (parts: Parts) => TemplateResult> = {
-  "left-top": ({ slot, line, label, circle, dot }) =>
+  "left-top": ({ label, circle, lineShown }) =>
     html`<div class="circle-container individual-top">
-      ${label} ${circle}
-      ${
-        slot.flow.visible
-          ? html`<div class="flow-line-box">
-              <svg width="80" height="30">
-                <path d="${line}" id="individual-top" class="${slot.flow.lineClass}" />
-              </svg>
-              ${dot}
-            </div>`
-          : nothing
-      }
+      ${label} ${circle} ${lineShown ? lineRoom : nothing}
     </div>`,
-  "left-bottom": ({ slot, line, label, circle, dot }) =>
+  "left-bottom": ({ label, circle }) =>
     html`<div class="circle-container individual-bottom bottom">
-      ${
-        slot.flow.visible
-          ? html`<div class="flow-line-box">
-              <svg width="80" height="30">
-                <path d="${line}" id="individual-bottom" class="${slot.flow.lineClass}" />
-              </svg>
-              ${dot}
-            </div>`
-          : html` <svg width="80" height="30"></svg> `
-      }
-      ${circle} ${label}
+      ${lineRoom} ${circle} ${label}
     </div>`,
   "right-top": ({ label, circle }) =>
     html`<div class="circle-container individual-top individual-right individual-right-top">
@@ -187,18 +155,29 @@ const layouts: Record<IndividualKey, (parts: Parts) => TemplateResult> = {
     </div>`,
 };
 
-/** The line from a right-column individual into the home; drawn in the card's flow overlay. */
-export const rightIndividualFlow = (
+/** The class that colours a slot's line and dot. */
+const lineClasses: Record<IndividualKey, string> = {
+  "left-top": "individual-top",
+  "left-bottom": "individual-bottom",
+  "right-top": "individual-right-top",
+  "right-bottom": "individual-right-bottom",
+};
+
+/**
+ * The line from an individual device into the home, drawn in the card's flow overlay. Dots on the
+ * left slots keep the radius they had in their own line box.
+ */
+export const individualFlow = (
   slot: IndividualSlot | undefined,
-  key: RightKey,
+  key: IndividualKey,
   line: FlowLine | undefined,
   { animate, scale, viewBox }: { animate: boolean; scale: number; viewBox: string }
 ) => {
   if (!slot?.flow.visible || !line) {
     return nothing;
   }
-  const id = key === "right-top" ? "individual-top-right-home" : "individual-bottom-right-home";
-  return html`<svg class="flow individual-${key}" id="${id}-flow" viewBox=${viewBox}>
+  const id = dotPaths[key];
+  return html`<svg class="flow ${lineClasses[key]}" id="${id}-flow" viewBox=${viewBox}>
       <path
         id=${id}
         class="${slot.flow.lineClass}"
@@ -206,26 +185,22 @@ export const rightIndividualFlow = (
         vector-effect="non-scaling-stroke"
       />
     </svg>
-    ${individualDot(slot, key, animate, scale)}`;
+    ${individualDot(slot, key, animate, key.startsWith("left") ? 1.75 : scale)}`;
 };
 
-/** An individual device in one of the four slots around the home, with its line to the home. */
+/** An individual device in one of the four slots around the home; its line is in the flow overlay. */
 export const individualElement = (
   main: CardMainContext,
   config: FlowCardPlusConfig,
   key: IndividualKey,
-  { slot, animate }: { slot: IndividualSlot | undefined; animate: boolean }
+  { slot }: { slot: IndividualSlot | undefined }
 ) => {
   if (!slot) {
     return spacer;
   }
-  // The right slots' lines are drawn in the card's flow overlay (`rightIndividualFlow`).
-  const line = key === "left-top" || key === "left-bottom" ? leftLines[key] : "";
   return layouts[key]({
-    slot,
-    line,
     label: html`<span class="label">${slot.node.name}</span>`,
     circle: individualCircle(main, config, slot.node, key),
-    dot: line ? individualDot(slot, key, animate, 1.75) : nothing,
+    lineShown: slot.flow.visible,
   });
 };
