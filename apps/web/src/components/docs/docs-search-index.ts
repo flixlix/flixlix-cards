@@ -374,6 +374,7 @@ function configOptions(
     ),
     make("unit_white_space", "Whitespace between value and unit.", "grid"),
     make("display_zero", "Show device when state is 0 / unavailable.", "individual"),
+    make("position", "Put an individual device in the top or the bottom row.", "individual"),
     make(
       "visibility",
       "Show an individual device only while conditions hold, e.g. the car is plugged in.",
