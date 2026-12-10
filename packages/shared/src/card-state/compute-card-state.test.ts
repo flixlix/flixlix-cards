@@ -3,6 +3,7 @@ import { CIRCLE_CIRCUMFERENCE } from "@flixlix-cards/shared/const/circle";
 import {
   type FlowCardPlusConfig,
   type FlowRateModel,
+  type IndividualPosition,
   type TemplatesObj,
 } from "@flixlix-cards/shared/types";
 import { type HomeAssistant, NumberFormat, TimeFormat } from "custom-card-helpers";
@@ -708,6 +709,11 @@ describe("flow durations", () => {
 const order = (state: ReadyCardState) =>
   state.nodes.individuals.map((individual) => individual.entity);
 
+const slotEntities = (individualSlots: ReadyCardState["individualSlots"]) =>
+  Object.fromEntries(
+    Object.entries(individualSlots).map(([name, slot]) => [name, slot?.node.entity])
+  );
+
 describe("individual device slots", () => {
   const four = config({
     entities: {
@@ -752,6 +758,80 @@ describe("individual device slots", () => {
       "sensor.c",
       "sensor.d",
     ]);
+  });
+
+  const positioned = (
+    positions: (IndividualPosition | undefined)[],
+    overrides: Partial<CardStateInput> = {}
+  ) =>
+    slots({
+      config: {
+        ...unsorted,
+        entities: {
+          individual: positions.map((position, index) => ({
+            entity: `sensor.${"abcd"[index]}`,
+            ...(position === undefined ? {} : { position }),
+          })),
+        },
+      },
+      ...overrides,
+    }).individualSlots;
+
+  test("position: a single device at the bottom leaves the top slot empty", () => {
+    expect(slotEntities(positioned(["bottom"]))).toEqual({
+      leftTop: undefined,
+      leftBottom: "sensor.a",
+      rightTop: undefined,
+      rightBottom: undefined,
+    });
+  });
+
+  test("position: devices with one take their row first, the others fill the rest in order", () => {
+    expect(slotEntities(positioned(["bottom", undefined, undefined, "top"]))).toEqual({
+      leftTop: "sensor.d",
+      leftBottom: "sensor.a",
+      rightTop: "sensor.b",
+      rightBottom: "sensor.c",
+    });
+  });
+
+  test("position: a device whose row is full takes the first free slot instead of hiding", () => {
+    expect(slotEntities(positioned(["top", "top", "top"]))).toEqual({
+      leftTop: "sensor.a",
+      leftBottom: "sensor.c",
+      rightTop: "sensor.b",
+      rightBottom: undefined,
+    });
+  });
+
+  test("position: narrow cards keep to the two left slots", () => {
+    expect(slotEntities(positioned(["top", "top"], { width: 358 }))).toEqual({
+      leftTop: "sensor.a",
+      leftBottom: "sensor.b",
+      rightTop: undefined,
+      rightBottom: undefined,
+    });
+  });
+
+  test("position: an unknown one counts as none", () => {
+    const unknownPosition: IndividualPosition = JSON.parse('"middle"');
+
+    expect(positioned([unknownPosition, "bottom"]).leftTop?.node.entity).toBe("sensor.a");
+  });
+
+  test("position: the device takes the colours of the slot it sits in", () => {
+    const cssVars = cssVarsFor({
+      entities: {
+        individual: [
+          { entity: "sensor.a", position: "bottom", display_zero: true },
+          { entity: "sensor.b", position: "bottom", display_zero: true, color: "#123456" },
+        ],
+      },
+    });
+
+    expect(cssVars["--individual-left-top-color"]).toBeUndefined();
+    expect(cssVars["--individual-left-bottom-color"]).toBe("#964cb5");
+    expect(cssVars["--individual-right-bottom-color"]).toBe("#123456");
   });
 });
 

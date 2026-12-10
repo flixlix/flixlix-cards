@@ -10,7 +10,9 @@ import {
   type SolarObject,
 } from "@flixlix-cards/shared/types";
 import { convertColorListToHex } from "@flixlix-cards/shared/utils/convert-color";
-import { type HomeRing } from "./types";
+import { type HomeRing, type ReadyCardState } from "./types";
+
+type IndividualSlots = ReadyCardState["individualSlots"];
 
 type CssVars = Record<`--${string}`, string>;
 
@@ -237,44 +239,47 @@ const lineVars = ({ grid }: StyledNodes, config: FlowCardPlusConfig) => {
   };
 };
 
-const INDIVIDUAL_SLOTS = ["left-top", "left-bottom", "right-top", "right-bottom"] as const;
-const INDIVIDUAL_COLORS = ["#d0cc5b", "#964cb5", "#b54c9d", "#5bd0cc"] as const;
+/** Each slot's CSS name and its default colour; a device takes the colour of the slot it sits in. */
+const INDIVIDUAL_SLOTS = [
+  ["leftTop", "left-top", "#d0cc5b"],
+  ["leftBottom", "left-bottom", "#964cb5"],
+  ["rightTop", "right-top", "#b54c9d"],
+  ["rightBottom", "right-bottom", "#5bd0cc"],
+] as const;
 
-const idleIndividualCircleVars = (shown: IndividualObject[], greyIdle: boolean): CssVars =>
-  Object.fromEntries(
-    shown.flatMap((individual, index) => {
-      const idle = isIdle(individual.state)
-        ? idleCircleColor(individual.field?.color_idle, greyIdle)
-        : undefined;
-      const slot = INDIVIDUAL_SLOTS[index] ?? "left-top";
-      return idle === undefined ? [] : [[`--circle-individual-${slot}-color`, idle]];
-    })
-  );
-
-const individualVars = (individuals: IndividualObject[], greyIdle: boolean): CssVars => {
-  const shown = individuals.filter((individual) => individual.has).slice(0, 4);
-  const colorVars: CssVars = Object.fromEntries(
-    shown.flatMap((individual, index) => {
-      const field: Partial<IndividualDeviceType> = individual.field ?? {};
-      const slot = INDIVIDUAL_SLOTS[index] ?? "left-top";
-      const defaultColor = INDIVIDUAL_COLORS[index] ?? "#d0cc5b";
-      const color = `var(--individual-${slot}-color)`;
-      return [
-        [
-          `--individual-${slot}-color`,
-          field.color === undefined ? defaultColor : cssColor(field.color, defaultColor),
-        ],
-        [`--icon-individual-${slot}-color`, field.color_icon !== false ? color : PRIMARY_TEXT],
-        [`--text-individual-${slot}-color`, field.color_value ? color : PRIMARY_TEXT],
-        [
-          `--secondary-text-individual-${slot}-color`,
-          field.secondary_info?.color_value ? color : PRIMARY_TEXT,
-        ],
-      ];
-    })
-  );
-  return { ...colorVars, ...idleIndividualCircleVars(shown, greyIdle) };
+const individualSlotVars = (
+  individual: IndividualObject,
+  slot: string,
+  defaultColor: string,
+  greyIdle: boolean
+): [`--${string}`, string][] => {
+  const field: Partial<IndividualDeviceType> = individual.field ?? {};
+  const color = `var(--individual-${slot}-color)`;
+  const idle = isIdle(individual.state) ? idleCircleColor(field.color_idle, greyIdle) : undefined;
+  return [
+    [
+      `--individual-${slot}-color`,
+      field.color === undefined ? defaultColor : cssColor(field.color, defaultColor),
+    ],
+    [`--icon-individual-${slot}-color`, field.color_icon !== false ? color : PRIMARY_TEXT],
+    [`--text-individual-${slot}-color`, field.color_value ? color : PRIMARY_TEXT],
+    [
+      `--secondary-text-individual-${slot}-color`,
+      field.secondary_info?.color_value ? color : PRIMARY_TEXT,
+    ],
+    ...(idle === undefined
+      ? []
+      : [[`--circle-individual-${slot}-color`, idle] satisfies [`--${string}`, string]]),
+  ];
 };
+
+const individualVars = (slots: IndividualSlots, greyIdle: boolean): CssVars =>
+  Object.fromEntries(
+    INDIVIDUAL_SLOTS.flatMap(([name, slot, defaultColor]) => {
+      const device = slots[name];
+      return device ? individualSlotVars(device.node, slot, defaultColor, greyIdle) : [];
+    })
+  );
 
 const AUXILIARY_COLOR = "#a1887f";
 
@@ -297,7 +302,7 @@ export const computeCssVars = (
   config: FlowCardPlusConfig,
   nodes: StyledNodes,
   largestHomeSource: HomeRing["largestSource"],
-  individuals: IndividualObject[]
+  individualSlots: IndividualSlots
 ): CssVars => {
   const { entities } = config;
   const greyIdle = greysIdleCircles(config);
@@ -309,7 +314,7 @@ export const computeCssVars = (
     ...batteryVars(nodes, entities, greyIdle),
     ...nonFossilAndHomeVars(nodes, entities, largestHomeSource),
     ...lineVars(nodes, config),
-    ...individualVars(individuals, greyIdle),
+    ...individualVars(individualSlots, greyIdle),
     ...auxiliaryVars(nodes, greyIdle),
   };
 };
