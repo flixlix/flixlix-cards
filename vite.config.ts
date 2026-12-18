@@ -110,6 +110,16 @@ export default defineConfig({
         rules: { "flixlix/no-unsupported-runtime-apis": "error" },
       },
       {
+        // Card styles reach the browser as written; the docs-only preview targets newer browsers.
+        files: ["packages/shared/src/**", "packages/flixlix-cards/*/src/**"],
+        excludeFiles: [
+          "**/*.test.ts",
+          "packages/shared/src/testing/**",
+          "packages/shared/src/preview/**",
+        ],
+        rules: { "flixlix/no-unsupported-css": "error" },
+      },
+      {
         // Cards watch their width through the shared WidthController, which owns the observer.
         files: ["packages/flixlix-cards/*/src/**"],
         excludeFiles: ["**/*.test.ts"],

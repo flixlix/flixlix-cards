@@ -14,6 +14,7 @@ import noSlicedSvg from "./rules/no-sliced-svg.js";
 import noNativeDateInput from "./rules/no-native-date-input.js";
 import noPacedKeyPoints from "./rules/no-paced-key-points.js";
 import noReactiveMutation from "./rules/no-reactive-mutation.js";
+import noUnsupportedCss from "./rules/no-unsupported-css.js";
 import noUnsupportedRuntimeApis from "./rules/no-unsupported-runtime-apis.js";
 
 export default definePlugin({
@@ -34,6 +35,7 @@ export default definePlugin({
     "no-native-date-input": noNativeDateInput,
     "no-paced-key-points": noPacedKeyPoints,
     "no-reactive-mutation": noReactiveMutation,
+    "no-unsupported-css": noUnsupportedCss,
     "no-unsupported-runtime-apis": noUnsupportedRuntimeApis,
   },
 });

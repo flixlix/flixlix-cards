@@ -114,7 +114,10 @@ export const viewSelectorStyles = css`
   .views button::before {
     content: "";
     position: absolute;
-    inset: 50% 0 auto;
+    top: 50%;
+    right: 0;
+    bottom: auto;
+    left: 0;
     height: max(100%, 44px);
     transform: translateY(-50%);
   }
@@ -127,7 +130,10 @@ export const viewSelectorStyles = css`
 
   .view-indicator {
     position: absolute;
-    inset: var(--view-inset);
+    top: var(--view-inset);
+    right: var(--view-inset);
+    bottom: var(--view-inset);
+    left: var(--view-inset);
     display: grid;
     grid-auto-flow: column;
     grid-auto-columns: 1fr;
