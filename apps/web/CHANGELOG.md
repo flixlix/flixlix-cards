@@ -1,5 +1,23 @@
 # @flixlix-cards/web
 
+## 1.2.1
+
+### Patch Changes
+
+- **Docs:** The guides show live cards instead of only text: a card picker, sensor moments you can switch, an `invert_state` toggle, side-by-side configs and comparison tables. ([#540](https://github.com/flixlix/flixlix-cards/pull/540))
+
+- **Docs:** The homepage says what the cards do in the words people search for, and answers common questions, such as how to show solar and battery flow and how the cards differ from the built-in energy distribution card. ([#515](https://github.com/flixlix/flixlix-cards/pull/515))
+
+- **New:** Links to the docs show a preview image of the card when shared on Discord, Reddit, X or the Home Assistant forum, and each page points AI assistants at its Markdown version. ([#514](https://github.com/flixlix/flixlix-cards/pull/514))
+
+- **New:** Every docs page has an "Open in ChatGPT" button that hands the page to ChatGPT, Claude, Perplexity or Grok, remembers your pick, and can copy or open the page as Markdown. ([#514](https://github.com/flixlix/flixlix-cards/pull/514))
+
+- **Docs:** The Power Flow Card Plus vs Power Flow Card guide converts your config. Paste a `custom:power-flow-card` config, or a dashboard holding one, and copy the Power Flow Card Plus version. ([#541](https://github.com/flixlix/flixlix-cards/pull/541))
+
+- **Docs:** Each docs page has its own title, description and heading, and new guides cover solar and battery setup plus comparisons with the original Power Flow Card, Sunsynk, Tesla Style and the built-in Energy Distribution card. ([#533](https://github.com/flixlix/flixlix-cards/pull/533))
+
+- **New:** `default_view` picks the view Home Flow Card opens on, for example `today` with `views: [live, today]`. The editor asks for it under the views. ([#543](https://github.com/flixlix/flixlix-cards/pull/543))
+
 ## 1.2.1-beta.6
 
 ## 1.2.1-beta.5
