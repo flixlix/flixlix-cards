@@ -1,5 +1,13 @@
 # energy-breakdown-card
 
+## 0.0.5
+
+### Patch Changes
+
+- **New:** A card added from the card picker starts with the grid, solar, battery and devices from your energy dashboard, and guesses the rest from entity names more carefully than before. ([#524](https://github.com/flixlix/flixlix-cards/pull/524))
+
+- **Docs:** Each card README points at its page on cards.flixlix.com, and the old configurator link now points at the playground. ([#533](https://github.com/flixlix/flixlix-cards/pull/533))
+
 ## 0.0.5-beta.1
 
 ### Patch Changes
