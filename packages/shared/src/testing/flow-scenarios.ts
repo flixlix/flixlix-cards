@@ -459,6 +459,26 @@ export const flowScenarios: FlowScenario[] = [
     },
   },
   {
+    name: "an individual in the bottom row leaves the top slot empty",
+    entities: {
+      grid: { entity: "sensor.grid" },
+      solar: { entity: "sensor.solar" },
+      battery: { entity: "sensor.battery" },
+      individual: [{ entity: "sensor.device_1", name: "AC", position: "bottom" }],
+    },
+    states: {
+      "sensor.grid": "200",
+      "sensor.solar": "800",
+      "sensor.battery": "0",
+      "sensor.device_1": "300",
+    },
+    expect: {
+      text: { "span.individual-left-bottom": "300 W", ".individual-bottom .label": "AC" },
+      shown: [".individual-bottom .circle", "#individual-bottom"],
+      hidden: [".individual-top"],
+    },
+  },
+  {
     name: "five individuals on a narrow card fill two slots",
     visual: true,
     entities: {

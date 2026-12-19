@@ -92,8 +92,13 @@ export type GridPowerOutage = {
   entity_generator?: string;
 };
 
+export const INDIVIDUAL_POSITIONS = ["top", "bottom"] as const;
+export type IndividualPosition = (typeof INDIVIDUAL_POSITIONS)[number];
+
 export type IndividualDeviceType = BaseConfigEntity & {
   entity: string;
+  /** The row of slots the device takes; without it, devices fill the slots in order. */
+  position?: IndividualPosition;
   color?: ColorValue;
   /** Circle colour while the device draws nothing. */
   color_idle?: ColorValue;

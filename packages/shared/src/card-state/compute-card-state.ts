@@ -96,7 +96,7 @@ export function computeCardState(input: CardStateInput): CardState {
       config,
       { ...nodes, auxiliary },
       homeRing.largestSource,
-      placement.sorted
+      placement.slots
     ),
     layout: {
       hasGridColumn,
