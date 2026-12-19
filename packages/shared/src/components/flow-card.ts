@@ -31,7 +31,7 @@ const gridColumn = (layout: CardLayout, content: TemplateResult) =>
 
 /** Non-fossil, solar and the top individual slots. */
 const topRow = ({ main, config, cardState }: RowContext) => {
-  const { nodes, individualSlots, layout, animate } = cardState;
+  const { nodes, individualSlots, layout } = cardState;
   if (!layout.showTopRow) {
     return nothing;
   }
@@ -42,15 +42,14 @@ const topRow = ({ main, config, cardState }: RowContext) => {
         ? nonFossilElement(main, config, {
             nonFossil: nodes.nonFossil,
             flow: cardState.flows.nonFossil,
-            animate,
           })
         : nothing
     }
     ${nodes.solar.has ? solarElement(main, config, nodes.solar) : solarSlot}
-    ${individualElement(main, config, "left-top", { slot: individualSlots.leftTop, animate })}
+    ${individualElement(main, config, "left-top", { slot: individualSlots.leftTop })}
     ${
       layout.hasRightIndividual
-        ? individualElement(main, config, "right-top", { slot: individualSlots.rightTop, animate })
+        ? individualElement(main, config, "right-top", { slot: individualSlots.rightTop })
         : nothing
     }
   </div>`;
@@ -77,20 +76,17 @@ const middleRow = ({ main, config, cardState }: RowContext) => {
 
 /** The auxiliary node, the battery and the bottom individual slots. */
 const bottomRow = ({ main, config, cardState }: RowContext) => {
-  const { nodes, individualSlots, layout, animate } = cardState;
+  const { nodes, individualSlots, layout } = cardState;
   if (!layout.showBottomRow) {
     return spacer;
   }
   return html`<div class="row">
     ${gridColumn(layout, auxiliaryElement(main, config, nodes.auxiliary))}
     ${nodes.battery.has ? batteryElement(main, config, nodes.battery) : spacer}
-    ${individualElement(main, config, "left-bottom", { slot: individualSlots.leftBottom, animate })}
+    ${individualElement(main, config, "left-bottom", { slot: individualSlots.leftBottom })}
     ${
       layout.hasRightIndividual
-        ? individualElement(main, config, "right-bottom", {
-            slot: individualSlots.rightBottom,
-            animate,
-          })
+        ? individualElement(main, config, "right-bottom", { slot: individualSlots.rightBottom })
         : nothing
     }
   </div>`;

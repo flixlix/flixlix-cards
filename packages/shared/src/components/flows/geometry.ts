@@ -21,6 +21,11 @@ export type FlowLayout = {
   grid?: Ring;
   solar?: Ring;
   battery?: Ring;
+  /** Above the grid. */
+  lowCarbon?: Ring;
+  /** The individuals right above and right below the home. */
+  leftTop?: Ring;
+  leftBottom?: Ring;
   rightTop?: Ring;
   rightBottom?: Ring;
   /** Under the grid, left of the battery. */
@@ -34,6 +39,9 @@ export type LayoutNodes = {
   /** Individuals in the right column, beside the home. */
   right: boolean;
   auxiliary?: boolean;
+  lowCarbon?: boolean;
+  leftTop?: boolean;
+  leftBottom?: boolean;
 };
 
 /**
@@ -45,7 +53,8 @@ const nominalRing = (cx: number, cy: number): Ring => ({ cx, cy, r: 40 });
 export const nominalLayout = (width: number, nodes: LayoutNodes): FlowLayout => {
   const slots = nodes.right ? 4 : 3;
   const slotX = (index: number) => 56 + (index * (width - 112)) / (slots - 1);
-  const hasTopRow = nodes.solar || nodes.right;
+  const hasTopRow =
+    nodes.solar || nodes.right || nodes.lowCarbon === true || nodes.leftTop === true;
   const middle = hasTopRow ? 186 : 56;
   const top = middle - 110;
   const bottom = middle + 110;
@@ -57,6 +66,9 @@ export const nominalLayout = (width: number, nodes: LayoutNodes): FlowLayout => 
     grid: nodes.grid ? nominalRing(slotX(0), middle) : undefined,
     solar: nodes.solar ? nominalRing(slotX(1), top) : undefined,
     battery: nodes.battery ? nominalRing(slotX(1), bottom) : undefined,
+    lowCarbon: nodes.lowCarbon ? nominalRing(slotX(0), top) : undefined,
+    leftTop: nodes.leftTop ? nominalRing(slotX(2), top) : undefined,
+    leftBottom: nodes.leftBottom ? nominalRing(slotX(2), bottom) : undefined,
     rightTop: nodes.right ? nominalRing(slotX(3), top) : undefined,
     rightBottom: nodes.right ? nominalRing(slotX(3), bottom) : undefined,
     auxiliary: nodes.auxiliary ? nominalRing(slotX(0), bottom) : undefined,
@@ -216,6 +228,9 @@ export type FlowPaths = {
   gridToHome?: FlowLine;
   batteryToHome?: FlowLine;
   batteryToGrid?: FlowLine;
+  lowCarbonToGrid?: FlowLine;
+  leftTopToHome?: FlowLine;
+  leftBottomToHome?: FlowLine;
   rightTopToHome?: FlowLine;
   rightBottomToHome?: FlowLine;
   /** From the auxiliary node to the node it connects to. */
@@ -345,6 +360,19 @@ const auxiliaryLines = (
   return { auxiliary: straightLine(auxiliary, target, axis) };
 };
 
+/** Straight down (or up) the node's axis into the node below (or above) it. */
+const columnLine = (from: Ring | undefined, to: Ring | undefined) =>
+  from && to && gapBetween(from, to) >= MIN_GAP
+    ? straightLine(from, to, { x: from.cx })
+    : undefined;
+
+/** Low-carbon into the grid under it, and the individuals above and below the home into it. */
+const columnLines = ({ lowCarbon, grid, leftTop, leftBottom, home }: FlowLayout): Lines => ({
+  lowCarbonToGrid: columnLine(lowCarbon, grid),
+  leftTopToHome: columnLine(leftTop, home),
+  leftBottomToHome: columnLine(leftBottom, home),
+});
+
 /** Every flow line the layout has nodes for, as SVG path data in the overlay's pixels. */
 export const flowPaths = (
   layout: FlowLayout,
@@ -360,6 +388,7 @@ export const flowPaths = (
     ...gridLines(layout, scale),
     ...batteryLines(layout, scale),
     ...rightLines(layout, scale, hasBottomRow),
+    ...columnLines(layout),
     ...auxiliaryLines(layout, auxiliaryConnection),
   };
 };
