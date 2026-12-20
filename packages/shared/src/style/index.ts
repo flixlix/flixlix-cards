@@ -55,10 +55,6 @@ export const styles = css`
     flex-direction: column;
   }
 
-  .card-content.full-size {
-    transform: scale(2) translateY(30%);
-  }
-
   .card-content {
     position: relative;
     margin: 0 auto;
@@ -70,6 +66,11 @@ export const styles = css`
     display: flex;
     flex-direction: column;
     justify-content: center;
+  }
+
+  .card-content.full-size {
+    flex: none;
+    transform: scale(2) translateY(30%);
   }
 
   /* At most the room columns get between them at the content's max width, so a tall card keeps the diagram's proportions and centres it. */
