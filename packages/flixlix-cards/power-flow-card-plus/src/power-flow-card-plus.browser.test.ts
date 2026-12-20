@@ -536,6 +536,107 @@ describe("height (#507)", () => {
   });
 });
 
+const boxOf = (element: Element | null) => {
+  const box = element?.getBoundingClientRect();
+  if (!box) {
+    throw new Error("element to measure from is not rendered");
+  }
+  return box;
+};
+
+const expectCircleInside = (circle: Element | null, card: DOMRect) => {
+  const box = boxOf(circle);
+  expect(box.top).toBeGreaterThanOrEqual(card.top);
+  expect(box.bottom).toBeLessThanOrEqual(card.bottom);
+  expect(box.left).toBeGreaterThanOrEqual(card.left);
+  expect(box.right).toBeLessThanOrEqual(card.right);
+};
+
+const fillPanel = async (mounted: MountedCard, height: number) => {
+  const container = mounted.card.parentElement;
+  if (!container) {
+    throw new Error("mounted card has no container");
+  }
+  container.style.height = `${height}px`;
+  container.style.padding = "0";
+  mounted.card.style.display = "block";
+  mounted.card.style.height = "100%";
+  await mounted.settle();
+};
+
+const fullSizeRows: {
+  name: string;
+  entities: object;
+  circles: string[];
+  order: [string, string][];
+}[] = [
+  {
+    name: "one row",
+    entities: { grid: { entity: "sensor.grid" } },
+    circles: [".grid .circle", ".home .circle"],
+    order: [],
+  },
+  {
+    name: "two rows",
+    entities: { grid: { entity: "sensor.grid" }, solar: { entity: "sensor.solar" } },
+    circles: [".solar .circle", ".grid .circle", ".home .circle"],
+    order: [[".solar .circle", ".home .circle"]],
+  },
+  {
+    name: "three rows",
+    entities: {
+      grid: { entity: "sensor.grid" },
+      solar: { entity: "sensor.solar" },
+      battery: { entity: "sensor.battery" },
+    },
+    circles: [".solar .circle", ".grid .circle", ".home .circle", ".battery .circle"],
+    order: [
+      [".solar .circle", ".home .circle"],
+      [".home .circle", ".battery .circle"],
+    ],
+  },
+];
+
+const mountFullSize = async (entities: object) =>
+  mountCard(
+    PowerFlowCardPlus,
+    { type: "custom:power-flow-card-plus", full_size: true, entities },
+    fakeHass({
+      states: { "sensor.grid": "300", "sensor.solar": "100", "sensor.battery": "50" },
+    }),
+    { width: 1200 }
+  );
+
+describe("full_size (#571)", () => {
+  test.for(fullSizeRows)(
+    "in a tall panel, $name stays fully visible",
+    async ({ entities, circles }) => {
+      const mounted = await mountFullSize(entities);
+      await fillPanel(mounted, 900);
+      const card = boxOf(mounted.root.querySelector("ha-card"));
+
+      for (const selector of circles) {
+        expectCircleInside(mounted.root.querySelector(selector), card);
+      }
+      expect(boxOf(mounted.root.querySelector(".home .circle")).height).toBeGreaterThan(140);
+    }
+  );
+
+  test.for(fullSizeRows)(
+    "in a normal view, $name keeps every row in order",
+    async ({ entities, order }) => {
+      const mounted = await mountFullSize(entities);
+
+      expect(boxOf(mounted.root.querySelector(".home .circle")).height).toBeGreaterThan(140);
+      for (const [upper, lower] of order) {
+        expect(centerOf(mounted.root.querySelector(upper)).y).toBeLessThan(
+          centerOf(mounted.root.querySelector(lower)).y
+        );
+      }
+    }
+  );
+});
+
 const centerOf = (element: Element | null) => {
   const box = element?.getBoundingClientRect();
   if (!box) {
