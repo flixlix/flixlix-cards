@@ -39,7 +39,12 @@ export type ReadyReadings = {
   family: UnitFamily;
   grid: TwoWayReading;
   /** `secondary` is the part of `total` contributed by a summed secondary entity. */
-  solar: { total: number | null; secondary: number };
+  solar: {
+    total: number | null;
+    secondary: number;
+    /** Each PV system's signed reading, present only with a second one. */
+    strings?: (number | null)[];
+  };
   battery: TwoWayReading;
   /** The home entity's own reading, used when `override_state` is set. */
   home: number | null;

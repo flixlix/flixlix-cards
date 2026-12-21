@@ -161,6 +161,9 @@
     "connect_to_none": "Ninguno (sin línea)",
     "energy_entities": "Selector en vivo / periodo",
     "views": "Vistas",
-    "default_view": "Se abre en"
+    "default_view": "Se abre en",
+    "solar_second_entity": "Segunda entidad",
+    "name_solar_first_entity": "Nombre de la primera entidad",
+    "name_solar_second_entity": "Nombre de la segunda entidad"
   }
 }

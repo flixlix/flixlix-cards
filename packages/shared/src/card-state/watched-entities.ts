@@ -5,6 +5,7 @@ import { type Condition, conditionEntities } from "./conditions";
 type EntityField = {
   entity?: string | ComboEntity;
   secondary_info?: { entity?: string };
+  solar_second_entity?: string;
   state_of_charge?: string;
   power_outage?: { entity?: string; entity_generator?: string };
 };
@@ -14,6 +15,7 @@ const fieldEntities = (field: EntityField | undefined): (string | undefined)[] =
   return [
     ...(typeof entity === "object" ? [entity.consumption, entity.production] : [entity]),
     field?.secondary_info?.entity,
+    field?.solar_second_entity,
     field?.state_of_charge,
     field?.power_outage?.entity,
     field?.power_outage?.entity_generator,

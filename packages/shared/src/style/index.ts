@@ -583,4 +583,38 @@ export const styles = css`
   .pointer-events-none {
     pointer-events: none;
   }
+
+  /* As wide as a node, so the columns match the rows below; its content overhangs both sides. */
+  .solar-strings {
+    width: var(--size-circle-entity);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .solar-string-values {
+    display: flex;
+    justify-content: space-between;
+    width: 140px;
+  }
+  .solar-string {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 50px;
+    font-size: 12px;
+    white-space: nowrap;
+    cursor: var(--clickable-cursor);
+  }
+  .solar-string .label {
+    max-width: 66px;
+  }
+  .solar-string-lines {
+    position: relative;
+    width: 140px;
+    height: 40px;
+  }
+  .solar-string-lines > svg:not(.flow-dot) {
+    display: block;
+    overflow: visible;
+  }
 `;

@@ -19,9 +19,10 @@ import {
   computeFieldName,
 } from "@flixlix-cards/shared/utils/compute-field-attributes";
 import { unavailableOrMisconfiguredError } from "@flixlix-cards/shared/utils/unavailable-error";
-import { isNumberValue } from "@flixlix-cards/shared/utils/utils";
+import { isNumberValue, nonEmpty } from "@flixlix-cards/shared/utils/utils";
 import { type HomeAssistant } from "custom-card-helpers";
 import { html } from "lit";
+import { flowRate, zeroLine } from "./flows";
 import { type Formatter } from "./format";
 import { type Normalized } from "./normalize";
 import { type NodeFlows } from "./solve";
@@ -181,6 +182,41 @@ const solarSecondaryShown = (
   return Number(secondary.state) >= tolerance || solar?.secondary_info?.accept_negative === true;
 };
 
+const solarStrings = ({
+  input,
+  readings,
+  balance,
+  format,
+}: NodeContext): SolarObject["strings"] => {
+  const { config } = input;
+  const solar = config.entities.solar;
+  const values = readings.solar.strings;
+  if (!solar?.entity || !solar.solar_second_entity || !values) {
+    return undefined;
+  }
+  const total = balance.totals.solar;
+  const systems = [
+    { entity: solar.entity, name: nonEmpty(solar.name_solar_first_entity) ?? "PV 1" },
+    { entity: solar.solar_second_entity, name: nonEmpty(solar.name_solar_second_entity) ?? "PV 2" },
+  ];
+  return systems.map((system, index) => {
+    const reading = values[index] ?? 0;
+    const signed = solar.invert_state ? -reading : reading;
+    // A total within tolerance counts as no production, for each system too.
+    const production = total > 0 ? Math.max(signed, 0) : 0;
+    return Object.assign(
+      {
+        entity: system.entity,
+        name: system.name,
+        display: format(production, nodeFormat(solar)),
+        flowing: production > 0,
+        durationSeconds: flowRate(config, production, total),
+      },
+      zeroLine(config, production, true)
+    );
+  });
+};
+
 export const solarNode = (context: NodeContext): SolarObject => {
   const { input, readings, balance, format } = context;
   const { totals, flows } = balance;
@@ -192,6 +228,7 @@ export const solarNode = (context: NodeContext): SolarObject => {
     : totals.solar;
   return {
     entity: solar?.entity,
+    strings: solarStrings(context),
     has: balance.presence.solar,
     state: {
       total: totals.solar,

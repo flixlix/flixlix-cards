@@ -161,6 +161,9 @@
     "connect_to_none": "Brak (bez linii)",
     "energy_entities": "Wybór na żywo / okres",
     "views": "Widoki",
-    "default_view": "Otwiera się na"
+    "default_view": "Otwiera się na",
+    "solar_second_entity": "Drugi byt",
+    "name_solar_first_entity": "Nazwa pierwszego bytu",
+    "name_solar_second_entity": "Nazwa drugiego bytu"
   }
 }

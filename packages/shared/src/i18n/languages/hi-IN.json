@@ -161,6 +161,9 @@
     "connect_to_none": "कोई नहीं (कोई लाइन नहीं)",
     "energy_entities": "लाइव / अवधि चयनकर्ता",
     "views": "दृश्य",
-    "default_view": "इस पर खुलता है"
+    "default_view": "इस पर खुलता है",
+    "solar_second_entity": "दूसरी एंटिटी",
+    "name_solar_first_entity": "पहली एंटिटी का नाम",
+    "name_solar_second_entity": "दूसरी एंटिटी का नाम"
   }
 }

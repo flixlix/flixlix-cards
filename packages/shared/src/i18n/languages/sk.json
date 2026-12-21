@@ -161,6 +161,9 @@
     "connect_to_none": "Žiadne (bez čiary)",
     "energy_entities": "Prepínač živo / obdobie",
     "views": "Zobrazenia",
-    "default_view": "Otvorí sa na"
+    "default_view": "Otvorí sa na",
+    "solar_second_entity": "Druhá entita",
+    "name_solar_first_entity": "Názov prvej entity",
+    "name_solar_second_entity": "Názov druhej entity"
   }
 }
