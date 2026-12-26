@@ -798,7 +798,10 @@ export class EnergyPeriodSelectorPlus extends LitElement implements LovelaceCard
     }
     .tab-indicator {
       position: absolute;
-      inset: var(--tab-inset);
+      top: var(--tab-inset);
+      right: var(--tab-inset);
+      bottom: var(--tab-inset);
+      left: var(--tab-inset);
       display: grid;
       grid-auto-flow: column;
       grid-auto-columns: 1fr;

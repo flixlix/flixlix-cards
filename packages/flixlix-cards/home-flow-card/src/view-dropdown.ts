@@ -61,7 +61,10 @@ export const viewDropdownStyles = css`
   .views.view-trigger::before {
     content: "";
     position: absolute;
-    inset: 50% 0 auto;
+    top: 50%;
+    right: 0;
+    bottom: auto;
+    left: 0;
     height: max(100%, 44px);
     transform: translateY(-50%);
   }
