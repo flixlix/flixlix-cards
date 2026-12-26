@@ -524,6 +524,44 @@ describe("height (#507)", () => {
     expectFlowCard(mounted, {});
   });
 
+  test("the low-carbon line and the lines above and below the home follow their circles", async () => {
+    const mounted = await mountCard(
+      PowerFlowCardPlus,
+      {
+        type: "custom:power-flow-card-plus",
+        entities: {
+          grid: { entity: "sensor.grid" },
+          solar: { entity: "sensor.solar" },
+          battery: { entity: "sensor.battery" },
+          fossil_fuel_percentage: { entity: "sensor.fossil", display_zero: true },
+          individual: [{ entity: "sensor.ac" }, { entity: "sensor.heat_pump" }],
+        },
+        sort_individual_devices: false,
+      },
+      fakeHass({
+        states: {
+          "sensor.grid": "300",
+          "sensor.solar": "100",
+          "sensor.battery": "50",
+          "sensor.fossil": "40",
+          "sensor.ac": "100",
+          "sensor.heat_pump": "200",
+        },
+      }),
+      { width: 500 }
+    );
+    const container = mounted.card.parentElement;
+    if (!container) {
+      throw new Error("mounted card has no container");
+    }
+    container.style.height = "560px";
+    await mounted.settle();
+
+    expectFlowCard(mounted, {
+      shown: [".flows #low-carbon", ".flows #individual-top", ".flows #individual-bottom"],
+    });
+  });
+
   test("rows spread no further apart than the columns, then the diagram stays centred", async () => {
     const { mounted, setHeight, circles } = await mountThreeRows();
 

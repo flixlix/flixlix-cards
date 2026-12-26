@@ -7,12 +7,43 @@ import {
 } from "@flixlix-cards/shared/types";
 import { html, nothing, type TemplateResult } from "lit";
 import { flowDot } from "./flow-dot";
+import { type FlowLine } from "./flows/geometry";
 import { generalSecondarySpan } from "./spans/general-secondary-span";
+
+/** Its line down into the grid, drawn in the card's flow overlay; the dot keeps its 1.75px radius. */
+export const lowCarbonFlow = (
+  nonFossil: NonFossilObject,
+  flow: Flow,
+  line: FlowLine | undefined,
+  { animate, viewBox }: { animate: boolean; viewBox: string }
+) => {
+  if (!nonFossil.hasPercentage || !flow.visible || !line) {
+    return nothing;
+  }
+  return html`<svg class="flow low-carbon" id="low-carbon-flow" viewBox=${viewBox}>
+      <path
+        id="low-carbon"
+        class="low-carbon ${flow.lineClass}"
+        d=${line.d}
+        vector-effect="non-scaling-stroke"
+      />
+    </svg>
+    ${
+      animate && nonFossil.has && (nonFossil.state.power ?? 0) > 0
+        ? flowDot({
+            path: "low-carbon",
+            className: "low-carbon",
+            durationSeconds: flow.durationSeconds,
+            radius: 1.75,
+          })
+        : nothing
+    }`;
+};
 
 export const nonFossilElement = (
   main: CardMainContext,
   config: FlowCardPlusConfig,
-  { nonFossil, flow, animate }: { nonFossil: NonFossilObject; flow: Flow; animate: boolean }
+  { nonFossil, flow }: { nonFossil: NonFossilObject; flow: Flow }
 ): TemplateResult => {
   const { entities } = config;
   const disableEntityClick = !config.clickable_entities;
@@ -78,24 +109,6 @@ export const nonFossilElement = (
           : nothing
       }
     </div>
-    ${
-      flow.visible
-        ? html`<div class="flow-line-box">
-            <svg width="80" height="30">
-              <path d="M40 -10 v40" class="low-carbon ${flow.lineClass}" id="low-carbon" />
-            </svg>
-            ${
-              animate && nonFossil.has && (nonFossil.state.power ?? 0) > 0
-                ? flowDot({
-                    path: "low-carbon",
-                    className: "low-carbon",
-                    durationSeconds: flow.durationSeconds,
-                    radius: 1.75,
-                  })
-                : nothing
-            }
-          </div>`
-        : nothing
-    }
+    ${flow.visible ? html`<div class="flow-line-box"></div>` : nothing}
   </div>`;
 };

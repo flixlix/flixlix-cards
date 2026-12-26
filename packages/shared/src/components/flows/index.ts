@@ -7,7 +7,8 @@ import {
 } from "@flixlix-cards/shared/types";
 import { html } from "lit";
 import { auxiliaryFlow } from "../auxiliary";
-import { rightIndividualFlow } from "../individual-element";
+import { individualFlow } from "../individual-element";
+import { lowCarbonFlow } from "../non-fossil";
 import { flowBatteryToGrid } from "./battery-to-grid";
 import { flowBatteryToHome } from "./battery-to-home";
 import { type FlowLayout, type FlowPaths, flowPaths, nominalLayout } from "./geometry";
@@ -39,8 +40,8 @@ export const flowElement = (
   config: FlowCardPlusConfig,
   layout: FlowLayout | undefined
 ) => {
-  const { battery, grid, solar, auxiliary } = state.nodes;
-  const { rightTop, rightBottom } = state.individualSlots;
+  const { battery, grid, solar, auxiliary, nonFossil } = state.nodes;
+  const { leftTop, leftBottom, rightTop, rightBottom } = state.individualSlots;
   const shown =
     layout ??
     nominalLayout(NOMINAL_WIDTH, {
@@ -49,6 +50,9 @@ export const flowElement = (
       battery: battery.has,
       right: state.layout.hasRightIndividual,
       auxiliary: auxiliary.has,
+      lowCarbon: nonFossil.hasPercentage,
+      leftTop: !!leftTop,
+      leftBottom: !!leftBottom,
     });
   const paths = flowPaths(shown, {
     hasBottomRow: state.layout.showBottomRow,
@@ -64,12 +68,15 @@ export const flowElement = (
     paths,
     viewBox,
   };
-  const right = { animate: state.animate, scale: paths.scale, viewBox };
+  const overlay = { animate: state.animate, scale: paths.scale, viewBox };
   return html`<div class="flows" aria-hidden="true">
     ${flowSolarToHome(flows)} ${flowSolarToGrid(flows)} ${flowSolarToBattery(flows)}
     ${flowGridToHome(flows)} ${flowBatteryToHome(flows)} ${flowBatteryToGrid(flows)}
-    ${rightIndividualFlow(rightTop, "right-top", paths.rightTopToHome, right)}
-    ${rightIndividualFlow(rightBottom, "right-bottom", paths.rightBottomToHome, right)}
-    ${auxiliaryFlow(auxiliary, state.flows.auxiliary, paths.auxiliary, right)}
+    ${lowCarbonFlow(nonFossil, state.flows.nonFossil, paths.lowCarbonToGrid, overlay)}
+    ${individualFlow(leftTop, "left-top", paths.leftTopToHome, overlay)}
+    ${individualFlow(leftBottom, "left-bottom", paths.leftBottomToHome, overlay)}
+    ${individualFlow(rightTop, "right-top", paths.rightTopToHome, overlay)}
+    ${individualFlow(rightBottom, "right-bottom", paths.rightBottomToHome, overlay)}
+    ${auxiliaryFlow(auxiliary, state.flows.auxiliary, paths.auxiliary, overlay)}
   </div>`;
 };
