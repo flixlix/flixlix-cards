@@ -597,10 +597,10 @@ const fullSizeRows: {
   },
 ];
 
-const mountFullSize = async (entities: object) =>
+const mountFullSize = async (entities: object, options: object = {}) =>
   mountCard(
     PowerFlowCardPlus,
-    { type: "custom:power-flow-card-plus", full_size: true, entities },
+    { type: "custom:power-flow-card-plus", full_size: true, entities, ...options },
     fakeHass({
       states: { "sensor.grid": "300", "sensor.solar": "100", "sensor.battery": "50" },
     }),
@@ -619,6 +619,22 @@ describe("full_size (#571)", () => {
         expectCircleInside(mounted.root.querySelector(selector), card);
       }
       expect(boxOf(mounted.root.querySelector(".home .circle")).height).toBeGreaterThan(140);
+    }
+  );
+
+  test.for(fullSizeRows)(
+    "in a tall panel, the buttons stay below $name",
+    async ({ entities, circles }) => {
+      const mounted = await mountFullSize(entities, { buttons: [{ name: "Energy" }] });
+      await fillPanel(mounted, 900);
+      const buttons = boxOf(mounted.root.querySelector(".card-actions"));
+
+      for (const selector of circles) {
+        expect(boxOf(mounted.root.querySelector(selector)).bottom).toBeLessThanOrEqual(buttons.top);
+      }
+      expect(buttons.bottom).toBeLessThanOrEqual(
+        boxOf(mounted.root.querySelector("ha-card")).bottom
+      );
     }
   );
 

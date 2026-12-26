@@ -70,6 +70,7 @@ export const styles = css`
 
   .card-content.full-size {
     flex: none;
+    margin-bottom: auto;
     transform: scale(2) translateY(30%);
   }
 
