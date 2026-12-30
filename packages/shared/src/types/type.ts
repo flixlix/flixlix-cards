@@ -94,6 +94,8 @@ export type GridPowerOutage = {
 
 export type IndividualDeviceType = BaseConfigEntity & {
   entity: string;
+  /** An entity whose state is the label; `name` and `use_metadata` apply while it has none. */
+  name_entity?: string;
   color?: ColorValue;
   /** Circle colour while the device draws nothing. */
   color_idle?: ColorValue;

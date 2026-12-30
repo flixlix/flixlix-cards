@@ -82,6 +82,11 @@ export const individualSchema = [
     name: "entity",
     selector: { entity: {} },
   },
+  {
+    name: "name_entity",
+    label: "Name Entity",
+    selector: { entity: {} },
+  },
   mainSchema,
   {
     name: "",

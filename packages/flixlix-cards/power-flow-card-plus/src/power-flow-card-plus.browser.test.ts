@@ -1092,6 +1092,33 @@ describe("entity names", () => {
   });
 });
 
+describe("name_entity", () => {
+  test("the label follows the entity's state, and is the name while it has none", async () => {
+    const hass = fakeHass({
+      states: { "sensor.wallbox": "1000", "sensor.vehicle_title": "Blue car" },
+    });
+    const { setHass, text } = await mountCard(
+      PowerFlowCardPlus,
+      {
+        type: "custom:power-flow-card-plus",
+        entities: {
+          grid: { entity: "sensor.grid" },
+          individual: [
+            { entity: "sensor.wallbox", name: "Wallbox", name_entity: "sensor.vehicle_title" },
+          ],
+        },
+      },
+      hass
+    );
+    const label = ".individual-top .label";
+    expect(text(label)).toBe("Blue car");
+    await setHass(withStates(hass, { "sensor.vehicle_title": "Red car" }));
+    expect(text(label)).toBe("Red car");
+    await setHass(withStates(hass, { "sensor.vehicle_title": "unknown" }));
+    expect(text(label)).toBe("Wallbox");
+  });
+});
+
 describe("dot speed", () => {
   test("at the same power, loop time follows the square root of line length", async () => {
     const { root } = await mountCard(

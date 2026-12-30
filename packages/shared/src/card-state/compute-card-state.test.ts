@@ -708,6 +708,44 @@ describe("flow durations", () => {
 const order = (state: ReadyCardState) =>
   state.nodes.individuals.map((individual) => individual.entity);
 
+/** The label of a device named "Wallbox" whose `name_entity` is at `title`. */
+const labelAt = (title: string | undefined, device: object = {}) => {
+  const hass = hassWith({
+    "sensor.wallbox": "10",
+    ...(title === undefined ? {} : { "sensor.vehicle_title": title }),
+  });
+  const entities = {
+    individual: [
+      {
+        entity: "sensor.wallbox",
+        name_entity: "sensor.vehicle_title",
+        name: "Wallbox",
+        ...device,
+      },
+    ],
+  };
+  const state = compute({
+    hass,
+    config: config({ entities }),
+    readings: readings({ individuals: [10] }),
+  });
+  return ready(state).nodes.individuals[0]?.name;
+};
+
+describe("name_entity", () => {
+  test("labels the device with the entity's state, before name", () => {
+    expect(labelAt("Blue car")).toBe("Blue car");
+  });
+
+  test.each(["unknown", "unavailable", "", undefined])("falls back to name at %o", (title) => {
+    expect(labelAt(title)).toBe("Wallbox");
+  });
+
+  test("falls back to the default label without a name", () => {
+    expect(labelAt("unknown", { name: undefined })).toBe("Individual");
+  });
+});
+
 describe("individual device slots", () => {
   const four = config({
     entities: {
