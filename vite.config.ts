@@ -1,5 +1,40 @@
 import { defineConfig } from "vite-plus";
 
+const FLOW_CARDS = ["power-flow-card-plus", "energy-flow-card-plus"];
+
+/** The cards whose users write an option of each config type. */
+const CARDS_BY_CONFIG_TYPE = {
+  mainConfigOptions: FLOW_CARDS,
+  EnergyFlowCardPlusConfig: ["energy-flow-card-plus"],
+  CardButton: FLOW_CARDS,
+  Battery: FLOW_CARDS,
+  Grid: FLOW_CARDS,
+  Solar: FLOW_CARDS,
+  Home: FLOW_CARDS,
+  FossilFuelPercentage: FLOW_CARDS,
+  Auxiliary: FLOW_CARDS,
+  ConfigEntities: FLOW_CARDS,
+  BaseConfigEntity: FLOW_CARDS,
+  GridPowerOutage: FLOW_CARDS,
+  IndividualDeviceType: FLOW_CARDS,
+  SecondaryInfoType: FLOW_CARDS,
+  SummableSecondaryInfoType: FLOW_CARDS,
+  CardOptions: ["home-flow-card"],
+  HouseBattery: ["home-flow-card"],
+  HouseCar: ["home-flow-card"],
+  HouseGenerator: ["home-flow-card"],
+  HouseHeatPump: ["home-flow-card"],
+  HomeFlowEnergyEntities: ["home-flow-card"],
+  HomeFlowNodes: ["home-flow-card"],
+  EnergyBreakdownCardConfig: ["energy-breakdown-card"],
+  EnergyBreakdownEntityConfig: ["energy-breakdown-card"],
+  EnergyGaugeBundleCardConfig: ["energy-gauge-bundle-card"],
+  EnergyPeriodSelectorPlusConfig: ["energy-period-selector-plus"],
+  SortableListCardConfig: ["sortable-list-card"],
+  SortableListItemConfig: ["sortable-list-card"],
+  SortableListSaveAction: ["sortable-list-card"],
+};
+
 export default defineConfig({
   lint: {
     plugins: ["oxc", "typescript", "unicorn", "import", "promise", "vitest"],
@@ -75,6 +110,10 @@ export default defineConfig({
       "flixlix/ha-localize-keys": "error",
       "flixlix/no-native-date-input": "error",
       "flixlix/no-paced-key-points": "error",
+      // CODING_STANDARDS.md, as far as a linter can check it
+      "flixlix/domain-names": "error",
+      "flixlix/no-assertion-bypass": "error",
+      "flixlix/no-swallowed-error": "error",
       "vite-plus/prefer-vite-plus-imports": "error",
     },
     overrides: [
@@ -93,6 +132,8 @@ export default defineConfig({
           "typescript/no-unsafe-call": "off",
           "typescript/no-unsafe-type-assertion": "off",
           "vitest/require-mock-type-parameters": "off",
+          "flixlix/no-tautological-test": "error",
+          "flixlix/test-beside-module": "error",
           "vitest/no-disabled-tests": "error",
           "vitest/no-focused-tests": "error",
           // Vitest's expect takes a failure message; scenario tables assert through expectFlowCard.
@@ -128,7 +169,23 @@ export default defineConfig({
       {
         files: ["apps/web/**", "packages/ui/**"],
         plugins: ["react", "jsx-a11y"],
-        rules: { "unicorn/filename-case": "off", "react/react-in-jsx-scope": "off" },
+        rules: {
+          "unicorn/filename-case": "off",
+          "react/react-in-jsx-scope": "off",
+          // TanStack Router signals a redirect and not-found by throwing these.
+          "typescript/only-throw-error": [
+            "error",
+            {
+              allow: [
+                {
+                  from: "package",
+                  package: "@tanstack/router-core",
+                  name: ["Redirect", "NotFoundError"],
+                },
+              ],
+            },
+          ],
+        },
       },
       {
         files: ["**/*.js", "**/*.mjs"],
@@ -176,6 +233,16 @@ export default defineConfig({
         excludeFiles: ["**/*.test.ts"],
         rules: {
           "flixlix/no-mutation": "error",
+          // Pure: the clock, the page and the browser's storage come in as arguments.
+          "no-restricted-globals": [
+            "error",
+            "window",
+            "document",
+            "navigator",
+            "localStorage",
+            "sessionStorage",
+            "fetch",
+          ],
           "no-param-reassign": ["error", { props: true }],
           "max-lines-per-function": [
             "error",
@@ -188,6 +255,11 @@ export default defineConfig({
         files: ["**/*"],
         excludeFiles: ["packages/tooling/lint-rules/**"],
         rules: { "flixlix/hacs-link-category": "error" },
+      },
+      {
+        // A new option reaches the README, the docs site and the UI editor in the same change.
+        files: ["packages/flixlix-cards/*/src/types.ts", "packages/shared/src/types/*.ts"],
+        rules: { "flixlix/documented-options": ["error", CARDS_BY_CONFIG_TYPE] },
       },
       {
         files: ["packages/shared/src/utils/logging.ts"],

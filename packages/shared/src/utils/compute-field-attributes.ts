@@ -1,6 +1,6 @@
 import { type ConfigEntity } from "@flixlix-cards/shared/types";
 import { type HomeAssistant } from "custom-card-helpers";
-import { getEntityStateObj } from "../states/utils/get-entity-state-obj";
+import { findHassEntity } from "../states/utils/find-hass-entity";
 import { computeEntityName } from "./entity-name";
 import { nonEmpty } from "./utils";
 
@@ -11,7 +11,7 @@ const metadataAttribute = (
   attribute: "icon"
 ): string | undefined => {
   const attributeOf = (entity: string | undefined) =>
-    nonEmpty(getEntityStateObj(hass, entity)?.attributes?.[attribute]);
+    nonEmpty(findHassEntity(hass, entity)?.attributes?.[attribute]);
   if (typeof field.entity === "string") {
     return attributeOf(field.entity);
   }
@@ -45,7 +45,7 @@ const fieldEntityName = (
   name: ConfigEntity["name"]
 ): string | undefined => {
   for (const entity of fieldEntities(field)) {
-    const stateObj = getEntityStateObj(hass, entity);
+    const stateObj = findHassEntity(hass, entity);
     const resolved = stateObj && nonEmpty(computeEntityName(hass, stateObj, name));
     if (resolved) {
       return resolved;

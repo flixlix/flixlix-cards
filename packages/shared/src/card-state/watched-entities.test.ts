@@ -1,11 +1,11 @@
 import { fakeHass, sensor } from "@flixlix-cards/shared/testing/fake-hass";
 import { fakeConditionContext, fakeConfig } from "@flixlix-cards/shared/testing/fixtures";
-import { type TemplatesObj } from "@flixlix-cards/shared/types";
+import { type TemplateResults } from "@flixlix-cards/shared/types";
 import { type HomeAssistant } from "custom-card-helpers";
 import { describe, expect, test } from "vite-plus/test";
 import { computeCardState, energyReadings, powerReadings, watchedEntities } from ".";
 
-const noTemplates: TemplatesObj = {
+const noTemplates: TemplateResults = {
   gridSecondary: undefined,
   solarSecondary: undefined,
   homeSecondary: undefined,

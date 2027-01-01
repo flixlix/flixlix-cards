@@ -1,5 +1,5 @@
 import {
-  type EnergyCollectionFossilData,
+  type CollectionFossilShare,
   type EnergyPeriodKey,
   type EnergyPeriodWindow,
   energyPeriodWindow,
@@ -7,7 +7,7 @@ import {
   fetchFossilEnergyConsumption,
   type FossilEnergyConsumption,
   getGlobalEnergyPeriodWindow,
-  subscribeEnergyCollectionData,
+  subscribeEnergyCollection,
   watchGlobalEnergyPeriodChanges,
 } from "@flixlix-cards/shared/states/utils/energy-period";
 import { type HomeAssistant } from "custom-card-helpers";
@@ -36,7 +36,7 @@ export class EnergyPeriodController implements ReactiveController {
   public window: EnergyPeriodWindow | null = null;
   private _growthMap: Record<string, number> = {};
   private _loaded = false;
-  private _collectionFossil: EnergyCollectionFossilData = {};
+  private _collectionFossil: CollectionFossilShare = {};
   private _fetchedFossil?: FossilEnergyConsumption;
   private _unsubPeriod?: () => void;
   private _unsubFossil?: () => void;
@@ -101,7 +101,7 @@ export class EnergyPeriodController implements ReactiveController {
       }
     }
     this._unsubFossil ??=
-      subscribeEnergyCollectionData(
+      subscribeEnergyCollection(
         hass,
         (data) => {
           this._collectionFossil = data;

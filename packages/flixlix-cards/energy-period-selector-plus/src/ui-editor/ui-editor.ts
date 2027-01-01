@@ -159,12 +159,12 @@ const definitionSchema = [
   { name: "starts", selector: { date: {} } },
 ];
 
-type DefinitionFormData = { label?: string; count?: number; unit?: DurationUnit; starts?: string };
+type DefinitionForm = { label?: string; count?: number; unit?: DurationUnit; starts?: string };
 
 const isoDay = (date: Date) =>
   `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
 
-const toFormData = (definition: PeriodDefinition): DefinitionFormData => {
+const toDefinitionForm = (definition: PeriodDefinition): DefinitionForm => {
   const parts = durationParts(definition.duration);
   const starts = parseStartDate(definition.starts);
   return {
@@ -175,8 +175,8 @@ const toFormData = (definition: PeriodDefinition): DefinitionFormData => {
   };
 };
 
-const fromFormData = (
-  { label, count, unit, starts }: DefinitionFormData,
+const fromDefinitionForm = (
+  { label, count, unit, starts }: DefinitionForm,
   previous: PeriodDefinition
 ): PeriodDefinition => ({
   label: label ?? "",
@@ -298,10 +298,10 @@ export class EnergyPeriodSelectorPlusEditor extends LitElement implements Lovela
               this._editing === index
                 ? html`<ha-form
                     .hass=${this.hass}
-                    .data=${toFormData(definition)}
+                    .data=${toDefinitionForm(definition)}
                     .schema=${definitionSchema}
                     .computeLabel=${computeLabel}
-                    @value-changed=${(event: CustomEvent<{ value: DefinitionFormData }>) =>
+                    @value-changed=${(event: CustomEvent<{ value: DefinitionForm }>) =>
                       this._editDefinition(definition, event)}
                   ></ha-form>`
                 : nothing
@@ -338,10 +338,10 @@ export class EnergyPeriodSelectorPlusEditor extends LitElement implements Lovela
 
   private _editDefinition(
     definition: PeriodDefinition,
-    event: CustomEvent<{ value: DefinitionFormData }>
+    event: CustomEvent<{ value: DefinitionForm }>
   ) {
     event.stopPropagation();
-    const edited = fromFormData(event.detail.value, definition);
+    const edited = fromDefinitionForm(event.detail.value, definition);
     this._writeButtons(this._buttons.map((button) => (button === definition ? edited : button)));
   }
 

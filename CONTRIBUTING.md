@@ -62,13 +62,15 @@ Each package contains its source code, changelogs, and relevant scripts.
 The repo uses [Vite+](https://viteplus.dev) (`vp`): Oxfmt for formatting, Oxlint (type-aware) for linting and Vitest for tests. Configuration lives in the root [`vite.config.ts`](vite.config.ts); repo-specific lint rules live in [`packages/tooling/lint-rules`](packages/tooling/lint-rules/).
 
 ```bash
-pnpm check      # format check + lint + type errors (tsgolint)
+pnpm check      # format check + lint + type errors (tsgolint), banned suppressions, changesets
 pnpm format     # apply formatting
 pnpm typecheck  # tsc per package; optional, pnpm check already reports type errors
 pnpm test       # Vitest per package: node tests, then browser tests in Chromium
 ```
 
 CI runs the same commands except `pnpm typecheck`; a pull request must pass all of them with zero lint errors.
+
+A pre-commit hook runs `pnpm check` over the whole working tree, which takes a few seconds. `pnpm install` sets it up; if your global git config sets `core.hooksPath`, point this repository at it once with `git config core.hooksPath .vite-hooks/_ && pnpm exec vp hooks enable`.
 
 The Vite+ docs ship locally at `node_modules/vite-plus/docs`.
 
@@ -118,7 +120,7 @@ This monorepo uses [Changesets](https://github.com/changesets/changesets) to man
   feat: the battery's label can show its state of charge before, after or above its power with `battery.state_of_charge_position`.
   ```
 
-  Say what changed for the user; leave the how, examples and tables to the README and docs. `pnpm check` and the pre-commit hook reject a changeset without a type, with more than one paragraph or over 280 characters. `pnpm install` sets up the hook; if your global git config sets `core.hooksPath`, point this repository at it once with `git config core.hooksPath .vite-hooks/_ && pnpm exec vp hooks enable`.
+  Say what changed for the user; leave the how, examples and tables to the README and docs. `pnpm check` and the pre-commit hook reject a changeset that bumps more than `patch`, without a type, with more than one paragraph or over 280 characters.
 
 - **Release notes and versioning** are handled automatically. Each card's GitHub release groups its changesets by type and ends with the support links and a link to the full changelog (`packages/tooling/release-notes`).
 

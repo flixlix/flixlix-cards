@@ -16,7 +16,7 @@ type SchemaField = {
 
 type ValueChangedEvent<T> = CustomEvent<{ value: T }>;
 
-type FormData = EnergyGaugeBundleCardConfig & { define_severity?: boolean };
+type EditorForm = EnergyGaugeBundleCardConfig & { define_severity?: boolean };
 
 const numberBox = { number: { mode: "box", step: "any" } };
 
@@ -168,7 +168,7 @@ export class EnergyGaugeBundleCardEditor extends LitElement implements LovelaceC
     }
     const definesSeverity = this._config.severity !== undefined;
     const defaults = defaultsFor(this._config);
-    const data: FormData = {
+    const data: EditorForm = {
       ...defaults,
       ...this._config,
       show: { ...defaults.show, ...this._config.show },
@@ -183,7 +183,7 @@ export class EnergyGaugeBundleCardEditor extends LitElement implements LovelaceC
     ></ha-form>`;
   }
 
-  private _valueChanged = (event: ValueChangedEvent<FormData>): void => {
+  private _valueChanged = (event: ValueChangedEvent<EditorForm>): void => {
     event.stopPropagation();
     if (!this._config) {
       return;

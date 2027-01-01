@@ -22,6 +22,9 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          # A pull request is checked out as its merge commit; its first parent is the base branch.
+          fetch-depth: 2
 
       # The container user does not own the checkout, and checkout's safe.directory only lasts
       # for its own step, so the build id would fall back to "unknown" without this.
@@ -42,6 +45,10 @@ jobs:
 
       - name: Format, lint and type checks
         run: pnpm check
+
+      - name: Every fix comes with a test
+        if: github.event_name == 'pull_request'
+        run: pnpm check:fixes HEAD^1
 
       - name: Build cards (fails on syntax older browsers cannot parse)
         run: pnpm build:cards

@@ -6,7 +6,7 @@
     "prepare": "vp config --no-agent",
     "build": "vp run -r --cache build",
     "dev": "vp run -r --parallel dev",
-    "check": "vp check && pnpm check:changesets",
+    "check": "vp check && pnpm check:suppressions && pnpm check:changesets",
     "lint": "vp lint",
     "format": "vp fmt",
     "format:check": "vp fmt --check",
@@ -29,7 +29,9 @@
     "hass:reset": "docker compose -f compose.hass.yaml down && git clean -fdX .hass_dev",
     "e2e": "pnpm --filter @flixlix-cards/e2e e2e",
     "e2e:ui": "pnpm --filter @flixlix-cards/e2e e2e:ui",
-    "check:changesets": "node packages/tooling/release-notes/check-changesets.js"
+    "check:changesets": "node packages/tooling/release-notes/check-changesets.js",
+    "check:fixes": "node packages/tooling/release-notes/check-fixes.js",
+    "check:suppressions": "node packages/tooling/lint-rules/check-suppressions.js"
   },
   "devDependencies": {
     "@changesets/cli": "catalog:packages",

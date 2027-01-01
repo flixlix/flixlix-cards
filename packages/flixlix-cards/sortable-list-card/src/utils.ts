@@ -37,6 +37,15 @@ export function resolveItems(
     .filter((i): i is ResolvedItem => i !== null);
 }
 
+const parseJson = (text: string): unknown => {
+  try {
+    return JSON.parse(text);
+  } catch {
+    return undefined;
+  }
+};
+
+/** A `json` value that holds no list is read as `csv`. */
 export function parseStateValue(
   value: string | undefined | null,
   format: SortableListValueFormat = "csv"
@@ -45,13 +54,9 @@ export function parseStateValue(
     return [];
   }
   if (format === "json") {
-    try {
-      const parsed: unknown = JSON.parse(value);
-      if (Array.isArray(parsed)) {
-        return parsed.map((v) => String(v).trim()).filter(Boolean);
-      }
-    } catch {
-      /* fall through to csv handling */
+    const parsed = parseJson(value);
+    if (Array.isArray(parsed)) {
+      return parsed.map((v) => String(v).trim()).filter(Boolean);
     }
   }
   return value

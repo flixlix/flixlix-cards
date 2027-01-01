@@ -114,7 +114,7 @@ export class ServerConditionsController implements ReactiveController {
     this._subscriptions.delete(key);
     this._verdicts.delete(key);
     // a subscription that failed has nothing to end; _subscribe handles its error
-    subscription?.then((unsubscribe) => unsubscribe()).catch(() => undefined);
+    void Promise.allSettled([subscription?.then((unsubscribe) => unsubscribe())]);
   }
 
   private _unsubscribeAll() {

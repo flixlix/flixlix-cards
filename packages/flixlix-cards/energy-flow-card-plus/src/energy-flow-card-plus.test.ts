@@ -72,7 +72,7 @@ describe("render", () => {
     card.hass = hass;
     card.setConfig(config);
     card.connectedCallback();
-    const rendered = (card as unknown as { render: () => unknown }).render();
+    const rendered = card["render"]();
     expect(rendered).toBeTruthy();
   });
 

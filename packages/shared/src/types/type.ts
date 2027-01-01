@@ -102,7 +102,6 @@ export type IndividualDeviceType = BaseConfigEntity & {
   display_zero?: boolean;
   display_zero_state?: boolean;
   color_value?: boolean;
-  color_label?: boolean;
   calculate_flow_rate?: boolean | number;
   use_metadata?: boolean;
   show_direction?: boolean;
@@ -121,7 +120,7 @@ export type EntityType =
   | "home"
   | "fossil_fuel_percentage";
 
-export type TemplatesObj = {
+export type TemplateResults = {
   gridSecondary: string | undefined;
   solarSecondary: string | undefined;
   homeSecondary: string | undefined;
