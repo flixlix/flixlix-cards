@@ -28,6 +28,7 @@
     "cn": "^0.5.2",
     "custom-card-helpers": "catalog:packages",
     "energy-breakdown-card": "workspace:*",
+    "energy-gauge-bundle-card": "workspace:*",
     "energy-flow-card-plus": "workspace:*",
     "energy-period-selector-plus": "workspace:*",
     "home-flow-card": "workspace:*",

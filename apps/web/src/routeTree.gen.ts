@@ -28,6 +28,10 @@ import { Route as DocsEnergyFlowCardPlusConfigurationRouteImport } from './route
 import { Route as DocsEnergyFlowCardPlusExamplesRouteImport } from './routes/_docs/energy-flow-card-plus/examples'
 import { Route as DocsEnergyFlowCardPlusInstallationRouteImport } from './routes/_docs/energy-flow-card-plus/installation'
 import { Route as DocsEnergyFlowCardPlusPlaygroundRouteImport } from './routes/_docs/energy-flow-card-plus/playground'
+import { Route as DocsEnergyGaugeBundleCardIndexRouteImport } from './routes/_docs/energy-gauge-bundle-card/index'
+import { Route as DocsEnergyGaugeBundleCardConfigurationRouteImport } from './routes/_docs/energy-gauge-bundle-card/configuration'
+import { Route as DocsEnergyGaugeBundleCardExamplesRouteImport } from './routes/_docs/energy-gauge-bundle-card/examples'
+import { Route as DocsEnergyGaugeBundleCardInstallationRouteImport } from './routes/_docs/energy-gauge-bundle-card/installation'
 import { Route as DocsEnergyPeriodSelectorPlusIndexRouteImport } from './routes/_docs/energy-period-selector-plus/index'
 import { Route as DocsEnergyPeriodSelectorPlusConfigurationRouteImport } from './routes/_docs/energy-period-selector-plus/configuration'
 import { Route as DocsEnergyPeriodSelectorPlusExamplesRouteImport } from './routes/_docs/energy-period-selector-plus/examples'
@@ -155,6 +159,30 @@ const DocsEnergyFlowCardPlusPlaygroundRoute =
   DocsEnergyFlowCardPlusPlaygroundRouteImport.update({
     id: '/energy-flow-card-plus/playground',
     path: '/energy-flow-card-plus/playground',
+    getParentRoute: () => DocsRoute,
+  } as any)
+const DocsEnergyGaugeBundleCardIndexRoute =
+  DocsEnergyGaugeBundleCardIndexRouteImport.update({
+    id: '/energy-gauge-bundle-card/',
+    path: '/energy-gauge-bundle-card/',
+    getParentRoute: () => DocsRoute,
+  } as any)
+const DocsEnergyGaugeBundleCardConfigurationRoute =
+  DocsEnergyGaugeBundleCardConfigurationRouteImport.update({
+    id: '/energy-gauge-bundle-card/configuration',
+    path: '/energy-gauge-bundle-card/configuration',
+    getParentRoute: () => DocsRoute,
+  } as any)
+const DocsEnergyGaugeBundleCardExamplesRoute =
+  DocsEnergyGaugeBundleCardExamplesRouteImport.update({
+    id: '/energy-gauge-bundle-card/examples',
+    path: '/energy-gauge-bundle-card/examples',
+    getParentRoute: () => DocsRoute,
+  } as any)
+const DocsEnergyGaugeBundleCardInstallationRoute =
+  DocsEnergyGaugeBundleCardInstallationRouteImport.update({
+    id: '/energy-gauge-bundle-card/installation',
+    path: '/energy-gauge-bundle-card/installation',
     getParentRoute: () => DocsRoute,
   } as any)
 const DocsEnergyPeriodSelectorPlusIndexRoute =
@@ -323,6 +351,9 @@ export interface FileRoutesByFullPath {
   '/energy-flow-card-plus/examples': typeof DocsEnergyFlowCardPlusExamplesRoute
   '/energy-flow-card-plus/installation': typeof DocsEnergyFlowCardPlusInstallationRoute
   '/energy-flow-card-plus/playground': typeof DocsEnergyFlowCardPlusPlaygroundRoute
+  '/energy-gauge-bundle-card/configuration': typeof DocsEnergyGaugeBundleCardConfigurationRoute
+  '/energy-gauge-bundle-card/examples': typeof DocsEnergyGaugeBundleCardExamplesRoute
+  '/energy-gauge-bundle-card/installation': typeof DocsEnergyGaugeBundleCardInstallationRoute
   '/energy-period-selector-plus/configuration': typeof DocsEnergyPeriodSelectorPlusConfigurationRoute
   '/energy-period-selector-plus/examples': typeof DocsEnergyPeriodSelectorPlusExamplesRoute
   '/energy-period-selector-plus/installation': typeof DocsEnergyPeriodSelectorPlusInstallationRoute
@@ -345,6 +376,7 @@ export interface FileRoutesByFullPath {
   '/sortable-list-card/installation': typeof DocsSortableListCardInstallationRoute
   '/energy-breakdown-card/': typeof DocsEnergyBreakdownCardIndexRoute
   '/energy-flow-card-plus/': typeof DocsEnergyFlowCardPlusIndexRoute
+  '/energy-gauge-bundle-card/': typeof DocsEnergyGaugeBundleCardIndexRoute
   '/energy-period-selector-plus/': typeof DocsEnergyPeriodSelectorPlusIndexRoute
   '/guides/': typeof DocsGuidesIndexRoute
   '/home-flow-card/': typeof DocsHomeFlowCardIndexRoute
@@ -368,6 +400,9 @@ export interface FileRoutesByTo {
   '/energy-flow-card-plus/examples': typeof DocsEnergyFlowCardPlusExamplesRoute
   '/energy-flow-card-plus/installation': typeof DocsEnergyFlowCardPlusInstallationRoute
   '/energy-flow-card-plus/playground': typeof DocsEnergyFlowCardPlusPlaygroundRoute
+  '/energy-gauge-bundle-card/configuration': typeof DocsEnergyGaugeBundleCardConfigurationRoute
+  '/energy-gauge-bundle-card/examples': typeof DocsEnergyGaugeBundleCardExamplesRoute
+  '/energy-gauge-bundle-card/installation': typeof DocsEnergyGaugeBundleCardInstallationRoute
   '/energy-period-selector-plus/configuration': typeof DocsEnergyPeriodSelectorPlusConfigurationRoute
   '/energy-period-selector-plus/examples': typeof DocsEnergyPeriodSelectorPlusExamplesRoute
   '/energy-period-selector-plus/installation': typeof DocsEnergyPeriodSelectorPlusInstallationRoute
@@ -390,6 +425,7 @@ export interface FileRoutesByTo {
   '/sortable-list-card/installation': typeof DocsSortableListCardInstallationRoute
   '/energy-breakdown-card': typeof DocsEnergyBreakdownCardIndexRoute
   '/energy-flow-card-plus': typeof DocsEnergyFlowCardPlusIndexRoute
+  '/energy-gauge-bundle-card': typeof DocsEnergyGaugeBundleCardIndexRoute
   '/energy-period-selector-plus': typeof DocsEnergyPeriodSelectorPlusIndexRoute
   '/guides': typeof DocsGuidesIndexRoute
   '/home-flow-card': typeof DocsHomeFlowCardIndexRoute
@@ -415,6 +451,9 @@ export interface FileRoutesById {
   '/_docs/energy-flow-card-plus/examples': typeof DocsEnergyFlowCardPlusExamplesRoute
   '/_docs/energy-flow-card-plus/installation': typeof DocsEnergyFlowCardPlusInstallationRoute
   '/_docs/energy-flow-card-plus/playground': typeof DocsEnergyFlowCardPlusPlaygroundRoute
+  '/_docs/energy-gauge-bundle-card/configuration': typeof DocsEnergyGaugeBundleCardConfigurationRoute
+  '/_docs/energy-gauge-bundle-card/examples': typeof DocsEnergyGaugeBundleCardExamplesRoute
+  '/_docs/energy-gauge-bundle-card/installation': typeof DocsEnergyGaugeBundleCardInstallationRoute
   '/_docs/energy-period-selector-plus/configuration': typeof DocsEnergyPeriodSelectorPlusConfigurationRoute
   '/_docs/energy-period-selector-plus/examples': typeof DocsEnergyPeriodSelectorPlusExamplesRoute
   '/_docs/energy-period-selector-plus/installation': typeof DocsEnergyPeriodSelectorPlusInstallationRoute
@@ -437,6 +476,7 @@ export interface FileRoutesById {
   '/_docs/sortable-list-card/installation': typeof DocsSortableListCardInstallationRoute
   '/_docs/energy-breakdown-card/': typeof DocsEnergyBreakdownCardIndexRoute
   '/_docs/energy-flow-card-plus/': typeof DocsEnergyFlowCardPlusIndexRoute
+  '/_docs/energy-gauge-bundle-card/': typeof DocsEnergyGaugeBundleCardIndexRoute
   '/_docs/energy-period-selector-plus/': typeof DocsEnergyPeriodSelectorPlusIndexRoute
   '/_docs/guides/': typeof DocsGuidesIndexRoute
   '/_docs/home-flow-card/': typeof DocsHomeFlowCardIndexRoute
@@ -462,6 +502,9 @@ export interface FileRouteTypes {
     | '/energy-flow-card-plus/examples'
     | '/energy-flow-card-plus/installation'
     | '/energy-flow-card-plus/playground'
+    | '/energy-gauge-bundle-card/configuration'
+    | '/energy-gauge-bundle-card/examples'
+    | '/energy-gauge-bundle-card/installation'
     | '/energy-period-selector-plus/configuration'
     | '/energy-period-selector-plus/examples'
     | '/energy-period-selector-plus/installation'
@@ -484,6 +527,7 @@ export interface FileRouteTypes {
     | '/sortable-list-card/installation'
     | '/energy-breakdown-card/'
     | '/energy-flow-card-plus/'
+    | '/energy-gauge-bundle-card/'
     | '/energy-period-selector-plus/'
     | '/guides/'
     | '/home-flow-card/'
@@ -507,6 +551,9 @@ export interface FileRouteTypes {
     | '/energy-flow-card-plus/examples'
     | '/energy-flow-card-plus/installation'
     | '/energy-flow-card-plus/playground'
+    | '/energy-gauge-bundle-card/configuration'
+    | '/energy-gauge-bundle-card/examples'
+    | '/energy-gauge-bundle-card/installation'
     | '/energy-period-selector-plus/configuration'
     | '/energy-period-selector-plus/examples'
     | '/energy-period-selector-plus/installation'
@@ -529,6 +576,7 @@ export interface FileRouteTypes {
     | '/sortable-list-card/installation'
     | '/energy-breakdown-card'
     | '/energy-flow-card-plus'
+    | '/energy-gauge-bundle-card'
     | '/energy-period-selector-plus'
     | '/guides'
     | '/home-flow-card'
@@ -553,6 +601,9 @@ export interface FileRouteTypes {
     | '/_docs/energy-flow-card-plus/examples'
     | '/_docs/energy-flow-card-plus/installation'
     | '/_docs/energy-flow-card-plus/playground'
+    | '/_docs/energy-gauge-bundle-card/configuration'
+    | '/_docs/energy-gauge-bundle-card/examples'
+    | '/_docs/energy-gauge-bundle-card/installation'
     | '/_docs/energy-period-selector-plus/configuration'
     | '/_docs/energy-period-selector-plus/examples'
     | '/_docs/energy-period-selector-plus/installation'
@@ -575,6 +626,7 @@ export interface FileRouteTypes {
     | '/_docs/sortable-list-card/installation'
     | '/_docs/energy-breakdown-card/'
     | '/_docs/energy-flow-card-plus/'
+    | '/_docs/energy-gauge-bundle-card/'
     | '/_docs/energy-period-selector-plus/'
     | '/_docs/guides/'
     | '/_docs/home-flow-card/'
@@ -724,6 +776,34 @@ declare module '@tanstack/react-router' {
       path: '/energy-flow-card-plus/playground'
       fullPath: '/energy-flow-card-plus/playground'
       preLoaderRoute: typeof DocsEnergyFlowCardPlusPlaygroundRouteImport
+      parentRoute: typeof DocsRoute
+    }
+    '/_docs/energy-gauge-bundle-card/': {
+      id: '/_docs/energy-gauge-bundle-card/'
+      path: '/energy-gauge-bundle-card'
+      fullPath: '/energy-gauge-bundle-card/'
+      preLoaderRoute: typeof DocsEnergyGaugeBundleCardIndexRouteImport
+      parentRoute: typeof DocsRoute
+    }
+    '/_docs/energy-gauge-bundle-card/configuration': {
+      id: '/_docs/energy-gauge-bundle-card/configuration'
+      path: '/energy-gauge-bundle-card/configuration'
+      fullPath: '/energy-gauge-bundle-card/configuration'
+      preLoaderRoute: typeof DocsEnergyGaugeBundleCardConfigurationRouteImport
+      parentRoute: typeof DocsRoute
+    }
+    '/_docs/energy-gauge-bundle-card/examples': {
+      id: '/_docs/energy-gauge-bundle-card/examples'
+      path: '/energy-gauge-bundle-card/examples'
+      fullPath: '/energy-gauge-bundle-card/examples'
+      preLoaderRoute: typeof DocsEnergyGaugeBundleCardExamplesRouteImport
+      parentRoute: typeof DocsRoute
+    }
+    '/_docs/energy-gauge-bundle-card/installation': {
+      id: '/_docs/energy-gauge-bundle-card/installation'
+      path: '/energy-gauge-bundle-card/installation'
+      fullPath: '/energy-gauge-bundle-card/installation'
+      preLoaderRoute: typeof DocsEnergyGaugeBundleCardInstallationRouteImport
       parentRoute: typeof DocsRoute
     }
     '/_docs/energy-period-selector-plus/': {
@@ -916,6 +996,9 @@ interface DocsRouteChildren {
   DocsEnergyFlowCardPlusExamplesRoute: typeof DocsEnergyFlowCardPlusExamplesRoute
   DocsEnergyFlowCardPlusInstallationRoute: typeof DocsEnergyFlowCardPlusInstallationRoute
   DocsEnergyFlowCardPlusPlaygroundRoute: typeof DocsEnergyFlowCardPlusPlaygroundRoute
+  DocsEnergyGaugeBundleCardConfigurationRoute: typeof DocsEnergyGaugeBundleCardConfigurationRoute
+  DocsEnergyGaugeBundleCardExamplesRoute: typeof DocsEnergyGaugeBundleCardExamplesRoute
+  DocsEnergyGaugeBundleCardInstallationRoute: typeof DocsEnergyGaugeBundleCardInstallationRoute
   DocsEnergyPeriodSelectorPlusConfigurationRoute: typeof DocsEnergyPeriodSelectorPlusConfigurationRoute
   DocsEnergyPeriodSelectorPlusExamplesRoute: typeof DocsEnergyPeriodSelectorPlusExamplesRoute
   DocsEnergyPeriodSelectorPlusInstallationRoute: typeof DocsEnergyPeriodSelectorPlusInstallationRoute
@@ -938,6 +1021,7 @@ interface DocsRouteChildren {
   DocsSortableListCardInstallationRoute: typeof DocsSortableListCardInstallationRoute
   DocsEnergyBreakdownCardIndexRoute: typeof DocsEnergyBreakdownCardIndexRoute
   DocsEnergyFlowCardPlusIndexRoute: typeof DocsEnergyFlowCardPlusIndexRoute
+  DocsEnergyGaugeBundleCardIndexRoute: typeof DocsEnergyGaugeBundleCardIndexRoute
   DocsEnergyPeriodSelectorPlusIndexRoute: typeof DocsEnergyPeriodSelectorPlusIndexRoute
   DocsGuidesIndexRoute: typeof DocsGuidesIndexRoute
   DocsHomeFlowCardIndexRoute: typeof DocsHomeFlowCardIndexRoute
@@ -961,6 +1045,12 @@ const DocsRouteChildren: DocsRouteChildren = {
   DocsEnergyFlowCardPlusInstallationRoute:
     DocsEnergyFlowCardPlusInstallationRoute,
   DocsEnergyFlowCardPlusPlaygroundRoute: DocsEnergyFlowCardPlusPlaygroundRoute,
+  DocsEnergyGaugeBundleCardConfigurationRoute:
+    DocsEnergyGaugeBundleCardConfigurationRoute,
+  DocsEnergyGaugeBundleCardExamplesRoute:
+    DocsEnergyGaugeBundleCardExamplesRoute,
+  DocsEnergyGaugeBundleCardInstallationRoute:
+    DocsEnergyGaugeBundleCardInstallationRoute,
   DocsEnergyPeriodSelectorPlusConfigurationRoute:
     DocsEnergyPeriodSelectorPlusConfigurationRoute,
   DocsEnergyPeriodSelectorPlusExamplesRoute:
@@ -994,6 +1084,7 @@ const DocsRouteChildren: DocsRouteChildren = {
   DocsSortableListCardInstallationRoute: DocsSortableListCardInstallationRoute,
   DocsEnergyBreakdownCardIndexRoute: DocsEnergyBreakdownCardIndexRoute,
   DocsEnergyFlowCardPlusIndexRoute: DocsEnergyFlowCardPlusIndexRoute,
+  DocsEnergyGaugeBundleCardIndexRoute: DocsEnergyGaugeBundleCardIndexRoute,
   DocsEnergyPeriodSelectorPlusIndexRoute:
     DocsEnergyPeriodSelectorPlusIndexRoute,
   DocsGuidesIndexRoute: DocsGuidesIndexRoute,

@@ -9,6 +9,7 @@ import {
   HeartHandshake,
   House,
   Compass,
+  Gauge,
   LayoutGrid,
   ListOrdered,
   Sparkles,
@@ -98,6 +99,18 @@ const SECTIONS: DocSection[] = [
       { label: "Installation", to: "/energy-breakdown-card/installation" },
       { label: "Configuration", to: "/energy-breakdown-card/configuration" },
       { label: "Examples", to: "/energy-breakdown-card/examples" },
+    ],
+  },
+  {
+    group: "Energy over time",
+    label: "Energy Gauge Bundle Card",
+    to: "/energy-gauge-bundle-card",
+    icon: Gauge,
+    items: [
+      { label: "Overview", to: "/energy-gauge-bundle-card" },
+      { label: "Installation", to: "/energy-gauge-bundle-card/installation" },
+      { label: "Configuration", to: "/energy-gauge-bundle-card/configuration" },
+      { label: "Examples", to: "/energy-gauge-bundle-card/examples" },
     ],
   },
   {

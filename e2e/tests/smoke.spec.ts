@@ -11,6 +11,7 @@ const expectedCards: Record<string, Record<string, number>> = {
     "energy-period-selector-plus": 1,
   },
   [CARD_DASHBOARDS["energy-breakdown-card"]]: { "energy-breakdown-card": 3 },
+  [CARD_DASHBOARDS["energy-gauge-bundle-card"]]: { "energy-gauge-bundle-card": 4 },
   [CARD_DASHBOARDS["sortable-list-card"]]: { "sortable-list-card": 2 },
 };
 

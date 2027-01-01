@@ -15,7 +15,7 @@ function llmsIndex(): string {
   );
   return `# flixlix-cards
 
-> Open-source Home Assistant Lovelace cards that show where a home's electricity comes from and where it goes: Power Flow Card Plus, Home Flow Card, Energy Flow Card Plus, Energy Breakdown Card, Energy Period Selector Plus and Sortable List Card. Cards are configured in YAML on a Lovelace dashboard.
+> Open-source Home Assistant Lovelace cards that show where a home's electricity comes from and where it goes: Power Flow Card Plus, Home Flow Card, Energy Flow Card Plus, Energy Breakdown Card, Energy Gauge Bundle Card, Energy Period Selector Plus and Sortable List Card. Cards are configured in YAML on a Lovelace dashboard.
 
 When writing a card config, use only the options listed on the card's Configuration page; the cards ignore or reject anything else. Replace entity IDs with the user's own sensors. The full reference in one file: ${SITE_URL}/llms-full.txt
 

@@ -327,6 +327,15 @@ export const breakdownDemo: Demo = {
   energy: true,
 };
 
+const gaugeCard: CardConfig = { type: "custom:energy-gauge-bundle-card" };
+
+export const gaugeDemo: Demo = {
+  configs: [periodSelector, gaugeCard],
+  states: energyStates,
+  energy: true,
+  width: 400,
+};
+
 export type GalleryDemo = { name: string; caption: string; demo: Demo };
 
 const TOPOLOGY_NAMES: Record<string, string> = {
@@ -386,6 +395,31 @@ export const breakdownGallery: GalleryDemo[] = [
     legend_position: "right",
     show_legend_value: true,
     show_legend_percentage: true,
+  }),
+];
+
+const gaugeVariant = (
+  name: string,
+  caption: string,
+  options: Record<string, unknown>
+): GalleryDemo => ({
+  name,
+  caption,
+  demo: { configs: [{ ...gaugeCard, ...options }], states: energyStates, energy: true },
+});
+
+export const gaugeGallery: GalleryDemo[] = [
+  gaugeVariant("Autarky", "The share of your home's energy that did not come from the grid.", {}),
+  gaugeVariant("Self-consumption", "The share of your solar that was not exported.", {
+    gauge_type: "self_consumption",
+  }),
+  gaugeVariant("Your own thresholds", "A needle over the colours you set.", {
+    severity: { green: 90, yellow: 60, red: 0 },
+  }),
+  gaugeVariant("Just the value", "No name and no tooltip.", {
+    needle: false,
+    decimals: 0,
+    show: { name: false, tooltip: false },
   }),
 ];
 
