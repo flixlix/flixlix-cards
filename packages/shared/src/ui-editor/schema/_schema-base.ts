@@ -98,19 +98,24 @@ export const tolerance = plain(
 
 const unitOfMeasurement = textBox("unit_of_measurement", { help: "unit_of_measurement" });
 
-/** A node's own unit, unit white space and decimals; a unit keeps the value unscaled. */
-export const numberFormatSection = (maxDecimals: number): FormGroup =>
+/** How a node writes its number and what it does at zero; its own unit keeps the value unscaled. */
+export const readingSection = (
+  maxDecimals: number | undefined,
+  more: readonly FormField[] = []
+): FormGroup =>
   section(
-    "number_format",
+    "reading",
     "mdi:decimal",
     columns([
-      unitOfMeasurement,
-      numberBox("decimals", { max: maxDecimals, step: 1 }),
+      ...more,
+      ...(maxDecimals === undefined
+        ? []
+        : [unitOfMeasurement, numberBox("decimals", { max: maxDecimals, step: 1 })]),
       unitWhiteSpace,
     ])
   );
 
-export const actionSection = section("action", "mdi:gesture-tap", actionSchema);
+export const actionSection = section("interaction", "mdi:gesture-tap", actionSchema);
 
 export const secondaryInfoSection = (more: readonly FormField[] = []): FormGroup =>
   section(
@@ -135,17 +140,46 @@ export const secondaryInfoSection = (more: readonly FormField[] = []): FormGroup
     "secondary_info"
   );
 
-/** What grid and battery colour by the direction that flows. */
-export const directionalColorsSection = section("custom_colors", "mdi:palette", [
-  ...columns([
-    plain(dropdown("color_icon", ["no_color", "color_dynamically", "production", "consumption"])),
-    plain(dropdown("color_circle", ["color_dynamically", "consumption", "production"])),
-    { ...colorValue, default: true },
-  ]),
-  {
-    type: "grid",
-    name: "color",
-    column_min_width: "200px",
-    schema: [colorPicker("consumption"), colorPicker("production"), colorPicker("idle")],
-  },
-]);
+/** The `editor.*` translation keys of what the two directions mean for a node. */
+type DirectionLabels = { consumption: string; production: string };
+
+const followed = ({ consumption, production }: DirectionLabels) => [
+  { value: "consumption", label: localize(`editor.${consumption}`) },
+  { value: "production", label: localize(`editor.${production}`) },
+];
+
+/** A dropdown for what a part of the node takes its color from. */
+export const colorFollows = (name: string, labels: DirectionLabels): FormField =>
+  dropdown(name, ["no_color", "color_dynamically", ...followed(labels)], { default: "no_color" });
+
+/**
+ * What grid and battery color by the direction that flows. `colors` names the two colors, `follow`
+ * the two answers of the dropdowns: for a battery the card takes them the other way round.
+ */
+export const directionalColorsSection = ({
+  colors,
+  follow,
+}: {
+  colors: DirectionLabels;
+  follow: DirectionLabels;
+}): FormGroup =>
+  section("colors", "mdi:palette", [
+    {
+      type: "grid",
+      name: "color",
+      schema: [
+        colorPicker("consumption", { translation_key: colors.consumption }),
+        colorPicker("production", { translation_key: colors.production }),
+        colorPicker("idle"),
+      ],
+    },
+    ...columns([
+      plain(colorFollows("color_icon", follow)),
+      plain(
+        dropdown("color_circle", ["color_dynamically", ...followed(follow)], {
+          default: "consumption",
+        })
+      ),
+      { ...colorValue, default: true },
+    ]),
+  ]);

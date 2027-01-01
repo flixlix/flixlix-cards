@@ -40,6 +40,8 @@ type NodeEditor = {
   displayZero?: boolean;
   /** Whether `display_zero_state` can hide the number alone. */
   hidesNumber?: boolean;
+  /** The most decimals its number can have; without it, the card writes the number its own way. */
+  decimals?: number;
 };
 
 export const NODE_EDITORS: Record<NodeKind, NodeEditor> = {
@@ -47,12 +49,14 @@ export const NODE_EDITORS: Record<NodeKind, NodeEditor> = {
     icon: "mdi:transmission-tower",
     color: "var(--energy-grid-consumption-color, #488fc2)",
     schema: gridSchema,
+    decimals: 10,
     displayZero: true,
   },
   solar: {
     icon: "mdi:solar-power",
     color: "var(--energy-solar-color, #ff9800)",
     schema: solarSchema,
+    decimals: 10,
     displayZero: true,
     hidesNumber: true,
   },
@@ -61,6 +65,7 @@ export const NODE_EDITORS: Record<NodeKind, NodeEditor> = {
     color: "var(--energy-battery-in-color, #f06292)",
     lead: stateOfChargeField,
     schema: batterySchema,
+    decimals: 10,
     displayZero: true,
   },
   home: {
@@ -80,6 +85,7 @@ export const NODE_EDITORS: Record<NodeKind, NodeEditor> = {
     color: "var(--secondary-text-color)",
     lead: connectToField,
     schema: individualSchema,
+    decimals: 4,
     displayZero: false,
     hidesNumber: true,
   },
@@ -87,6 +93,7 @@ export const NODE_EDITORS: Record<NodeKind, NodeEditor> = {
     icon: "mdi:flash",
     color: "var(--secondary-text-color)",
     schema: individualSchema,
+    decimals: 4,
     displayZero: false,
     hidesNumber: true,
   },

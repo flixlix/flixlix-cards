@@ -95,6 +95,20 @@ const readingHassStates = (config: EnergyFlowCardPlusConfig): EnergyFlowCardPlus
 });
 
 describe("rendered values", () => {
+  test("says it needs a sensor while it has none", async () => {
+    const card = new EnergyFlowCardPlus();
+    card.hass = makeHass();
+    card.setConfig({
+      type: "custom:energy-flow-card-plus",
+      entities: {},
+    } as EnergyFlowCardPlusConfig);
+    document.body.append(card);
+    await card.updateComplete;
+    expect(card.shadowRoot?.querySelector(".needs-sensor")?.textContent).toContain(
+      "Needs a sensor"
+    );
+  });
+
   test("grid and solar energy add up on the home", async () => {
     const { text } = await renderCard(
       readingHassStates({

@@ -174,6 +174,9 @@
     "moving_dots": "Punts en moviment",
     "date_selection": "Selecció de dates",
     "flow": "Flux",
+    "reading": "Nombre i zero",
+    "battery_level": "Nivell de la bateria",
+    "colors": "Colors",
     "at_zero": "Quan marca zero",
     "at_zero_show": "Mostra'l",
     "at_zero_hide_number": "Amaga només el número",
@@ -227,7 +230,7 @@
     },
     "help": {
       "invert_state": "Activa-ho si la targeta mostra la direcció equivocada.",
-      "display_zero_tolerance": "Amaga el soroll del sensor, per exemple 10 W en espera.",
+      "display_zero_tolerance": "Amaga el soroll del sensor.",
       "unit_of_measurement": "Deixa-ho buit per canviar la unitat segons la mida.",
       "override_state": "Sense això, la targeta ignora el sensor de la casa i suma els altres cercles.",
       "fossil_entity": "Un sensor amb la part fòssil de la xarxa en %.",

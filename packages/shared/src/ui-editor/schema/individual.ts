@@ -8,13 +8,7 @@ import {
   section,
   toggle,
 } from "../form-schema";
-import {
-  actionSection,
-  colorIcon,
-  colorValue,
-  numberFormatSection,
-  secondaryInfoSection,
-} from "./_schema-base";
+import { actionSection, colorIcon, colorValue, secondaryInfoSection } from "./_schema-base";
 
 export const individualSchema: FormSchema = [
   section(
@@ -27,9 +21,8 @@ export const individualSchema: FormSchema = [
       plain(toggle("calculate_flow_rate", { default: true })),
     ])
   ),
-  numberFormatSection(4),
   section(
-    "custom_colors",
+    "colors",
     "mdi:palette",
     columns([
       colorPicker("color"),

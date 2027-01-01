@@ -55,6 +55,22 @@ export const styles = css`
     flex-direction: column;
   }
 
+  .needs-sensor {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    padding: 32px 16px;
+    color: var(--secondary-text-color);
+  }
+
+  .needs-sensor-icons {
+    display: flex;
+    gap: 16px;
+    opacity: 0.6;
+    --mdc-icon-size: 32px;
+  }
+
   .card-content {
     position: relative;
     margin: 0 auto;

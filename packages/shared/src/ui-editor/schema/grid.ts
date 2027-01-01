@@ -6,16 +6,12 @@ import {
   section,
   textBox,
 } from "../form-schema";
-import {
-  actionSection,
-  directionalColorsSection,
-  numberFormatSection,
-  secondaryInfoSection,
-} from "./_schema-base";
+import { actionSection, directionalColorsSection, secondaryInfoSection } from "./_schema-base";
+
+const DIRECTIONS = { consumption: "buying_from_grid", production: "selling_to_grid" };
 
 export const gridSchema: FormSchema = [
-  numberFormatSection(10),
-  directionalColorsSection,
+  directionalColorsSection({ colors: DIRECTIONS, follow: DIRECTIONS }),
   secondaryInfoSection(),
   section(
     "power_outage",
@@ -26,7 +22,7 @@ export const gridSchema: FormSchema = [
       textBox("label_alert"),
       { name: "icon_alert", selector: { icon: {} } },
       colorPicker("color_alert"),
-      textBox("state_alert"),
+      textBox("state_alert", { default: "on" }),
     ]),
     "power_outage"
   ),

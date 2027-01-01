@@ -55,24 +55,12 @@ async function openButtons(buttons: unknown[]) {
   return { ...mounted, list: await rendered(mounted.editor, "buttons-editor") };
 }
 
-type Entry = { name?: string; type?: string; schema?: unknown; selector?: object };
+type Entry = { name?: string; schema?: unknown };
 
 const entries = (schema: unknown): Entry[] => (Array.isArray(schema) ? (schema as Entry[]) : []);
 
 const fields = (schema: unknown): Entry[] =>
   entries(schema).flatMap((entry) => (entry.schema ? fields(entry.schema) : [entry]));
-
-const isToggle = ({ selector = {} }: Entry) => "boolean" in selector;
-
-/** Every grid that lays its fields out in columns. */
-const grids = (schema: unknown): Entry[] =>
-  entries(schema).flatMap((entry) =>
-    (entry.type === "grid" ? [entry] : []).concat(grids(entry.schema))
-  );
-
-/** The direction the editor says a sensor means. */
-const pressedDirection = (editor: Element) =>
-  texts(editor, '.direction button[aria-pressed="true"]');
 
 /** The question the first setup is at. */
 const setupQuestion = (editor: Element) => query(editor, ".setup h3").textContent;
@@ -210,6 +198,19 @@ describe("power flow ui editor", () => {
     expect(texts(editor, ".node-reading")).toEqual(["-1,150 W / 0 W", "", "7.2 kW", "0 W"]);
   });
 
+  test("a row says which of its sensors Home Assistant doesn't have", async () => {
+    const { editor } = await mountEditor({
+      entities: {
+        grid: { entity: { consumption: "sensor.grid", production: "sensor.gone" } },
+        solar: { entity: "sensor.ev" },
+      },
+    });
+
+    const missing = texts(editor, ".node-source.missing");
+    expect(missing).toHaveLength(1);
+    expect(missing[0]).toContain("sensor.gone");
+  });
+
   test("the home row says its sensor counts only once it replaces the calculation", async () => {
     const calculated = await mountEditor({ entities: { home: { entity: "sensor.ev" } } });
     expect(texts(calculated.editor, ".node-source")).toEqual(["Calculated from the other circles"]);
@@ -237,94 +238,6 @@ describe("power flow ui editor", () => {
 
     expect(lastConfig()?.entities).toEqual({});
     expect(query(editor, ".add-node.grid")).toBeTruthy();
-  });
-
-  describe("one sensor or two", () => {
-    test("going from one to two keeps the sensor as the consumption", async () => {
-      const { editor, lastConfig } = await openNode("grid", { entity: "sensor.grid" });
-      expect(shownOptions(editor, ".node.grid")).not.toContain("entity.production");
-
-      change(formWith(editor, ".node.grid", "sensor_count"), { sensor_count: "two" });
-      await editor.updateComplete;
-
-      expect(lastConfig()?.entities.grid).toEqual({ entity: { consumption: "sensor.grid" } });
-      expect(shownOptions(editor, ".node.grid")).toContain("entity.production");
-    });
-
-    test("going from two to one keeps the consumption sensor", async () => {
-      const { editor, lastConfig } = await openNode("battery", {
-        entity: { consumption: "sensor.battery", production: "sensor.idle" },
-      });
-
-      change(formWith(editor, ".node.battery", "sensor_count"), { sensor_count: "one" });
-
-      expect(lastConfig()?.entities.battery).toEqual({ entity: "sensor.battery" });
-    });
-
-    test("two can be chosen before there is any sensor", async () => {
-      const { editor, click } = await mountEditor(withGrid);
-      await click(".add-node.battery");
-
-      change(formWith(editor, ".node.battery", "sensor_count"), { sensor_count: "two" });
-      await editor.updateComplete;
-
-      expect(shownOptions(editor, ".node.battery")).toContain("entity.consumption");
-    });
-
-    test("a config saved with a spread entity string is cleaned on the next edit", async () => {
-      const spread = Object.fromEntries(Array.from("sensor.grid", (char, index) => [index, char]));
-      const { editor, lastConfig } = await openNode("grid", {
-        entity: { ...spread, consumption: "sensor.grid_import" },
-      });
-
-      change(formWith(editor, ".node.grid", "name"), { name: "Meter" });
-
-      expect(lastConfig()?.entities.grid).toEqual({
-        name: "Meter",
-        entity: { consumption: "sensor.grid_import" },
-      });
-    });
-  });
-
-  describe("the direction check", () => {
-    test.each([
-      { node: "grid", options: {}, now: "Selling to the grid" },
-      { node: "grid", options: { invert_state: true }, now: "Buying from the grid" },
-      { node: "battery", options: {}, now: "Discharging" },
-      { node: "battery", options: { invert_state: true }, now: "Charging" },
-    ])("says $node with $options is $now", async ({ node, options, now }) => {
-      const { editor } = await openNode(node, { entity: `sensor.${node}`, ...options });
-
-      expect(pressedDirection(editor)).toEqual([now]);
-    });
-
-    test("picking the other direction turns the sensor around, and back", async () => {
-      const { editor, click, lastConfig } = await openNode("battery", { entity: "sensor.battery" });
-
-      await click(".direction .production");
-      expect(lastConfig()?.entities.battery).toEqual({
-        entity: "sensor.battery",
-        invert_state: true,
-      });
-      expect(pressedDirection(editor)).toEqual(["Charging"]);
-
-      await click(".direction .consumption");
-      expect(lastConfig()?.entities.battery).toEqual({ entity: "sensor.battery" });
-    });
-
-    test.each([
-      { why: "reads zero", grid: { entity: "sensor.idle" } },
-      {
-        why: "is below the tolerance",
-        grid: { entity: "sensor.grid", display_zero_tolerance: 2000 },
-      },
-      { why: "does not exist", grid: { entity: "sensor.gone" } },
-    ])("a sensor that $why gets a plain toggle instead", async ({ grid }) => {
-      const { editor } = await openNode("grid", grid);
-
-      expect(editor.shadowRoot?.querySelector(".direction")).toBeNull();
-      expect(shownOptions(editor, ".node.grid")).toContain("invert_state");
-    });
   });
 
   describe("what a node does at zero", () => {
@@ -403,56 +316,9 @@ describe("power flow ui editor", () => {
         new CustomEvent("value-changed", { detail: { value: "sensor.ev" } })
       );
 
-      expect(lastConfig()?.entities.individual).toEqual([{ entity: "sensor.ev" }]);
-    });
-  });
-
-  describe("search", () => {
-    test("finds an option by its label, its name in YAML, its section and its help", async () => {
-      const { editor, search } = await mountEditor(withGrid);
-
-      await search("zero below");
-      expect(shownOptions(editor, ".results")).toContain("display_zero_tolerance");
-
-      await search("display_zero_tolerance");
-      expect(shownOptions(editor, ".results")).toContain("display_zero_tolerance");
-
-      await search("power outage");
-      expect(shownOptions(editor, ".results")).toContain("power_outage.state_alert");
-
-      await search("standby");
-      expect(shownOptions(editor, ".results")).toContain("display_zero_tolerance");
-    });
-
-    test("an option found there writes to the node it belongs to", async () => {
-      const { editor, search, lastConfig } = await mountEditor({
-        entities: { solar: { entity: "sensor.pv" } },
-      });
-
-      await search("decimals");
-      const form = formWith(editor, ".results", "secondary_info.decimals");
-      change(form, { secondary_info: { decimals: 2 } });
-
-      expect(lastConfig()?.entities.solar).toEqual({
-        entity: "sensor.pv",
-        secondary_info: { decimals: 2 },
-      });
-    });
-
-    test("a node's own name finds its row", async () => {
-      const { editor, search } = await mountEditor(withGrid);
-
-      await search("grid");
-
-      expect(editor.shadowRoot?.querySelector(".results .node.grid")).not.toBeNull();
-    });
-
-    test("says so when nothing matches", async () => {
-      const { editor, search } = await mountEditor(withGrid);
-
-      await search("xyzzy");
-
-      expect(editor.shadowRoot?.textContent).toContain("No option matches.");
+      expect(lastConfig()?.entities.individual).toEqual([
+        { entity: "sensor.ev", use_metadata: true },
+      ]);
     });
   });
 
@@ -731,12 +597,13 @@ describe("power flow ui editor", () => {
   test("labels read as plain words, with the unit an option is in", async () => {
     const { editor } = await openNode("individual", { entity: "sensor.ev" });
     const form = formWith(editor, "", "kilo_decimals");
-    const computeLabel = Reflect.get(form, "computeLabel") as (field: object) => string;
     const computeHelper = Reflect.get(form, "computeHelper") as (
       field: object
     ) => string | undefined;
     const label = (name: string) => {
-      const field = fields(Reflect.get(form, "schema")).find((entry) => entry.name === name);
+      const shown = formWith(editor, "", name);
+      const computeLabel = Reflect.get(shown, "computeLabel") as (field: object) => string;
+      const field = fields(Reflect.get(shown, "schema")).find((entry) => entry.name === name);
       return field && computeLabel(field);
     };
 
@@ -747,19 +614,4 @@ describe("power flow ui editor", () => {
       "Turn on if the card shows the wrong direction."
     );
   });
-
-  // HA's ha-form grid top-aligns its cells, so a toggle next to a taller field sits off-centre.
-  test.each(["grid", "solar", "battery", "home", "individual"])(
-    "no grid in the %s and card forms puts a toggle beside a field",
-    async (node) => {
-      const { editor } = await openNode(node, { entity: "sensor.idle" });
-
-      const mixed = [...(editor.shadowRoot?.querySelectorAll("ha-form") ?? [])]
-        .flatMap((form) => grids(Reflect.get(form, "schema")))
-        .map(({ schema }) => entries(schema).filter(({ selector }) => selector))
-        .filter((cells) => cells.some(isToggle) && !cells.every(isToggle));
-
-      expect(mixed).toEqual([]);
-    }
-  );
 });

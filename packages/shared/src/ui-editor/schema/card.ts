@@ -30,7 +30,7 @@ const layoutSection = (displayZeroLinesMode: string): FormGroup =>
           value: topology,
           label: localize(`editor.topology_${topology}`),
         })),
-        { help: "topology" }
+        { help: "topology", default: "standard" }
       )
     ),
     displayZeroLinesSchema(displayZeroLinesMode),
@@ -42,8 +42,12 @@ const layoutSection = (displayZeroLinesMode: string): FormGroup =>
     ]),
   ]);
 
-const decimals = (name: string, unit: string): FormField =>
-  numberBox(name, { max: 5, step: 1 }, { translation_key: "decimals", label_suffix: `(${unit})` });
+const decimals = (name: string, unit: string, byDefault?: number): FormField =>
+  numberBox(
+    name,
+    { max: 5, step: 1 },
+    { translation_key: "decimals", label_suffix: `(${unit})`, default: byDefault }
+  );
 
 const numberFormat = (family: UnitFamily): FormGroup => {
   const { base, kilo, mega } = UNITS[family];
@@ -51,18 +55,26 @@ const numberFormat = (family: UnitFamily): FormGroup => {
     "number_format",
     "mdi:decimal",
     columns([
-      decimals("base_decimals", base),
-      decimals("kilo_decimals", kilo),
+      decimals("base_decimals", base, defaultValues.baseDecimals),
+      decimals("kilo_decimals", kilo, defaultValues.kiloDecimals),
       decimals("mega_decimals", mega),
       numberBox(
         "kilo_threshold",
         { max: 1000000, step: 1, unit: base },
-        { translation_key: "label.threshold", label_suffix: `(${base} → ${kilo})` }
+        {
+          translation_key: "label.threshold",
+          label_suffix: `(${base} → ${kilo})`,
+          default: defaultValues.kiloThreshold,
+        }
       ),
       numberBox(
         "mega_threshold",
         { max: 10000000, step: 1, unit: base },
-        { translation_key: "label.threshold", label_suffix: `(${kilo} → ${mega})` }
+        {
+          translation_key: "label.threshold",
+          label_suffix: `(${kilo} → ${mega})`,
+          default: defaultValues.megaThreshold,
+        }
       ),
       toggle("keep_trailing_zeros"),
     ])
@@ -76,11 +88,24 @@ const powerFlowRateFields = (): FormSchema => [
       FLOW_RATE_MODELS.map((model) => ({
         value: model,
         label: localize(`editor.flow_rate_model_${model}`),
-      }))
+      })),
+      { default: "duration" }
     )
   ),
-  plain(numberBox("max_expected_power", { max: 1000000, step: 0.01, unit: "W" })),
-  plain(numberBox("min_expected_power", { max: 1000000, step: 0.01, unit: "W" })),
+  plain(
+    numberBox(
+      "max_expected_power",
+      { max: 1000000, step: 0.01, unit: "W" },
+      { default: defaultValues.maxExpectedPower }
+    )
+  ),
+  plain(
+    numberBox(
+      "min_expected_power",
+      { max: 1000000, step: 0.01, unit: "W" },
+      { default: defaultValues.minExpectedPower }
+    )
+  ),
 ];
 
 const movingDotsSection = (family: UnitFamily): FormGroup =>
@@ -89,8 +114,20 @@ const movingDotsSection = (family: UnitFamily): FormGroup =>
     "mdi:dots-horizontal",
     columns([
       ...(family === "power" ? powerFlowRateFields() : []),
-      plain(numberBox("min_flow_rate", { max: 1000000, step: 0.01, unit: "s" })),
-      plain(numberBox("max_flow_rate", { max: 1000000, step: 0.01, unit: "s" })),
+      plain(
+        numberBox(
+          "min_flow_rate",
+          { max: 1000000, step: 0.01, unit: "s" },
+          { default: defaultValues.minFlowRate }
+        )
+      ),
+      plain(
+        numberBox(
+          "max_flow_rate",
+          { max: 1000000, step: 0.01, unit: "s" },
+          { default: defaultValues.maxFlowRate }
+        )
+      ),
       plain(toggle("disable_dots")),
     ])
   );

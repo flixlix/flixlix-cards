@@ -1,39 +1,39 @@
 import {
   columns,
-  dropdown,
-  entityPicker,
   type FormSchema,
   numberBox,
   plain,
   section,
+  sensorPicker,
   textBox,
   toggle,
 } from "../form-schema";
-import { actionSection, directionalColorsSection, numberFormatSection } from "./_schema-base";
+import { actionSection, colorFollows, directionalColorsSection } from "./_schema-base";
 
-export const stateOfChargeField = plain(entityPicker("state_of_charge"));
+const FOLLOWED = { consumption: "charging", production: "discharging" };
+
+export const stateOfChargeField = plain(sensorPicker("state_of_charge"));
+
+/** How the battery level is written; there is nothing to write without its sensor. */
+export const stateOfChargeSection = section(
+  "battery_level",
+  "mdi:battery-70",
+  columns([
+    textBox("state_of_charge_unit"),
+    numberBox("state_of_charge_decimals", { max: 4, step: 1 }),
+    colorFollows("color_state_of_charge_value", FOLLOWED),
+    toggle("show_state_of_charge", { default: true }),
+    toggle("state_of_charge_unit_white_space", {
+      translation_key: "label.unit_white_space",
+      default: true,
+    }),
+  ])
+);
 
 export const batterySchema: FormSchema = [
-  section(
-    "state_of_charge",
-    "mdi:battery-70",
-    columns([
-      textBox("state_of_charge_unit"),
-      numberBox("state_of_charge_decimals", { max: 4, step: 1 }),
-      dropdown("color_state_of_charge_value", [
-        "no_color",
-        "color_dynamically",
-        "production",
-        "consumption",
-      ]),
-      toggle("show_state_of_charge", { default: true }),
-      toggle("state_of_charge_unit_white_space", {
-        translation_key: "label.unit_white_space",
-        default: true,
-      }),
-    ])
-  ),
-  numberFormatSection(10),
-  directionalColorsSection,
+  directionalColorsSection({
+    colors: { consumption: "discharging", production: "charging" },
+    follow: FOLLOWED,
+  }),
   actionSection,
 ];

@@ -7,6 +7,7 @@ import {
   watchedEntities,
 } from "@flixlix-cards/shared/card-state";
 import { flowCard, flowCardGridOptions } from "@flixlix-cards/shared/components/flow-card";
+import { needsSensorCard } from "@flixlix-cards/shared/components/needs-sensor-card";
 import { styles } from "@flixlix-cards/shared/style";
 import {
   type LovelaceGridOptions,
@@ -17,6 +18,7 @@ import {
   assertRenderableFlowCardConfig,
   clickableEntitiesWithDefault,
   displayZeroLinesWithDefaults,
+  needsSensor,
 } from "@flixlix-cards/shared/utils/flow-card-config";
 import { EntityActions } from "@flixlix-cards/shared/utils/entity-actions";
 import { defaultValues, getDefaultConfig } from "@flixlix-cards/shared/utils/get-default-config";
@@ -68,7 +70,9 @@ export class PowerFlowCardPlus extends LitElement {
   };
 
   setConfig(config: PowerFlowCardPlusConfig): void {
-    assertRenderableFlowCardConfig(config);
+    if (!needsSensor(config)) {
+      assertRenderableFlowCardConfig(config);
+    }
     this._config = {
       ...config,
       min_flow_rate: coerceNumber(config.min_flow_rate, defaultValues.minFlowRate),
@@ -132,6 +136,10 @@ export class PowerFlowCardPlus extends LitElement {
     if (!this._config || !this.hass) {
       return;
     }
+    if (needsSensor(this._config)) {
+      this._cardState = undefined;
+      return;
+    }
     this._conditions.sync();
     this._cardState = computeCardState({
       config: this._config,
@@ -146,6 +154,9 @@ export class PowerFlowCardPlus extends LitElement {
 
   protected render(): TemplateResult | typeof nothing {
     const cardState = this._cardState;
+    if (this._config && this.hass && needsSensor(this._config)) {
+      return needsSensorCard(this._config);
+    }
     if (!this._config || !this.hass || cardState?.status !== "ready") {
       return nothing;
     }

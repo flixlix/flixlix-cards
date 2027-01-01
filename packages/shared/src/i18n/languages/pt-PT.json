@@ -174,6 +174,9 @@
     "moving_dots": "Pontos em movimento",
     "date_selection": "Seleção de data",
     "flow": "Fluxo",
+    "reading": "Número e zero",
+    "battery_level": "Nível da bateria",
+    "colors": "Cores",
     "at_zero": "Quando marca zero",
     "at_zero_show": "Mostrar",
     "at_zero_hide_number": "Ocultar só o número",
@@ -227,7 +230,7 @@
     },
     "help": {
       "invert_state": "Ative se o cartão mostrar a direção errada.",
-      "display_zero_tolerance": "Oculta o ruído do sensor, por exemplo 10 W em espera.",
+      "display_zero_tolerance": "Oculta o ruído do sensor.",
       "unit_of_measurement": "Deixe vazio para mudar a unidade conforme o tamanho.",
       "override_state": "Sem isto, o cartão ignora o sensor da casa e soma os outros círculos.",
       "fossil_entity": "Um sensor com a parte fóssil da rede em %.",

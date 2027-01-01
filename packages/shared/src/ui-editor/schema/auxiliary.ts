@@ -7,5 +7,6 @@ export const connectToField = dropdown(
   AUXILIARY_CONNECTIONS.map((connection) => ({
     value: connection,
     label: localize(`editor.connect_to_${connection}`),
-  }))
+  })),
+  { default: "grid" }
 );

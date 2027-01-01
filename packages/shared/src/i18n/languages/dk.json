@@ -174,6 +174,9 @@
     "moving_dots": "Bevægelige prikker",
     "date_selection": "Datovalg",
     "flow": "Flow",
+    "reading": "Tal og nul",
+    "battery_level": "Batteriniveau",
+    "colors": "Farver",
     "at_zero": "Når den viser nul",
     "at_zero_show": "Vis den",
     "at_zero_hide_number": "Skjul kun tallet",
@@ -227,7 +230,7 @@
     },
     "help": {
       "invert_state": "Slå til, hvis kortet viser den forkerte retning.",
-      "display_zero_tolerance": "Skjuler målestøj, for eksempel 10 W standby.",
+      "display_zero_tolerance": "Skjuler målestøj.",
       "unit_of_measurement": "Lad feltet stå tomt for at skifte enhed efter størrelse.",
       "override_state": "Uden dette ignorerer kortet husets sensor og lægger de andre cirkler sammen.",
       "fossil_entity": "En sensor med elnettets fossile andel i %.",
