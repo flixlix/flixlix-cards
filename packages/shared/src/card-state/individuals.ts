@@ -1,5 +1,10 @@
 import { getFirstEntityName } from "@flixlix-cards/shared/states/utils/mutli-entity";
-import { type IndividualDeviceType, type IndividualObject } from "@flixlix-cards/shared/types";
+import {
+  INDIVIDUAL_POSITIONS,
+  type IndividualDeviceType,
+  type IndividualObject,
+  type IndividualPosition,
+} from "@flixlix-cards/shared/types";
 import {
   computeFieldIcon,
   computeFieldName,
@@ -203,16 +208,63 @@ const byStateThenEntity = (a: IndividualSlot, b: IndividualSlot) =>
 /** Cards narrower than this show two individual devices unless `allow_layout_break` is set. */
 const WIDTH_FOR_FOUR_INDIVIDUALS = 359;
 
+type IndividualSlots = ReadyCardState["individualSlots"];
+type SlotName = keyof IndividualSlots;
+
+/** The order in which devices without a `position` fill the slots. */
+const SLOT_ORDER: readonly SlotName[] = ["leftTop", "leftBottom", "rightTop", "rightBottom"];
+
+const ROW_SLOTS: Record<IndividualPosition, readonly SlotName[]> = {
+  top: ["leftTop", "rightTop"],
+  bottom: ["leftBottom", "rightBottom"],
+};
+
+/** A `position` written by hand in YAML may be anything; only a known row pins the device. */
+const rowOf = (device: IndividualSlot): IndividualPosition | undefined =>
+  INDIVIDUAL_POSITIONS.find((row) => row === device.node.field?.position);
+
+const pairUp = (slots: readonly SlotName[], devices: IndividualSlot[]) =>
+  devices.slice(0, slots.length).map((device, index) => [slots[index], device] as const);
+
+/**
+ * Devices with a `position` take the free slots of their row in order; the others, and those
+ * left over when their row is full, fill the remaining slots in order, so a position never hides
+ * a device.
+ */
+const assignSlots = (visible: IndividualSlot[], open: readonly SlotName[]): IndividualSlots => {
+  const pinned = INDIVIDUAL_POSITIONS.flatMap((position) =>
+    pairUp(
+      ROW_SLOTS[position].filter((slot) => open.includes(slot)),
+      visible.filter((device) => rowOf(device) === position)
+    )
+  );
+  const pinnedSlots = new Set(pinned.map(([slot]) => slot));
+  const pinnedDevices = new Set(pinned.map(([, device]) => device));
+  const placed = new Map([
+    ...pinned,
+    ...pairUp(
+      open.filter((slot) => !pinnedSlots.has(slot)),
+      visible.filter((device) => !pinnedDevices.has(device))
+    ),
+  ]);
+  return {
+    leftTop: placed.get("leftTop"),
+    leftBottom: placed.get("leftBottom"),
+    rightTop: placed.get("rightTop"),
+    rightBottom: placed.get("rightBottom"),
+  };
+};
+
 /** Sorts individual devices unless `sort_individual_devices` is false, then places the visible ones into the four slots. */
 export const placeIndividuals = (input: CardStateInput, devices: IndividualSlot[]) => {
   const sorted =
     input.config.sort_individual_devices === false
       ? devices
       : sortedCopy(devices, byStateThenEntity);
-  const maxVisible =
-    input.config.allow_layout_break || input.width >= WIDTH_FOR_FOUR_INDIVIDUALS ? 4 : 2;
-  const visible = sorted.filter((device) => device.node.has).slice(0, maxVisible);
-  const [leftTop, leftBottom, rightTop, rightBottom] = visible;
-  const slots: ReadyCardState["individualSlots"] = { leftTop, leftBottom, rightTop, rightBottom };
-  return { sorted: sorted.map((device) => device.node), visible, slots };
+  const open =
+    input.config.allow_layout_break || input.width >= WIDTH_FOR_FOUR_INDIVIDUALS
+      ? SLOT_ORDER
+      : SLOT_ORDER.slice(0, 2);
+  const visible = sorted.filter((device) => device.node.has).slice(0, open.length);
+  return { visible, slots: assignSlots(visible, open) };
 };

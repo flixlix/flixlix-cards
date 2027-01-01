@@ -1,10 +1,23 @@
 import localize from "@flixlix-cards/shared/i18n";
+import { INDIVIDUAL_POSITIONS } from "@flixlix-cards/shared/types";
 import { actionSchema, getBaseMainConfigSchema, secondaryInfoSchema } from "./_schema-base";
 
 const mainSchema = {
   ...getBaseMainConfigSchema(),
   schema: [
     ...getBaseMainConfigSchema().schema,
+    {
+      name: "position",
+      selector: {
+        select: {
+          mode: "dropdown",
+          options: INDIVIDUAL_POSITIONS.map((position) => ({
+            value: position,
+            label: localize(`editor.position_${position}`),
+          })),
+        },
+      },
+    },
     {
       name: "color_value",
       label: "Color Value",

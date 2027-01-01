@@ -797,6 +797,12 @@ const INDIVIDUAL_OPTIONS: OptionRow[] = [
       "Label shown above the circle. A list of name parts (area, device, entity, floor, text) composes it from the registries (Home Assistant 2026.4+).",
   },
   { name: "icon", type: "string", description: "Icon path (e.g. mdi:car-electric)." },
+  {
+    name: "position",
+    type: "top | bottom",
+    description:
+      "The row the device sits in, in its first free slot. Devices without it, and one whose row is full, fill the remaining slots in order.",
+  },
   { name: "color", type: "string", description: "HEX color for circle, label and line." },
   {
     name: "color_idle",
