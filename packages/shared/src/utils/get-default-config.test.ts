@@ -236,4 +236,16 @@ describe("getDefaultConfig without an energy dashboard", () => {
 
     expect(entities.grid?.entity).toBe("sensor.grid_power");
   });
+
+  test("import and export meters become one grid, never an export meter read as import", async () => {
+    const { entities } = await guess(
+      statesOf(energy("sensor.grid_export_energy"), energy("sensor.grid_import_energy")),
+      "energy"
+    );
+
+    expect(entities.grid?.entity).toEqual({
+      consumption: "sensor.grid_import_energy",
+      production: "sensor.grid_export_energy",
+    });
+  });
 });

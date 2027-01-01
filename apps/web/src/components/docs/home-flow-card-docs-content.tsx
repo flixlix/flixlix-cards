@@ -165,6 +165,12 @@ export function InstallationPage() {
             </li>
             <li>Use the UI editor or paste the minimal config below.</li>
           </ol>
+          <p>
+            From Home Assistant 2026.6 you can also start from a sensor: pick a grid, solar, battery
+            or whole-home sensor in the card picker and the card is suggested under{" "}
+            <strong>Community</strong>, with that sensor filled in and the other nodes guessed from
+            your sensors' entity IDs. An energy sensor suggests it with <code>mode: energy</code>.
+          </p>
         </Prose>
         <CodeBlock language="yaml" code={MINIMAL_CONFIG} />
       </Section>

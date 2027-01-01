@@ -597,6 +597,10 @@ This should give you something like this:
 ![demo](https://user-images.githubusercontent.com/61006057/232316110-eff64095-e147-4462-abfc-961c88d5ada8.gif)
 ![demo_grid_solar_bat](https://user-images.githubusercontent.com/61006057/233212881-89af5af0-4b25-4a7c-9da1-008801129130.png)
 
+### Card picker suggestions
+
+From Home Assistant 2026.6, picking a grid, solar, battery or whole-home power sensor in the card picker suggests this card under **Community**, with that sensor filled in and the other nodes guessed from your sensors' entity IDs. Separate import and export (or charge and discharge) sensors are paired.
+
 ### UI Editor (available in version 0.2)
 
 > [!TIP]
