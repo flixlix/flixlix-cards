@@ -50,6 +50,7 @@ const everyOption = fakeConfig({
     individual: [
       {
         entity: "sensor.ev",
+        name_entity: "sensor.ev_title",
         use_metadata: true,
         ...secondary("sensor.ev_secondary"),
         visibility: [

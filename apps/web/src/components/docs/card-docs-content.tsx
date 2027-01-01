@@ -796,6 +796,12 @@ const INDIVIDUAL_OPTIONS: OptionRow[] = [
     description:
       "Label shown above the circle. A list of name parts (area, device, entity, floor, text) composes it from the registries (Home Assistant 2026.4+).",
   },
+  {
+    name: "name_entity",
+    type: "string",
+    description:
+      "Entity whose state is the label, e.g. the title of the connected car. While it has no state, name is shown instead.",
+  },
   { name: "icon", type: "string", description: "Icon path (e.g. mdi:car-electric)." },
   { name: "color", type: "string", description: "HEX color for circle, label and line." },
   {

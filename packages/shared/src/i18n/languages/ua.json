@@ -124,6 +124,7 @@
     "collection_key": "Ключ колекції енергії",
     "mega_decimals": "Десяткові знаки для мега",
     "mega_threshold": "Поріг переходу кіло → мега",
+    "name_entity": "Сутність для назви",
     "navigation_path": "Шлях переходу",
     "no_color": "Без кольору",
     "no_labels": "Без підписів",

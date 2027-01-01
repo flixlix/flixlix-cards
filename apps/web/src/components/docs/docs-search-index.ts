@@ -366,6 +366,7 @@ function configOptions(
       "Calculated rate by default; false = fixed pace, number = seconds.",
       "fossil-fuel"
     ),
+    make("name_entity", "Take an individual device's label from an entity's state.", "individual"),
     make("inverted_animation", "Reverse dot direction for an individual device.", "individual"),
     make("connect_to", "Auxiliary line to the grid, the battery or none.", "auxiliary"),
     make("decimals", "Decimals for a grid, solar, battery or individual device value.", "grid"),

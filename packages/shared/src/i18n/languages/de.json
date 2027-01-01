@@ -124,6 +124,7 @@
     "collection_key": "Energie-Sammlungsschlüssel",
     "mega_decimals": "Dezimalstellen für Mega",
     "mega_threshold": "Schwellenwert von Kilo zu Mega",
+    "name_entity": "Entität für den Namen",
     "navigation_path": "Navigationspfad",
     "no_color": "Keine Farbe",
     "no_labels": "Keine Beschriftungen",

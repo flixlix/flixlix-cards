@@ -124,6 +124,7 @@
     "collection_key": "Ключ коллекции энергии",
     "mega_decimals": "Десятичные мега",
     "mega_threshold": "Пороговое значение кило в мега",
+    "name_entity": "Объект для названия",
     "navigation_path": "путь навигации",
     "no_color": "Без цвета",
     "no_labels": "Без подписей",

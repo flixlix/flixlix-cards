@@ -35,6 +35,14 @@ const unconfigured: IndividualObject = {
 
 const missingStates = new Set(["", "unavailable", "unknown"]);
 
+/** The label from `name_entity`, or the usual name while that entity has no state. */
+const deviceName = (hass: HomeAssistant, field: IndividualDeviceType, fallback: string): string => {
+  const state = field.name_entity ? hass.states[field.name_entity]?.state : undefined;
+  return state === undefined || missingStates.has(state)
+    ? computeFieldName(hass, field, fallback)
+    : state;
+};
+
 /**
  * The secondary entity's state, numeric or text such as "heating"; null while it is missing.
  * `periodValue` replaces the live state with the entity's energy over the selected period.
@@ -131,7 +139,7 @@ const deviceNode = (
   displayZero: field.display_zero ?? false,
   displayZeroTolerance: field.display_zero_tolerance ?? 0,
   icon: computeFieldIcon(input.hass, field, "mdi:flash"),
-  name: computeFieldName(input.hass, field, fallbackName),
+  name: deviceName(input.hass, field, fallbackName),
   color: fieldColor(field.color),
   invertAnimation: (field.inverted_animation ?? false) !== feeding,
   showDirection: field.show_direction ?? false,
