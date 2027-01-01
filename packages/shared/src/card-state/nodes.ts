@@ -19,7 +19,7 @@ import {
   computeFieldName,
 } from "@flixlix-cards/shared/utils/compute-field-attributes";
 import { unavailableOrMisconfiguredError } from "@flixlix-cards/shared/utils/unavailable-error";
-import { isNumberValue, nonEmpty } from "@flixlix-cards/shared/utils/utils";
+import { isFilled, isNumberValue, nonEmpty } from "@flixlix-cards/shared/utils/utils";
 import { type HomeAssistant } from "custom-card-helpers";
 import { html } from "lit";
 import { type Formatter } from "./format";
@@ -171,7 +171,7 @@ const solarSecondaryShown = (
   if (solar?.secondary_info?.display_zero === true) {
     return true;
   }
-  if (secondary.state === null || secondary.state === "" || secondary.state === 0) {
+  if (!isFilled(secondary.state) || secondary.state === 0) {
     return false;
   }
   if (!isNumberValue(secondary.state)) {

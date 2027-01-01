@@ -357,9 +357,6 @@ export const watchGlobalEnergyPeriodChanges = (
 
 /** Signed: a net meter that runs backwards over the period reports negative growth. */
 const getSumGrowth = (values: StatisticsValue[]): number => {
-  if (values.length === 0) {
-    return 0;
-  }
   let changeGrowth = 0;
   let hasChange = false;
   for (const value of values) {
@@ -377,7 +374,7 @@ const getSumGrowth = (values: StatisticsValue[]): number => {
   );
   const first = sums[0];
   const last = sums[sums.length - 1];
-  if (first === undefined || first === null || last === undefined || last === null) {
+  if (first === undefined || last === undefined) {
     return 0;
   }
   return last - first;

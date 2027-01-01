@@ -25,13 +25,10 @@ export class IndividualDevicesEditor extends LitElement {
   }
 
   private _entitiesChanged = (ev: HASSDomEvent<HASSDomEvents["entities-changed"]>): void => {
-    if (!this.config) {
-      return;
-    }
     const config = {
       ...this.config,
       entities: {
-        ...this.config.entities,
+        ...this.config?.entities,
         individual: ev.detail.entities,
       },
     };
