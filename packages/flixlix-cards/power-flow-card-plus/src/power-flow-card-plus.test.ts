@@ -341,3 +341,18 @@ describe("entity actions", () => {
     expect(circle.querySelector("ha-ripple")).toHaveProperty("disabled", true);
   });
 });
+
+test("the card picker's suggestion for a solar sensor is a config the card accepts", () => {
+  const hass = makeHass({ "sensor.solar_power": "800" });
+  Object.assign(hass.states["sensor.solar_power"]!.attributes, { device_class: "power" });
+
+  const entry = window.customCards?.find(({ type }) => type === "power-flow-card-plus");
+  const config = entry?.getEntitySuggestion?.(hass, "sensor.solar_power")?.config;
+
+  expect(config).toEqual({
+    type: "custom:power-flow-card-plus",
+    entities: { solar: { entity: "sensor.solar_power" } },
+  });
+  const card: { setConfig(config?: object): void } = new PowerFlowCardPlus();
+  expect(() => card.setConfig(config)).not.toThrow();
+});

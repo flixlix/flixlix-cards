@@ -262,6 +262,12 @@ export function InstallationPage({ cardKey }: { cardKey: CardKey }) {
             </li>
             <li>Use the UI editor or paste the minimal config below.</li>
           </ol>
+          <p>
+            From Home Assistant 2026.6 you can also start from a sensor: pick a grid, solar, battery
+            or whole-home {cardKey} sensor in the card picker and the card is suggested under{" "}
+            <strong>Community</strong>, with that sensor filled in and the other nodes guessed from
+            your sensors' entity IDs.
+          </p>
         </Prose>
         <CodeBlock
           language="yaml"

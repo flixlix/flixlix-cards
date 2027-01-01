@@ -29,6 +29,7 @@ import { registerCustomCard } from "@flixlix-cards/shared/utils/register-custom-
 import { cardShouldUpdate } from "@flixlix-cards/shared/utils/relevant-change";
 import { SecondaryTemplates } from "@flixlix-cards/shared/utils/secondary-templates";
 import { ServerConditionsController } from "@flixlix-cards/shared/utils/server-conditions";
+import { suggestFlowCard } from "@flixlix-cards/shared/utils/suggest-flow-card";
 import { coerceNumber } from "@flixlix-cards/shared/utils/utils";
 import { WidthController } from "@flixlix-cards/shared/utils/width-controller";
 import { type HomeAssistant, type LovelaceCardEditor } from "custom-card-helpers";
@@ -43,6 +44,7 @@ registerCustomCard({
   description:
     "An extended version of the energy flow card with richer options, advanced features and a few small UI enhancements. Inspired by the Energy Dashboard.",
   version: version,
+  getEntitySuggestion: suggestFlowCard("energy-flow-card-plus", "energy"),
 });
 
 const isPageHidden = () => typeof document !== "undefined" && document.visibilityState === "hidden";
