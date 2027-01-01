@@ -70,6 +70,11 @@ same options. Change the `type` and move `grid`, `solar`, `battery` and `home` o
 the top level. Options that only change Power Flow Card Plus' circles and lines (for example
 `display_zero_lines`) have no effect here.
 
+From Home Assistant 2026.6 you can also start from a sensor: pick a grid, solar, battery or
+whole-home sensor in the card picker and the house is suggested under **Community**, with that
+sensor filled in and the other nodes guessed from your sensors' entity IDs. An energy sensor
+suggests it with `mode: energy`.
+
 ## Configuration
 
 Every option the card reads, by where it goes in the YAML. Only `type` and one of `grid`, `solar`

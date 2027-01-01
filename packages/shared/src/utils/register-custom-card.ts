@@ -1,5 +1,4 @@
 import { type HomeAssistant } from "custom-card-helpers";
-import { type ConfigEntities } from "../types";
 import { setupLogger } from "./logging";
 
 declare global {
@@ -9,10 +8,10 @@ declare global {
 }
 
 /** What Home Assistant's card picker offers under "Community" for a picked entity (2026.6+). */
-export type EntitySuggestion = (
+export type EntitySuggestion<Config extends { type: string } = { type: string }> = (
   hass: HomeAssistant,
   entityId: string
-) => { config: { type: string; entities: ConfigEntities } } | null;
+) => { config: Config } | null;
 
 interface RegisterCardParams {
   type: string;

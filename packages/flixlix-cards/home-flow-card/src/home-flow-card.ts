@@ -40,6 +40,7 @@ import { stageHtml } from "./render-stage";
 import { keepPulsePhase } from "./render-wires";
 import { type SceneLayout } from "./scene";
 import { styles } from "./styles";
+import { suggestHomeFlow } from "./suggest-home-flow";
 import {
   type FlowConfig,
   fromEntities,
@@ -59,6 +60,7 @@ registerCustomCard({
   description:
     "Power or energy flows drawn on an isometric house: solar on the roof, a battery on the wall and every wire running through the inverter.",
   version: version,
+  getEntitySuggestion: suggestHomeFlow,
 });
 
 @customElement("home-flow-card")
