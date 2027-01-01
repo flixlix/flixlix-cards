@@ -161,6 +161,9 @@
     "connect_to_none": "Ei mitään (ei viivaa)",
     "energy_entities": "Live / jakso -valitsin",
     "views": "Näkymät",
-    "default_view": "Avautuu näkymään"
+    "default_view": "Avautuu näkymään",
+    "solar_second_entity": "Toinen yksikkö",
+    "name_solar_first_entity": "Ensimmäisen yksikön nimi",
+    "name_solar_second_entity": "Toisen yksikön nimi"
   }
 }

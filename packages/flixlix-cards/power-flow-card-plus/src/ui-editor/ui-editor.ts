@@ -13,7 +13,6 @@ import { batterySchema } from "@flixlix-cards/shared/ui-editor/schema/battery";
 import { nonFossilSchema } from "@flixlix-cards/shared/ui-editor/schema/fossil-fuel-percentage";
 import { gridSchema } from "@flixlix-cards/shared/ui-editor/schema/grid";
 import { homeSchema } from "@flixlix-cards/shared/ui-editor/schema/home";
-import { solarSchema } from "@flixlix-cards/shared/ui-editor/schema/solar";
 import {
   dashboardLinksToButtons,
   hasDashboardLinks,
@@ -27,12 +26,13 @@ import { LitElement, css, html, nothing } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 import { assert } from "superstruct";
 import { advancedOptionsSchema, cardConfigStruct, generalConfigSchema } from "./schema/_schema-all";
+import { powerSolarSchema } from "./schema/solar";
 
 defineEditorElements();
 
 const ENTITY_PAGES = [
   { page: "grid", icon: "mdi:transmission-tower", schema: gridSchema },
-  { page: "solar", icon: "mdi:solar-power", schema: solarSchema },
+  { page: "solar", icon: "mdi:solar-power", schema: powerSolarSchema },
   { page: "battery", icon: "mdi:battery-high", schema: batterySchema },
   { page: "fossil_fuel_percentage", icon: "mdi:leaf", schema: nonFossilSchema },
   { page: "home", icon: "mdi:home", schema: homeSchema },

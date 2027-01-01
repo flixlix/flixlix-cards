@@ -126,6 +126,10 @@ interface Grid extends BaseConfigEntity {
 
 interface Solar extends BaseConfigEntity {
   entity: string;
+  /** A second PV system, added to `entity` and shown with it above the solar node. Power cards only. */
+  solar_second_entity?: string;
+  name_solar_first_entity?: string;
+  name_solar_second_entity?: string;
   color?: ColorValue;
   color_icon?: boolean;
   color_value?: boolean;

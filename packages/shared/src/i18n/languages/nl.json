@@ -161,6 +161,9 @@
     "connect_to_none": "Geen (geen lijn)",
     "energy_entities": "Keuze live / periode",
     "views": "Weergaven",
-    "default_view": "Opent op"
+    "default_view": "Opent op",
+    "solar_second_entity": "Tweede entiteit",
+    "name_solar_first_entity": "Naam van de eerste entiteit",
+    "name_solar_second_entity": "Naam van de tweede entiteit"
   }
 }

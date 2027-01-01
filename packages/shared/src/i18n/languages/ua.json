@@ -161,6 +161,9 @@
     "connect_to_none": "Немає (без лінії)",
     "energy_entities": "Перемикач зараз / період",
     "views": "Вигляди",
-    "default_view": "Відкривається на"
+    "default_view": "Відкривається на",
+    "solar_second_entity": "Друга сутність",
+    "name_solar_first_entity": "Назва першої сутності",
+    "name_solar_second_entity": "Назва другої сутності"
   }
 }

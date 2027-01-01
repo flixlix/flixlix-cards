@@ -161,6 +161,9 @@
     "connect_to_none": "Cap (sense línia)",
     "energy_entities": "Selector en directe / període",
     "views": "Vistes",
-    "default_view": "S'obre a"
+    "default_view": "S'obre a",
+    "solar_second_entity": "Segona entitat",
+    "name_solar_first_entity": "Nom de la primera entitat",
+    "name_solar_second_entity": "Nom de la segona entitat"
   }
 }
