@@ -30,7 +30,9 @@ jobs:
               "Home Flow Card": "card:home-flow-card",
               "Energy Flow Card Plus": "card:energy-flow-card-plus",
               "Energy Period Selector Plus": "card:energy-period-selector-plus",
-              "Energy Gauge Bundle Card": "card:energy-gauge-bundle-card"
+              "Energy Gauge Bundle Card": "card:energy-gauge-bundle-card",
+              "Energy Breakdown Card": "card:energy-breakdown-card",
+              "Sortable List Card": "card:sortable-list-card"
             };
 
             if (labelMap[selectedCard]) {
