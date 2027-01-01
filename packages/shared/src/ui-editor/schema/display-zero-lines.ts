@@ -1,90 +1,31 @@
-import localize from "@flixlix-cards/shared/i18n";
-import memoizeOne from "memoize-one";
+import {
+  colorPicker,
+  columns,
+  dropdown,
+  type FormField,
+  type FormGroup,
+  numberBox,
+  toggle,
+} from "../form-schema";
 
-const greyColorSchema = {
-  name: "grey_color",
-  selector: { color_rgb: {} },
+const transparency = numberBox("transparency", { max: 100, step: 1, unit: "%" });
+const greyColor = colorPicker("grey_color");
+const greyOutCircles = toggle("grey_out_circles");
+
+const MODE_FIELDS: Record<string, FormField[]> = {
+  grey_out: [greyColor, greyOutCircles],
+  transparency: [transparency],
+  custom: [transparency, greyColor, greyOutCircles],
 };
 
-const greyOutCirclesSchema = {
-  name: "grey_out_circles",
-  selector: { boolean: {} },
-};
-
-const transparencySchema = {
-  name: "transparency",
-  selector: {
-    number: {
-      min: 0,
-      max: 100,
-      step: 1,
-      mode: "box",
-    },
-  },
-};
-
-const gridCustomSchema = {
-  name: "",
+export const displayZeroLinesSchema = (mode: string): FormGroup => ({
+  name: "display_zero_lines",
   type: "grid",
-  column_min_width: "200px",
-  schema: [transparencySchema, greyColorSchema, greyOutCirclesSchema],
-};
-
-const displayZeroLinesOptionsSchema = (mode: string) => {
-  switch (mode) {
-    case "grey_out":
-      return {
-        name: "",
-        type: "grid",
-        column_min_width: "200px",
-        schema: [greyColorSchema, greyOutCirclesSchema],
-      };
-    case "transparency":
-      return transparencySchema;
-    case "custom":
-      return gridCustomSchema;
-    default:
-      return [];
-  }
-};
-
-export const displayZeroLinesSchema = memoizeOne((mode: string) => [
-  {
-    name: "display_zero_lines",
-    type: "grid",
-    column_min_width: "400px",
-    schema: [
-      {
-        name: "mode",
-        selector: {
-          select: {
-            mode: "dropdown",
-            options: [
-              {
-                value: "show",
-                label: localize("editor.show"),
-              },
-              {
-                value: "hide",
-                label: localize("editor.hide"),
-              },
-              {
-                value: "transparency",
-                label: localize("editor.transparency"),
-              },
-              {
-                value: "grey_out",
-                label: localize("editor.grey_out"),
-              },
-              {
-                value: "custom",
-                label: localize("editor.custom"),
-              },
-            ],
-          },
-        },
-      },
-      displayZeroLinesOptionsSchema(mode),
-    ],
-  },
-]);
+  column_min_width: "400px",
+  schema: [
+    dropdown("mode", ["show", "hide", "transparency", "grey_out", "custom"], {
+      translation_key: "label.display_zero_lines",
+    }),
+    ...columns(MODE_FIELDS[mode] ?? []),
+  ],
+});

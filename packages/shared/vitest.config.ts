@@ -8,7 +8,7 @@ export default mergeConfig(baseConfig, {
     name: packageName,
     coverage: {
       // Ratchet: raise these when coverage grows, never lower them.
-      thresholds: { lines: 53, branches: 47, functions: 43, statements: 54 },
+      thresholds: { lines: 56, branches: 56, functions: 51, statements: 56 },
     },
   },
 });

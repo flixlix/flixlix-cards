@@ -1,17 +1,17 @@
 import localize from "@flixlix-cards/shared/i18n";
-
-export function getEntityCombinedSelectionSchema() {
-  return {
-    type: "expandable",
-    title: localize("editor.combined"),
-    schema: [
-      {
-        name: "entity",
-        selector: { entity: {} },
-      },
-    ],
-  } as const;
-}
+import {
+  colorPicker,
+  columns,
+  dropdown,
+  entityPicker,
+  type FormField,
+  type FormGroup,
+  numberBox,
+  plain,
+  section,
+  textBox,
+  toggle,
+} from "../form-schema";
 
 export function getEntitySeparatedSelectionSchema() {
   return {
@@ -57,24 +57,6 @@ export const customColorsSchema = {
   ],
 } as const;
 
-/** `customColorsSchema` plus the circle colour while nothing flows, for grid and battery. */
-export const directionalColorsSchema = {
-  ...customColorsSchema,
-  schema: [
-    {
-      ...customColorsSchema.schema[0],
-      schema: [
-        ...customColorsSchema.schema[0].schema,
-        {
-          name: "idle",
-          label: "Idle",
-          selector: { color_rgb: {} },
-        },
-      ],
-    },
-  ],
-} as const;
-
 export const actionSchema = [
   {
     name: "tap_action",
@@ -96,134 +78,74 @@ export const actionSchema = [
   },
 ] as const;
 
-export const secondaryInfoSchema = [
-  {
-    name: "entity",
-    selector: { entity: {} },
-  },
-  {
-    name: "template",
-    label: "Template (overrides entity, save to update)",
-    selector: { template: {} },
-  },
-  {
-    type: "grid",
-    column_min_width: "200px",
-    schema: [
-      { name: "icon", selector: { icon: {} } },
-      { name: "unit_of_measurement", label: "Unit of Measurement", selector: { text: {} } },
-      {
-        name: "decimals",
-        label: "Decimals",
-        selector: { number: { mode: "box", min: 0, max: 10, step: 1 } },
-      },
-      { name: "color_value", label: "Color Value", selector: { boolean: {} } },
-      {
-        name: "unit_white_space",
-        label: "Unit White Space",
-        default: true,
-        selector: { boolean: {} },
-      },
-      { name: "display_zero", label: "Display Zero", selector: { boolean: {} } },
-      { name: "accept_negative", label: "Accept Negative", selector: { boolean: {} } },
-      {
-        name: "display_zero_tolerance",
-        label: "Display Zero Tolerance",
-        selector: { number: { mode: "box", min: 0, max: 1000000, step: 0.1 } },
-      },
-    ],
-  },
-  {
-    title: localize("editor.action"),
-    name: "",
-    type: "expandable",
-    schema: actionSchema,
-  },
-] as const;
-
-const batteryOrGridMainConfigSchema = [
-  {
-    name: "color_icon",
-    label: "Color of Icon",
-    selector: {
-      select: {
-        options: [
-          { value: "no_color", label: localize("editor.no_color") },
-          { value: "color_dynamically", label: localize("editor.color_dynamically") },
-          { value: "production", label: localize("editor.production") },
-          { value: "consumption", label: localize("editor.consumption") },
-        ],
-        mode: "dropdown",
-      },
-    },
-  },
-  {
-    name: "color_circle",
-    label: "Color of Circle",
-    selector: {
-      select: {
-        options: [
-          { value: "color_dynamically", label: "Color dynamically" },
-          { value: "consumption", label: "Consumption" },
-          { value: "production", label: "Production" },
-        ],
-        mode: "dropdown",
-      },
-    },
-  },
-  {
-    name: "display_zero_tolerance",
-    label: "Display Zero Tolerance",
-    selector: {
-      number: {
-        min: 0,
-        max: 1000000,
-        step: 1,
-        mode: "box",
-      },
-    },
-  },
-  {
-    name: "display_state",
-    label: "Display State",
-    selector: {
-      select: {
-        options: [
-          { value: "two_way", label: "Two Way" },
-          { value: "one_way_no_zero", label: "One Way" },
-          { value: "one_way", label: "One Way (Show Zero)" },
-        ],
-        mode: "dropdown",
-      },
-    },
-  },
-] as const;
-
-/** A main node's own unit, unit white space and decimals; a unit keeps the value unscaled. */
-export const unitSchema = [
-  { name: "unit_of_measurement", label: "Unit of Measurement", selector: { text: {} } },
-  {
-    name: "unit_white_space",
-    label: "Unit White Space",
-    default: true,
-    selector: { boolean: {} },
-  },
-  {
-    name: "decimals",
-    label: "Decimals",
-    selector: { number: { mode: "box", min: 0, max: 10, step: 1 } },
-  },
-] as const;
-
-const nameAndIconSchema = [
+export const nameAndIcon = columns([
   { name: "name", selector: { text: {} } },
   { name: "icon", selector: { icon: {} } },
-] as const;
+]);
 
-export function getBaseMainConfigSchema(field?: "battery" | "grid") {
-  return {
+export const useMetadata = plain(toggle("use_metadata"));
+export const invertState = plain(toggle("invert_state", { help: "invert_state" }));
+export const colorValue = plain(toggle("color_value"));
+export const colorIcon = plain(toggle("color_icon"));
+export const unitWhiteSpace = plain(toggle("unit_white_space", { default: true }));
+export const tolerance = plain(
+  numberBox(
+    "display_zero_tolerance",
+    { max: 1000000, step: 0.1 },
+    { help: "display_zero_tolerance" }
+  )
+);
+
+const unitOfMeasurement = textBox("unit_of_measurement", { help: "unit_of_measurement" });
+
+/** A node's own unit, unit white space and decimals; a unit keeps the value unscaled. */
+export const numberFormatSection = (maxDecimals: number): FormGroup =>
+  section(
+    "number_format",
+    "mdi:decimal",
+    columns([
+      unitOfMeasurement,
+      numberBox("decimals", { max: maxDecimals, step: 1 }),
+      unitWhiteSpace,
+    ])
+  );
+
+export const actionSection = section("action", "mdi:gesture-tap", actionSchema);
+
+export const secondaryInfoSection = (more: readonly FormField[] = []): FormGroup =>
+  section(
+    "secondary_info",
+    "mdi:text-short",
+    [
+      entityPicker("entity", { translation_key: "label.secondary_entity" }),
+      { name: "template", selector: { template: {} } },
+      ...columns([
+        { name: "icon", selector: { icon: {} } },
+        textBox("unit_of_measurement"),
+        numberBox("decimals", { max: 10, step: 1 }),
+        tolerance,
+        colorValue,
+        unitWhiteSpace,
+        plain(toggle("display_zero")),
+        plain(toggle("accept_negative")),
+        ...more,
+      ]),
+      actionSection,
+    ],
+    "secondary_info"
+  );
+
+/** What grid and battery colour by the direction that flows. */
+export const directionalColorsSection = section("custom_colors", "mdi:palette", [
+  ...columns([
+    plain(dropdown("color_icon", ["no_color", "color_dynamically", "production", "consumption"])),
+    plain(dropdown("color_circle", ["color_dynamically", "consumption", "production"])),
+    { ...colorValue, default: true },
+  ]),
+  {
     type: "grid",
+    name: "color",
     column_min_width: "200px",
-    schema: field ? [...nameAndIconSchema, ...batteryOrGridMainConfigSchema] : nameAndIconSchema,
-  } as const;
-}
+    schema: [colorPicker("consumption"), colorPicker("production"), colorPicker("idle")],
+  },
+]);

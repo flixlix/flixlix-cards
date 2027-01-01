@@ -1,6 +1,5 @@
 import localize from "@flixlix-cards/shared/i18n";
 import { fireEvent } from "@flixlix-cards/shared/ha/common/dom/fire-event";
-import { type ComboEntity } from "@flixlix-cards/shared/types";
 import { defineEditorElements } from "@flixlix-cards/shared/ui-editor/components/define-editor-elements";
 import {
   computeEditorLabel,
@@ -8,10 +7,10 @@ import {
   type ValueChangedEvent,
 } from "@flixlix-cards/shared/ui-editor/ha-form";
 import { loadHaForm } from "@flixlix-cards/shared/ui-editor/utils/load-ha-form";
+import { entityIds, reading } from "@flixlix-cards/shared/ui-editor/utils/sensors";
 import { clickableEntitiesWithDefault } from "@flixlix-cards/shared/utils/flow-card-config";
-import { formatNumber } from "@flixlix-cards/shared/utils/format-number";
 import { type ChargeSeverity } from "@flixlix-cards/shared/utils/severity";
-import { isNumberValue, nonEmpty } from "@flixlix-cards/shared/utils/utils";
+import { nonEmpty } from "@flixlix-cards/shared/utils/utils";
 import { type HomeAssistant, type LovelaceCardEditor } from "custom-card-helpers";
 import { css, html, LitElement, nothing } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
@@ -43,29 +42,6 @@ const NODE_PAGES: { page: Node; icon: string }[] = [
   { page: "car", icon: "mdi:car-electric" },
   { page: "heat_pump", icon: "mdi:heat-pump" },
 ];
-
-/** The entity ids a node reads: one, or one per direction. */
-const entityIds = (entity: string | ComboEntity | undefined): string[] => {
-  if (typeof entity === "string") {
-    return entity === "" ? [] : [entity];
-  }
-  return [entity?.consumption, entity?.production].filter(
-    (id): id is string => typeof id === "string" && id !== ""
-  );
-};
-
-/** An entity's state as it reads, localized, with its unit. */
-const reading = (hass: HomeAssistant, entityId: string | undefined): string | undefined => {
-  const stateObj = entityId ? hass.states[entityId] : undefined;
-  if (!stateObj) {
-    return undefined;
-  }
-  const unit = stateObj.attributes.unit_of_measurement;
-  const value = isNumberValue(stateObj.state)
-    ? formatNumber(Number(stateObj.state), hass.locale)
-    : stateObj.state;
-  return typeof unit === "string" ? `${value} ${unit}` : value;
-};
 
 const isSeverity = (value: unknown): value is ChargeSeverity =>
   typeof value === "object" && value !== null;

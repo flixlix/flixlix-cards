@@ -13,4 +13,3 @@ __unconfig*
 todos.json
 .vercel
 .vitest/
-dist-prototype

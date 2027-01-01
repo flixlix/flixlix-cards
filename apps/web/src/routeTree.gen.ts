@@ -18,7 +18,6 @@ import { Route as DocsSplatRouteImport } from './routes/_docs/$'
 import { Route as DocsContributingRouteImport } from './routes/_docs/contributing'
 import { Route as LlmsSplatRouteImport } from './routes/llms/$'
 import { Route as OgImageRouteImport } from './routes/og.$image'
-import { Route as PrototypeCardEditorRouteImport } from './routes/prototype.card-editor'
 import { Route as DocsCardConfiguratorRouteImport } from './routes/_docs/$card/configurator'
 import { Route as DocsEnergyBreakdownCardIndexRouteImport } from './routes/_docs/energy-breakdown-card/index'
 import { Route as DocsEnergyBreakdownCardConfigurationRouteImport } from './routes/_docs/energy-breakdown-card/configuration'
@@ -97,11 +96,6 @@ const LlmsSplatRoute = LlmsSplatRouteImport.update({
 const OgImageRoute = OgImageRouteImport.update({
   id: '/og/$image',
   path: '/og/$image',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const PrototypeCardEditorRoute = PrototypeCardEditorRouteImport.update({
-  id: '/prototype/card-editor',
-  path: '/prototype/card-editor',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DocsCardConfiguratorRoute = DocsCardConfiguratorRouteImport.update({
@@ -321,7 +315,6 @@ export interface FileRoutesByFullPath {
   '/contributing': typeof DocsContributingRoute
   '/llms/$': typeof LlmsSplatRoute
   '/og/$image': typeof OgImageRoute
-  '/prototype/card-editor': typeof PrototypeCardEditorRoute
   '/$card/configurator': typeof DocsCardConfiguratorRoute
   '/energy-breakdown-card/configuration': typeof DocsEnergyBreakdownCardConfigurationRoute
   '/energy-breakdown-card/examples': typeof DocsEnergyBreakdownCardExamplesRoute
@@ -366,7 +359,6 @@ export interface FileRoutesByTo {
   '/contributing': typeof DocsContributingRoute
   '/llms/$': typeof LlmsSplatRoute
   '/og/$image': typeof OgImageRoute
-  '/prototype/card-editor': typeof PrototypeCardEditorRoute
   '/': typeof DocsIndexRoute
   '/$card/configurator': typeof DocsCardConfiguratorRoute
   '/energy-breakdown-card/configuration': typeof DocsEnergyBreakdownCardConfigurationRoute
@@ -414,7 +406,6 @@ export interface FileRoutesById {
   '/_docs/contributing': typeof DocsContributingRoute
   '/llms/$': typeof LlmsSplatRoute
   '/og/$image': typeof OgImageRoute
-  '/prototype/card-editor': typeof PrototypeCardEditorRoute
   '/_docs/': typeof DocsIndexRoute
   '/_docs/$card/configurator': typeof DocsCardConfiguratorRoute
   '/_docs/energy-breakdown-card/configuration': typeof DocsEnergyBreakdownCardConfigurationRoute
@@ -463,7 +454,6 @@ export interface FileRouteTypes {
     | '/contributing'
     | '/llms/$'
     | '/og/$image'
-    | '/prototype/card-editor'
     | '/$card/configurator'
     | '/energy-breakdown-card/configuration'
     | '/energy-breakdown-card/examples'
@@ -508,7 +498,6 @@ export interface FileRouteTypes {
     | '/contributing'
     | '/llms/$'
     | '/og/$image'
-    | '/prototype/card-editor'
     | '/'
     | '/$card/configurator'
     | '/energy-breakdown-card/configuration'
@@ -555,7 +544,6 @@ export interface FileRouteTypes {
     | '/_docs/contributing'
     | '/llms/$'
     | '/og/$image'
-    | '/prototype/card-editor'
     | '/_docs/'
     | '/_docs/$card/configurator'
     | '/_docs/energy-breakdown-card/configuration'
@@ -601,7 +589,6 @@ export interface RootRouteChildren {
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   LlmsSplatRoute: typeof LlmsSplatRoute
   OgImageRoute: typeof OgImageRoute
-  PrototypeCardEditorRoute: typeof PrototypeCardEditorRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -667,13 +654,6 @@ declare module '@tanstack/react-router' {
       path: '/og/$image'
       fullPath: '/og/$image'
       preLoaderRoute: typeof OgImageRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/prototype/card-editor': {
-      id: '/prototype/card-editor'
-      path: '/prototype/card-editor'
-      fullPath: '/prototype/card-editor'
-      preLoaderRoute: typeof PrototypeCardEditorRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_docs/$card/configurator': {
@@ -1031,7 +1011,6 @@ const rootRouteChildren: RootRouteChildren = {
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   LlmsSplatRoute: LlmsSplatRoute,
   OgImageRoute: OgImageRoute,
-  PrototypeCardEditorRoute: PrototypeCardEditorRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

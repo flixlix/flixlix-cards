@@ -158,7 +158,7 @@ export function OverviewPage({ cardKey }: { cardKey: CardKey }) {
       />
 
       <Highlights>
-        <Highlight>Full UI editor with subpages for each entity</Highlight>
+        <Highlight>UI editor on one page, with a search for every option</Highlight>
         <Highlight>Up to 4 individual devices with custom icons & colors</Highlight>
         <Highlight>Bidirectional grid & battery (split or single entity)</Highlight>
         <Highlight>Secondary info, templates, and clickable entities</Highlight>
@@ -260,7 +260,10 @@ export function InstallationPage({ cardKey }: { cardKey: CardKey }) {
             <li>
               Edit a dashboard and click <strong>Add card → Custom: {v.title}</strong>.
             </li>
-            <li>Use the UI editor or paste the minimal config below.</li>
+            <li>
+              Use the UI editor or paste the minimal config below. When the card finds no sensors of
+              yours, the editor asks what you have at home and sets them up with you.
+            </li>
           </ol>
         </Prose>
         <CodeBlock
@@ -853,7 +856,7 @@ const INDIVIDUAL_OPTIONS: OptionRow[] = [
     name: "visibility",
     type: "list",
     description:
-      "Show the device only while all of these conditions hold, in the format of a card's visibility tab. While hidden it counts as zero. The UI editor has them under Advanced Options.",
+      "Show the device only while all of these conditions hold, in the format of a card's visibility tab. While hidden it counts as zero. The UI editor has them under Visibility.",
   },
 ];
 
