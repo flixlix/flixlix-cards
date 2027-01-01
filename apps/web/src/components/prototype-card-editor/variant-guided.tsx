@@ -70,7 +70,7 @@ function DirectionQuestion({ target, ...props }: EditorProps & { target: Target 
   if (!now) {
     return null;
   }
-  const options = [now.now, now.other].sort();
+  const options = [now.now, now.other].toSorted();
   return (
     <fieldset className="pe-question">
       <legend>What is it doing at this moment?</legend>
@@ -181,8 +181,189 @@ function StyleStep(props: EditorProps) {
   );
 }
 
+function HaveStep({
+  config,
+  onChange,
+  have,
+  setHave,
+}: EditorProps & { have: NodeKey[]; setHave: (have: NodeKey[]) => void }) {
+  return (
+    <div className="pe-tiles">
+      {SOURCES.map(mainTarget).map((target) => {
+        const on = have.includes(target.info.key);
+        return (
+          <button
+            type="button"
+            key={target.id}
+            aria-pressed={on}
+            onClick={() => {
+              setHave(
+                on ? have.filter((key) => key !== target.info.key) : [...have, target.info.key]
+              );
+              if (on) {
+                onChange(setIn(config, target.path, undefined));
+              }
+            }}
+          >
+            <span style={{ color: target.info.color }}>
+              <Icon icon={target.info.icon} size={28} />
+            </span>
+            <b>{target.info.title}</b>
+            <small>{target.info.about}</small>
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+function DevicesStep({ kind, config, onChange }: EditorProps) {
+  return (
+    <>
+      {devices(config).map((_, at) => (
+        <div className="pe-link-row" key={`device-${String(at)}`}>
+          <Icon icon={targetIcon(config, deviceTarget(at))} />
+          <span>{targetName(config, deviceTarget(at))}</span>
+          <button
+            type="button"
+            className="pe-icon-button"
+            aria-label={`Remove ${targetName(config, deviceTarget(at))}`}
+            onClick={() => onChange(setIn(config, ["entities", "individual", at], undefined))}
+          >
+            <Icon icon="mdi:close" size={18} />
+          </button>
+        </div>
+      ))}
+      <EntityPicker
+        label="Add a device"
+        help="Up to four fit around the home."
+        kind={kind}
+        want="main"
+        value={undefined}
+        onChange={(value) => onChange(addDevice(config, value))}
+      />
+    </>
+  );
+}
+
+function Summary({
+  config,
+  have,
+  onOpen,
+}: {
+  config: Config;
+  have: NodeKey[];
+  onOpen: (step: Step) => void;
+}) {
+  const shownNodes = [
+    ...[...SOURCES, "home" as const, "auxiliary" as const].map(mainTarget),
+    ...devices(config).map((_, at) => deviceTarget(at)),
+  ].filter(
+    (target) => target.id === "home" || isShown(config, target) || have.includes(target.info.key)
+  );
+  return (
+    <ul className="pe-summary">
+      {shownNodes.map((target) => (
+        <li key={target.id}>
+          <button
+            type="button"
+            onClick={() =>
+              onOpen(
+                target.info.key === "individual"
+                  ? `device-${Number(target.path[2])}`
+                  : target.info.key
+              )
+            }
+          >
+            <span className="pe-dot" style={{ color: target.info.color }}>
+              <Icon icon={targetIcon(config, target)} size={20} />
+            </span>
+            <span>
+              <b>{targetName(config, target)}</b>
+              <small>{sentence(config, target)}</small>
+            </span>
+            <em>Change</em>
+          </button>
+        </li>
+      ))}
+      {(
+        [
+          ["have", "mdi:plus", "Add or remove a source"],
+          ["devices", "mdi:power-plug", "Add or remove a device"],
+          ["auxiliary", "mdi:circle-multiple-outline", "Add an extra circle"],
+          ["style", "mdi:palette", "Look, numbers and buttons"],
+        ] as const
+      ).map(([to, icon, label]) =>
+        to === "auxiliary" && isShown(config, mainTarget("auxiliary")) ? null : (
+          <li key={to}>
+            <button type="button" onClick={() => onOpen(to)}>
+              <span className="pe-dot">
+                <Icon icon={icon} size={20} />
+              </span>
+              <span>{label}</span>
+              <Icon icon="mdi:chevron-right" />
+            </button>
+          </li>
+        )
+      )}
+    </ul>
+  );
+}
+
+function StepButtons({
+  step,
+  steps,
+  setup,
+  have,
+  config,
+  go,
+}: {
+  step: Step;
+  steps: Step[];
+  setup: boolean;
+  have: NodeKey[];
+  config: Config;
+  go: (step: Step | undefined) => void;
+}) {
+  const index = steps.indexOf(step);
+  // Ticking a new source after setup still has to ask for its sensor.
+  const unfinished = have.find((key) => !isShown(config, mainTarget(key)));
+  return (
+    <div className="pe-nav">
+      {setup ? (
+        <>
+          <button
+            type="button"
+            className="pe-text-button"
+            disabled={index <= 0}
+            onClick={() => go(steps[index - 1])}
+          >
+            Back
+          </button>
+          <button
+            type="button"
+            className="pe-primary"
+            disabled={step === "have" && have.length === 0}
+            onClick={() => go(steps[index + 1])}
+          >
+            {step === "style" ? "Finish" : "Next"}
+          </button>
+        </>
+      ) : (
+        <button
+          type="button"
+          className="pe-primary"
+          onClick={() => go(step === "have" && unfinished ? unfinished : "summary")}
+        >
+          {step === "have" && unfinished ? "Next" : "Done"}
+        </button>
+      )}
+    </div>
+  );
+}
+
 export function VariantGuided(props: EditorProps) {
-  const { kind, config, onChange } = props;
+  const { config } = props;
   const [have, setHave] = React.useState<NodeKey[]>(() =>
     SOURCES.filter((key) => isShown(config, mainTarget(key)))
   );
@@ -205,73 +386,15 @@ export function VariantGuided(props: EditorProps) {
   };
   const device = step.startsWith("device-") ? deviceTarget(Number(step.slice(7))) : undefined;
   const node = device ?? (isNodeKey(step) ? mainTarget(step) : undefined);
-  const shownNodes = [
-    ...[...SOURCES, "home" as const, "auxiliary" as const].map(mainTarget),
-    ...devices(config).map((_, at) => deviceTarget(at)),
-  ].filter(
-    (target) => target.id === "home" || isShown(config, target) || have.includes(target.info.key)
-  );
 
   let title = "Your card";
   let body: React.ReactNode;
   if (step === "have") {
     title = "What do you have at home?";
-    body = (
-      <div className="pe-tiles">
-        {SOURCES.map(mainTarget).map((target) => {
-          const on = have.includes(target.info.key);
-          return (
-            <button
-              type="button"
-              key={target.id}
-              aria-pressed={on}
-              onClick={() => {
-                setHave(
-                  on ? have.filter((key) => key !== target.info.key) : [...have, target.info.key]
-                );
-                if (on) {
-                  onChange(setIn(config, target.path, undefined));
-                }
-              }}
-            >
-              <span style={{ color: target.info.color }}>
-                <Icon icon={target.info.icon} size={28} />
-              </span>
-              <b>{target.info.title}</b>
-              <small>{target.info.about}</small>
-            </button>
-          );
-        })}
-      </div>
-    );
+    body = <HaveStep {...props} have={have} setHave={setHave} />;
   } else if (step === "devices") {
     title = "Anything you want to see on its own?";
-    body = (
-      <>
-        {devices(config).map((_, at) => (
-          <div className="pe-link-row" key={`device-${String(at)}`}>
-            <Icon icon={targetIcon(config, deviceTarget(at))} />
-            <span>{targetName(config, deviceTarget(at))}</span>
-            <button
-              type="button"
-              className="pe-icon-button"
-              aria-label={`Remove ${targetName(config, deviceTarget(at))}`}
-              onClick={() => onChange(setIn(config, ["entities", "individual", at], undefined))}
-            >
-              <Icon icon="mdi:close" size={18} />
-            </button>
-          </div>
-        ))}
-        <EntityPicker
-          label="Add a device"
-          help="Up to four fit around the home."
-          kind={kind}
-          want="main"
-          value={undefined}
-          onChange={(value) => onChange(addDevice(config, value))}
-        />
-      </>
-    );
+    body = <DevicesStep {...props} />;
   } else if (step === "style") {
     title = "How should it look?";
     body = <StyleStep {...props} />;
@@ -279,57 +402,9 @@ export function VariantGuided(props: EditorProps) {
     title = QUESTIONS[node.info.key] ?? targetName(config, node);
     body = <NodeStep key={node.id} {...props} target={node} />;
   } else {
-    body = (
-      <ul className="pe-summary">
-        {shownNodes.map((target) => (
-          <li key={target.id}>
-            <button
-              type="button"
-              onClick={() =>
-                setStep(
-                  target.info.key === "individual"
-                    ? `device-${Number(target.path[2])}`
-                    : target.info.key
-                )
-              }
-            >
-              <span className="pe-dot" style={{ color: target.info.color }}>
-                <Icon icon={targetIcon(config, target)} size={20} />
-              </span>
-              <span>
-                <b>{targetName(config, target)}</b>
-                <small>{sentence(config, target)}</small>
-              </span>
-              <em>Change</em>
-            </button>
-          </li>
-        ))}
-        {(
-          [
-            ["have", "mdi:plus", "Add or remove a source"],
-            ["devices", "mdi:power-plug", "Add or remove a device"],
-            ["auxiliary", "mdi:circle-multiple-outline", "Add an extra circle"],
-            ["style", "mdi:palette", "Look, numbers and buttons"],
-          ] as const
-        ).map(([to, icon, label]) =>
-          to === "auxiliary" && isShown(config, mainTarget("auxiliary")) ? null : (
-            <li key={to}>
-              <button type="button" onClick={() => setStep(to)}>
-                <span className="pe-dot">
-                  <Icon icon={icon} size={20} />
-                </span>
-                <span>{label}</span>
-                <Icon icon="mdi:chevron-right" />
-              </button>
-            </li>
-          )
-        )}
-      </ul>
-    );
+    body = <Summary config={config} have={have} onOpen={setStep} />;
   }
 
-  // Ticking a new source after setup still has to ask for its sensor.
-  const unfinished = have.find((key) => !isShown(config, mainTarget(key)));
   return (
     <div className="pe-stack">
       {setup ? (
@@ -342,36 +417,7 @@ export function VariantGuided(props: EditorProps) {
       <h3>{title}</h3>
       {body}
       {step === "summary" ? null : (
-        <div className="pe-nav">
-          {setup ? (
-            <>
-              <button
-                type="button"
-                className="pe-text-button"
-                disabled={index <= 0}
-                onClick={() => go(steps[index - 1])}
-              >
-                Back
-              </button>
-              <button
-                type="button"
-                className="pe-primary"
-                disabled={step === "have" && have.length === 0}
-                onClick={() => go(steps[index + 1])}
-              >
-                {step === "style" ? "Finish" : "Next"}
-              </button>
-            </>
-          ) : (
-            <button
-              type="button"
-              className="pe-primary"
-              onClick={() => go(step === "have" && unfinished ? unfinished : "summary")}
-            >
-              {step === "have" && unfinished ? "Next" : "Done"}
-            </button>
-          )}
-        </div>
+        <StepButtons step={step} steps={steps} setup={setup} have={have} config={config} go={go} />
       )}
     </div>
   );

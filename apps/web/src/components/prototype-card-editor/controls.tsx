@@ -38,6 +38,8 @@ export function Icon({ icon, size = 24 }: { icon: string; size?: number }) {
 export const text = (value: unknown): string =>
   typeof value === "string" || typeof value === "number" ? String(value) : "";
 
+const focusOnOpen = (input: HTMLInputElement | null) => input?.focus();
+
 export function EntityPicker({
   label,
   help,
@@ -59,6 +61,25 @@ export function EntityPicker({
   const [open, setOpen] = React.useState(false);
   const [query, setQuery] = React.useState("");
   const root = React.useRef<HTMLDivElement>(null);
+  React.useEffect(() => {
+    const picker = root.current;
+    const onFocusOut = (event: FocusEvent) => {
+      if (!(event.relatedTarget instanceof Node && picker?.contains(event.relatedTarget))) {
+        setOpen(false);
+      }
+    };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setOpen(false);
+      }
+    };
+    picker?.addEventListener("focusout", onFocusOut);
+    picker?.addEventListener("keydown", onKeyDown);
+    return () => {
+      picker?.removeEventListener("focusout", onFocusOut);
+      picker?.removeEventListener("keydown", onKeyDown);
+    };
+  }, []);
   const matches = entityIds.filter((id) =>
     `${id} ${entityName(id)}`.toLowerCase().includes(query.toLowerCase())
   );
@@ -82,16 +103,7 @@ export function EntityPicker({
     </button>
   );
   return (
-    <div
-      className="pe-picker"
-      ref={root}
-      onBlur={(event) => {
-        if (!root.current?.contains(event.relatedTarget)) {
-          setOpen(false);
-        }
-      }}
-      onKeyDown={(event) => event.key === "Escape" && setOpen(false)}
-    >
+    <div className="pe-picker" ref={root}>
       <div className="pe-filled">
         <button
           type="button"
@@ -129,7 +141,7 @@ export function EntityPicker({
       {open ? (
         <div className="pe-menu">
           <input
-            autoFocus
+            ref={focusOnOpen}
             aria-label="Search sensors"
             placeholder="Search sensors"
             value={query}
@@ -165,6 +177,7 @@ export function Toggle({
       <input
         type="checkbox"
         role="switch"
+        aria-checked={checked}
         checked={checked}
         onChange={(event) => onChange(event.target.checked)}
       />
@@ -186,7 +199,7 @@ export function Choice<T extends string>({
   return (
     <div className="pe-choice">
       <span>{label}</span>
-      <div role="group" aria-label={label}>
+      <fieldset aria-label={label}>
         {options.map((option) => (
           <button
             type="button"
@@ -197,7 +210,7 @@ export function Choice<T extends string>({
             {option.label}
           </button>
         ))}
-      </div>
+      </fieldset>
     </div>
   );
 }
@@ -222,6 +235,108 @@ const toHex = (value: unknown) => {
 
 const toRgb = (hex: string) =>
   [1, 3, 5].map((start) => Number.parseInt(hex.slice(start, start + 2), 16));
+
+function SelectInput({
+  selector,
+  current,
+  onChange,
+}: {
+  selector: unknown;
+  current: unknown;
+  onChange: (value: unknown) => void;
+}) {
+  const options = isRecord(selector) ? selector.options : [];
+  const list: unknown[] = Array.isArray(options) ? options : [];
+  return (
+    <select
+      value={current === undefined ? "" : JSON.stringify(current)}
+      onChange={(event) => {
+        const next: unknown = event.target.value ? JSON.parse(event.target.value) : undefined;
+        onChange(next);
+      }}
+    >
+      {current === undefined ? <option value="">Default</option> : null}
+      {list.filter(isRecord).map((option) => (
+        <option key={JSON.stringify(option.value)} value={JSON.stringify(option.value)}>
+          {text(option.label)}
+        </option>
+      ))}
+    </select>
+  );
+}
+
+/** The inputs drawn as Home Assistant's filled boxes: dropdowns, numbers and text. */
+function FilledInput({
+  field,
+  label,
+  help,
+  value,
+  fallback,
+  onChange,
+}: {
+  field: Field;
+  label: string;
+  help?: string;
+  value: unknown;
+  fallback?: unknown;
+  onChange: (value: unknown) => void;
+}) {
+  const { selector } = field;
+  const wrap = (input: React.ReactNode) => (
+    <label className="pe-field">
+      <span className="pe-filled">
+        <small>{label}</small>
+        {input}
+      </span>
+      {help ? <span className="pe-help">{help}</span> : null}
+    </label>
+  );
+  if ("select" in selector) {
+    return wrap(
+      <SelectInput selector={selector.select} current={value ?? fallback} onChange={onChange} />
+    );
+  }
+  if ("ui_action" in selector) {
+    return wrap(
+      <select
+        value={text(getIn(value, ["action"]))}
+        onChange={(event) =>
+          onChange(event.target.value ? { action: event.target.value } : undefined)
+        }
+      >
+        {ACTIONS.map(([action, name]) => (
+          <option key={action} value={action}>
+            {name}
+          </option>
+        ))}
+      </select>
+    );
+  }
+  if ("number" in selector) {
+    const limits = isRecord(selector.number) ? selector.number : {};
+    return wrap(
+      <input
+        type="number"
+        min={text(limits.min)}
+        max={text(limits.max)}
+        step={text(limits.step)}
+        value={text(value)}
+        placeholder="Default"
+        onChange={(event) =>
+          onChange(event.target.value === "" ? undefined : Number(event.target.value))
+        }
+      />
+    );
+  }
+  return wrap(
+    <input
+      type="text"
+      value={text(value)}
+      placeholder={{ icon: "mdi:…", title: "None" }[field.name] ?? "Automatic"}
+      onChange={(event) => onChange(event.target.value)}
+    />
+  );
+}
 
 export function FieldInput({
   field,
@@ -281,82 +396,24 @@ export function FieldInput({
       </label>
     );
   }
-  const wrap = (input: React.ReactNode) => (
-    <label className="pe-field">
-      <span className="pe-filled">
-        <small>{label}</small>
-        {input}
-      </span>
-      {help ? <span className="pe-help">{help}</span> : null}
-    </label>
-  );
-  if ("select" in selector) {
-    const options = isRecord(selector.select) ? selector.select.options : [];
-    const list: unknown[] = Array.isArray(options) ? options : [];
-    const current = value ?? fallback;
-    return wrap(
-      <select
-        value={current === undefined ? "" : JSON.stringify(current)}
-        onChange={(event) => {
-          const next: unknown = event.target.value ? JSON.parse(event.target.value) : undefined;
-          onChange(next);
-        }}
-      >
-        {current === undefined ? <option value="">Default</option> : null}
-        {list.filter(isRecord).map((option) => (
-          <option key={JSON.stringify(option.value)} value={JSON.stringify(option.value)}>
-            {text(option.label)}
-          </option>
-        ))}
-      </select>
-    );
-  }
-  if ("ui_action" in selector) {
-    return wrap(
-      <select
-        value={text(getIn(value, ["action"]))}
-        onChange={(event) =>
-          onChange(event.target.value ? { action: event.target.value } : undefined)
-        }
-      >
-        {ACTIONS.map(([action, name]) => (
-          <option key={action} value={action}>
-            {name}
-          </option>
-        ))}
-      </select>
-    );
-  }
-  if ("number" in selector) {
-    const limits = isRecord(selector.number) ? selector.number : {};
-    return wrap(
-      <input
-        type="number"
-        min={text(limits.min)}
-        max={text(limits.max)}
-        step={text(limits.step)}
-        value={text(value)}
-        placeholder="Default"
-        onChange={(event) =>
-          onChange(event.target.value === "" ? undefined : Number(event.target.value))
-        }
-      />
-    );
-  }
-  return wrap(
-    <input
-      type="text"
-      value={text(value)}
-      placeholder={{ icon: "mdi:…", title: "None" }[field.name] ?? "Automatic"}
-      onChange={(event) => onChange(event.target.value)}
+  return (
+    <FilledInput
+      field={field}
+      label={label}
+      help={help}
+      value={value}
+      fallback={fallback}
+      onChange={onChange}
     />
   );
 }
 
+const CARD_PATH: Path = [];
+
 /** Fields laid out like ha-form's grid: two columns where there is room. */
 export function Fields({
   fields,
-  base = [],
+  base = CARD_PATH,
   info,
   kind,
   config,
@@ -381,6 +438,25 @@ export function Fields({
   );
 }
 
+function DirectionCheck({ target, config, onChange }: EditorProps & { target: Target }) {
+  const now = directionNow(config, target);
+  return now ? (
+    <div className="pe-now">
+      <span>
+        The card reads this as <b>{now.now}</b> right now.
+      </span>
+      <button
+        type="button"
+        onClick={() =>
+          onChange(setIn(config, [...target.path, "invert_state"], now.inverted ? undefined : true))
+        }
+      >
+        No, it is {now.other}
+      </button>
+    </div>
+  ) : null;
+}
+
 /** The node's main sensor: one or two pickers and, in words, what the card reads from it. */
 export function SensorField({
   target,
@@ -392,7 +468,6 @@ export function SensorField({
   const path = [...target.path, "entity"];
   const entity = getIn(config, path);
   const [split, setSplit] = React.useState(isRecord(entity) || (!entity && kind === "energy"));
-  const now = directionNow(config, target);
   const names =
     target.info.key === "grid"
       ? { consumption: "Bought from the grid", production: "Sold to the grid" }
@@ -442,22 +517,8 @@ export function SensorField({
           onChange={(value) => onChange(setIn(config, path, value))}
         />
       )}
-      {check && now ? (
-        <div className="pe-now">
-          <span>
-            The card reads this as <b>{now.now}</b> right now.
-          </span>
-          <button
-            type="button"
-            onClick={() =>
-              onChange(
-                setIn(config, [...target.path, "invert_state"], now.inverted ? undefined : true)
-              )
-            }
-          >
-            No, it is {now.other}
-          </button>
-        </div>
+      {check ? (
+        <DirectionCheck target={target} kind={kind} config={config} onChange={onChange} />
       ) : null}
     </div>
   );

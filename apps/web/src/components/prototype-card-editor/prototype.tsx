@@ -16,7 +16,7 @@ import {
   STARTS,
   STATES,
 } from "./model";
-import "./prototype.css";
+import styles from "./prototype.css?inline";
 import { VariantDiagram } from "./variant-diagram";
 import { VariantGuided } from "./variant-guided";
 import { VariantOnePage } from "./variant-one-page";
@@ -170,6 +170,7 @@ export function CardEditorPrototype() {
 
   return (
     <div className="pe" ref={themed}>
+      <style>{styles}</style>
       <header className="pe-host">
         <div>
           <h1>Card editor prototype</h1>

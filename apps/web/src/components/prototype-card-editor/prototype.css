@@ -362,7 +362,7 @@
   font-size: 12px;
   color: var(--secondary-text-color);
 }
-.pe-choice > div {
+.pe-choice > fieldset {
   display: flex;
   padding: 3px;
   border-radius: 10px;

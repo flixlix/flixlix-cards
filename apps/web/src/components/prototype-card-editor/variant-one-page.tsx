@@ -38,6 +38,9 @@ import { NodeSections } from "./node-sections";
 const named = (target: Target, name: string): Field[] =>
   nodeFields(target.info).filter((field) => field.id === name);
 
+const withSecondLineLabel = (field: Field): Field =>
+  field.group === "info" ? { ...field, label: `Second line: ${field.label}` } : field;
+
 function SearchResults({ query, ...props }: EditorProps & { query: string }) {
   const matches = (field: Field) =>
     `${field.label} ${field.oldLabel} ${field.help ?? ""} ${field.id} ${GROUP_TITLES[field.group]}`
@@ -58,11 +61,7 @@ function SearchResults({ query, ...props }: EditorProps & { query: string }) {
     ...targets.map((target) => ({
       title: targetName(props.config, target),
       target,
-      fields: nodeFields(target.info)
-        .filter(matches)
-        .map((field) =>
-          field.group === "info" ? { ...field, label: `Second line: ${field.label}` } : field
-        ),
+      fields: nodeFields(target.info).filter(matches).map(withSecondLineLabel),
     })),
   ].filter((section) => section.fields.length > 0);
   if (sections.length === 0) {

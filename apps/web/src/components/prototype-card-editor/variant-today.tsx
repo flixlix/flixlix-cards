@@ -25,11 +25,13 @@ import {
   TITLE_FIELD,
 } from "./model";
 
+const TOP_LEVEL: string[] = [];
+
 /** ha-form: fields in schema order, `expandable` entries as closed panels. */
 function SchemaForm({
   schema,
   base,
-  prefix = [],
+  prefix = TOP_LEVEL,
   ...props
 }: EditorProps & { schema: readonly unknown[]; base: Path; prefix?: string[] }) {
   return (
