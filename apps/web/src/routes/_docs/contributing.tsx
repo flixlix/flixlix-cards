@@ -136,7 +136,8 @@ function ContributingPage() {
 │  ├─ flixlix-cards/
 │  │  ├─ power-flow-card-plus/
 │  │  ├─ energy-flow-card-plus/
-│  │  └─ energy-breakdown-card/
+│  │  ├─ energy-breakdown-card/
+│  │  └─ energy-gauge-bundle-card/
 │  ├─ shared/                   # shared utilities & i18n
 │  ├─ ui/                       # shadcn-style UI primitives
 │  └─ tooling/                  # bundler, lint rules, test & tsconfig presets

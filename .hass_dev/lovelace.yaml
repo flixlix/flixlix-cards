@@ -7,6 +7,8 @@ resources:
     type: module
   - url: /local/energy-breakdown-card/energy-breakdown-card.js
     type: module
+  - url: /local/energy-gauge-bundle-card/energy-gauge-bundle-card.js
+    type: module
   - url: /local/sortable-list-card/sortable-list-card.js
     type: module
   - url: /local/energy-period-selector-plus/energy-period-selector-plus.js
@@ -40,6 +42,12 @@ dashboards:
     icon: mdi:chart-donut
     show_in_sidebar: true
     filename: dashboards/energy-breakdown.yaml
+  energy-gauge:
+    mode: yaml
+    title: Energy Gauge
+    icon: mdi:gauge
+    show_in_sidebar: true
+    filename: dashboards/energy-gauge.yaml
   sortable-list:
     mode: yaml
     title: Sortable List

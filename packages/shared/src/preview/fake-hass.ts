@@ -1,3 +1,4 @@
+import { type EnergyPreferences } from "@flixlix-cards/shared/utils/energy-dashboard-entities";
 import { type HomeAssistant, NumberFormat, TimeFormat } from "custom-card-helpers";
 import { type Connection, type HassEntity, type MessageBase } from "home-assistant-js-websocket";
 
@@ -67,6 +68,7 @@ export type FakeHassOptions = {
   energyCollection?: FakeEnergyCollection;
   /** Other dashboards' date pickers, by the `collection_key` a card follows them with. */
   energyCollections?: Record<string, FakeEnergyCollection>;
+  energyPreferences?: EnergyPreferences | null;
   /** Whether Home Assistant is in a dark theme; cards read it from `hass.themes.darkMode`. */
   darkMode?: boolean;
 };
@@ -108,6 +110,10 @@ const translations: Record<string, string> = {
     "Go to the energy dashboard",
   "ui.panel.lovelace.cards.energy.loading": "Loading…",
   "ui.panel.lovelace.cards.energy.no_data": "There is no data to show.",
+  "ui.panel.lovelace.cards.energy.self_sufficiency_gauge.card_indicates_self_sufficiency_quota":
+    "This card indicates how self-sufficient your home is.",
+  "ui.panel.lovelace.cards.energy.solar_consumed_gauge.card_indicates_solar_energy_used":
+    "This card indicates how much of the solar energy you produced was used by your home instead of being returned to the grid.",
   "ui.panel.lovelace.components.energy_period_selector.now": "Now",
   "ui.panel.lovelace.components.energy_period_selector.previous": "Previous",
   "ui.panel.lovelace.components.energy_period_selector.next": "Next",
@@ -210,6 +216,12 @@ export const withStates = (hass: HomeAssistant, states: StateFixtures): HomeAssi
 export const fakeHass = (options: FakeHassOptions = {}): HomeAssistant => {
   const statistics = options.statistics ?? {};
   const callWS = async (message: MessageBase) => {
+    if (message.type === "energy/get_prefs" && options.energyPreferences !== undefined) {
+      if (options.energyPreferences === null) {
+        throw Object.assign(new Error("No prefs"), { code: "not_found" });
+      }
+      return options.energyPreferences;
+    }
     if (message.type !== "recorder/statistics_during_period") {
       throw new Error(`fakeHass: unexpected websocket message ${message.type}`);
     }

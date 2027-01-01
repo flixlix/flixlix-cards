@@ -14,14 +14,16 @@ describe("searchDocs", () => {
     ["period selector", "/energy-period-selector-plus"],
     ["sortable", "/sortable-list-card"],
     ["breakdown", "/energy-breakdown-card"],
+    ["gauge", "/energy-gauge-bundle-card"],
   ])("ranks the card overview first for %j", (query, overview) => {
     expect(paths(query)[0]).toBe(overview);
   });
 
   it("ranks every card named by the query above anything inside a card", () => {
-    expect(paths("energy", 3).toSorted()).toEqual([
+    expect(paths("energy", 4).toSorted()).toEqual([
       "/energy-breakdown-card",
       "/energy-flow-card-plus",
+      "/energy-gauge-bundle-card",
       "/energy-period-selector-plus",
     ]);
     expect(paths("flow card", 3).toSorted()).toEqual([

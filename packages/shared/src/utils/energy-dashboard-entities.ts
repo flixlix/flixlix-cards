@@ -7,10 +7,12 @@ export type UnitFamily = "power" | "energy";
  * The parts of `energy/get_prefs` the cards use. HA keeps `stat_rate` positive out of the node
  * and pointed at a real entity, even when the user picked an inverted sensor or a pair.
  */
-type EnergySource = {
+export type EnergySource = {
   type: string;
   stat_energy_from?: string | null;
   stat_energy_to?: string | null;
+  flow_from?: { stat_energy_from: string }[];
+  flow_to?: { stat_energy_to: string }[];
   stat_rate?: string;
   stat_soc?: string;
 };

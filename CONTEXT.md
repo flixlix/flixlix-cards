@@ -1,6 +1,6 @@
 # Domain glossary
 
-- **Card**: a Lovelace dashboard element (power flow, energy flow, energy breakdown, sortable list) configured in YAML or the UI editor.
+- **Card**: a Lovelace dashboard element (power flow, energy flow, energy breakdown, energy gauge, sortable list) configured in YAML or the UI editor.
 - **Node**: a circle on a flow card standing for a source or sink: grid, solar, battery, home, non-fossil, or an individual device.
 - **Flow**: energy moving between two nodes (e.g. solar → home), drawn as a line with moving dots.
 - **Flow rate / duration**: how fast a flow's dots move, expressed as seconds per trip along the line; larger flows move faster.
@@ -19,4 +19,6 @@
 - **Auxiliary node**: one display-only node under the grid and left of the battery (`entities.auxiliary`), for a reading outside home consumption. It never enters the node totals or the solver; `connect_to` draws its line to the grid, the battery or nowhere.
 - **Buttons**: the row at the bottom of a flow card: the configured `buttons`, each with a name, icon and Home Assistant actions. The legacy dashboard links (`dashboard_link`, `second_dashboard_link`) still render before them but are YAML-only; the editor converts them to buttons.
 - **Home ring**: the circle around the home node, split by how much of home consumption each source supplies.
+- **Autarky**: the share of home consumption that did not come from the grid, over the energy period (Home Assistant calls it self-sufficiency).
+- **Self-consumption**: the share of solar production that was not exported to the grid, over the energy period.
 - **Non-fossil**: the share of grid import from low-carbon sources, from a fossil-percentage entity or the energy dashboard's CO2 data.

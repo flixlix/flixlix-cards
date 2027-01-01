@@ -1,0 +1,49 @@
+title: Energy Gauge
+views:
+  - title: Energy Gauge
+    path: energy-gauge
+    type: sections
+    max_columns: 3
+    sections:
+      - type: grid
+        cards:
+          - type: heading
+            heading: Period
+            icon: mdi:calendar
+          - type: energy-date-selection
+          - type: custom:energy-gauge-bundle-card
+            title: Autarky
+          - type: custom:energy-gauge-bundle-card
+            title: Self-consumption
+            gauge_type: self_consumption
+      - type: grid
+        cards:
+          - type: heading
+            heading: Options
+            icon: mdi:tune
+          - type: custom:energy-gauge-bundle-card
+            title: Thresholds
+            gauge_type: self_consumption
+            needle: true
+            decimals: 0
+            name: Solar used at home
+            tooltip: My own explanation
+            entity: sensor.solar_energy
+            clickable: true
+            severity:
+              green: 80
+              yellow: 50
+              red: 20
+          - type: custom:energy-gauge-bundle-card
+            title: Without name and tooltip
+            needle: false
+            show:
+              name: false
+              tooltip: false
+      - type: grid
+        cards:
+          - type: heading
+            heading: Home Assistant
+            icon: mdi:home-assistant
+          - type: energy-self-sufficiency-gauge
+          - type: energy-solar-consumed-gauge

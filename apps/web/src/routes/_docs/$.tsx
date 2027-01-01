@@ -41,7 +41,8 @@ function NotFoundPage() {
           {
             to: "/guides",
             title: "Which card to use",
-            description: "Live watts, period energy, a donut, a date picker or a sortable list.",
+            description:
+              "Live watts, period energy, a donut, a gauge, a date picker or a sortable list.",
           },
         ]}
       />

@@ -11,6 +11,7 @@ export const ISSUE_CARDS = [
   "Home Flow Card",
   "Energy Flow Card Plus",
   "Energy Breakdown Card",
+  "Energy Gauge Bundle Card",
   "Energy Period Selector Plus",
   "Sortable List Card",
 ] as const;

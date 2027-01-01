@@ -4,6 +4,7 @@ import { BatteryCharging, House, Percent, Sun, UtilityPole } from "lucide-react"
 import { type CardConfig } from "@/components/card-preview";
 import {
   breakdownDemo,
+  gaugeDemo,
   houseDemo,
   periodDemo,
   powerDemo,
@@ -86,6 +87,14 @@ const CARD_CHOICES: CardChoice[] = [
     to: "/energy-breakdown-card",
     shows: "Where that period's energy went, as a donut or a stacked bar with a legend.",
     demo: breakdownDemo,
+  },
+  {
+    value: "gauge",
+    label: "One percentage",
+    title: "Energy Gauge Bundle Card",
+    to: "/energy-gauge-bundle-card",
+    shows: "How much of that period ran without the grid, or how much solar stayed at home.",
+    demo: gaugeDemo,
   },
   {
     value: "selector",
@@ -296,7 +305,7 @@ export function WhichCardGuide() {
       <PageHeader
         eyebrow="Guides"
         title={heading("/guides")}
-        description="Six Lovelace cards live in this project. They answer different questions, and several of them belong on the same dashboard."
+        description="Seven Lovelace cards live in this project. They answer different questions, and several of them belong on the same dashboard."
       />
       <CardPicker choices={CARD_CHOICES} />
       <div className="max-w-3xl overflow-x-auto rounded-xl border">
@@ -372,6 +381,22 @@ export function WhichCardGuide() {
                 A donut or stacked bar of where that period's energy went.
               </td>
               <td className="px-4 py-3">You want shares and a legend more than a flow diagram.</td>
+            </tr>
+            <tr>
+              <td className="px-4 py-3 font-medium">
+                <Link
+                  to="/energy-gauge-bundle-card"
+                  className="decoration-solar underline-offset-4 hover:underline"
+                >
+                  Energy Gauge Bundle Card
+                </Link>
+              </td>
+              <td className="px-4 py-3">
+                Autarky or solar self-consumption over that period, as a percentage.
+              </td>
+              <td className="px-4 py-3">
+                You want one number for how independent of the grid you were.
+              </td>
             </tr>
             <tr>
               <td className="px-4 py-3 font-medium">
