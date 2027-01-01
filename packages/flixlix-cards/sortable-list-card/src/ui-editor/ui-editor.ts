@@ -1,3 +1,4 @@
+import { type ConfigPatch } from "@flixlix-cards/shared/types";
 import { loadHaForm } from "@flixlix-cards/shared/ui-editor/utils/load-ha-form";
 import { fireEvent, type HomeAssistant, type LovelaceCardEditor } from "custom-card-helpers";
 import { LitElement, css, html, nothing } from "lit";
@@ -78,12 +79,12 @@ export class SortableListCardEditor extends LitElement implements LovelaceCardEd
     this._config = config;
   }
 
-  connectedCallback(): void {
+  override connectedCallback(): void {
     super.connectedCallback();
     void loadHaForm().then(() => this.requestUpdate());
   }
 
-  protected render() {
+  protected override render() {
     if (!this.hass || !this._config) {
       return nothing;
     }
@@ -272,7 +273,7 @@ export class SortableListCardEditor extends LitElement implements LovelaceCardEd
     this._expanded = { ...this._expanded, [items.length - 1]: true };
   };
 
-  private _patchItem(index: number, patch: Partial<SortableListItemConfig>) {
+  private _patchItem(index: number, patch: ConfigPatch<SortableListItemConfig>) {
     if (!this._config) {
       return;
     }
@@ -314,10 +315,10 @@ export class SortableListCardEditor extends LitElement implements LovelaceCardEd
     if (!this._config) {
       return;
     }
-    const current = this._config.save_action ?? { service: "" };
+    const { save_action: current = { service: "" }, ...withoutSaveAction } = this._config;
     const merged: SortableListSaveAction = { ...current, ...patch };
     if (!merged.service) {
-      this._update({ save_action: undefined });
+      this._setConfig(withoutSaveAction);
       return;
     }
     if (!merged.data || Object.keys(merged.data).length === 0) {
@@ -334,7 +335,7 @@ export class SortableListCardEditor extends LitElement implements LovelaceCardEd
       return;
     }
     const value = event.detail?.value;
-    this._patchSaveAction({ data: isRecord(value) ? value : undefined });
+    this._patchSaveAction({ data: isRecord(value) ? value : {} });
   };
 
   private _onGeneralChanged = (event: CustomEvent<{ value: Partial<SortableListCardConfig> }>) => {
@@ -342,10 +343,13 @@ export class SortableListCardEditor extends LitElement implements LovelaceCardEd
   };
 
   private _update(patch: Partial<SortableListCardConfig>) {
-    if (!this._config) {
-      return;
+    if (this._config) {
+      this._setConfig({ ...this._config, ...patch });
     }
-    const next: SortableListCardConfig = { ...this._config, ...patch };
+  }
+
+  /** Saves the config without its empty options. */
+  private _setConfig(next: SortableListCardConfig) {
     (Object.keys(next) as (keyof SortableListCardConfig)[]).forEach((key) => {
       if (key === "items" || key === "type") {
         return;
@@ -363,7 +367,7 @@ export class SortableListCardEditor extends LitElement implements LovelaceCardEd
     return LABELS[schema.name] ?? schema.label ?? schema.name;
   };
 
-  static styles = css`
+  static override styles = css`
     .root {
       display: flex;
       flex-direction: column;

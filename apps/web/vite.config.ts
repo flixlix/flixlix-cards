@@ -18,26 +18,27 @@ const config = defineConfig({
   },
   resolve: { tsconfigPaths: true },
   build: { chunkSizeWarningLimit: 3000 },
-  plugins: lazyPlugins(() => [
-    nitro({
-      preset: "vercel",
-      rolldownConfig: {
-        checks: { pluginTimings: false },
-        onwarn(warning, warn) {
-          if (warning.code !== "MODULE_LEVEL_DIRECTIVE") {
-            warn(warning);
-          }
+  plugins:
+    lazyPlugins(() => [
+      nitro({
+        preset: "vercel",
+        rolldownConfig: {
+          checks: { pluginTimings: false },
+          onwarn(warning, warn) {
+            if (warning.code !== "MODULE_LEVEL_DIRECTIVE") {
+              warn(warning);
+            }
+          },
         },
-      },
-    }),
-    devtools(),
-    minifyCardTemplates({
-      include: /\/packages\/(flixlix-cards\/[^/]+\/src|shared\/src\/(?!preview\/)).+\.ts$/,
-    }),
-    tailwindcss(),
-    tanstackStart(),
-    viteReact(),
-  ]),
+      }),
+      devtools(),
+      minifyCardTemplates({
+        include: /\/packages\/(flixlix-cards\/[^/]+\/src|shared\/src\/(?!preview\/)).+\.ts$/,
+      }),
+      tailwindcss(),
+      tanstackStart(),
+      viteReact(),
+    ]) ?? [],
 });
 
 export default config;

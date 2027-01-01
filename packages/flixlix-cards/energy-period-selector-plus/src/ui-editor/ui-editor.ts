@@ -159,7 +159,12 @@ const definitionSchema = [
   { name: "starts", selector: { date: {} } },
 ];
 
-type DefinitionFormData = { label?: string; count?: number; unit?: DurationUnit; starts?: string };
+type DefinitionFormData = {
+  label?: string;
+  count?: number | undefined;
+  unit?: DurationUnit | undefined;
+  starts?: string;
+};
 
 const isoDay = (date: Date) =>
   `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
@@ -227,7 +232,7 @@ export class EnergyPeriodSelectorPlusEditor extends LitElement implements Lovela
     this._config = config;
   }
 
-  connectedCallback(): void {
+  override connectedCallback(): void {
     super.connectedCallback();
     void loadHaForm().then(() => this.requestUpdate());
   }
@@ -236,7 +241,7 @@ export class EnergyPeriodSelectorPlusEditor extends LitElement implements Lovela
     return this._config?.period_buttons ?? DEFAULT_PERIOD_BUTTONS;
   }
 
-  protected render() {
+  protected override render() {
     if (!this.hass || !this._config) {
       return nothing;
     }
@@ -359,7 +364,7 @@ export class EnergyPeriodSelectorPlusEditor extends LitElement implements Lovela
     fireEvent(this, "config-changed", { config });
   };
 
-  static styles = css`
+  static override styles = css`
     .definitions {
       margin: 16px 0;
     }

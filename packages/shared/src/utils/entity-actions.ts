@@ -35,7 +35,7 @@ export class EntityActions implements CardMainContext {
   ) {}
 
   public openDetails(
-    event: { stopPropagation: () => void; key?: string; target: HTMLElement },
+    event: { stopPropagation: () => void; key?: string | undefined; target: HTMLElement },
     config?: ActionConfig | ActionConfigSet,
     entityId?: string,
     action: Action = "tap"

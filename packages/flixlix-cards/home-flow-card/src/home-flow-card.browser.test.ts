@@ -303,6 +303,8 @@ const heatPumpStates: StateFixtures = {
   "climate.heat_pump": heatPumpHeating["climate.heat_pump"] ?? "heat",
 };
 
+const heatPumpWithoutClimate = { heat_pump: { entity: "sensor.heat_pump_power" } };
+
 const heatPump = (
   options: Partial<NonNullable<HomeFlowCardConfig["heat_pump"]>> = {}
 ): Partial<HomeFlowCardConfig> => ({
@@ -380,7 +382,7 @@ describe("a heat pump", () => {
   });
 
   test("without a climate entity it shows only its power", async () => {
-    const { root } = await mountHouse(heatPump({ climate: undefined }), heatPumpHeating);
+    const { root } = await mountHouse(heatPumpWithoutClimate, heatPumpHeating);
 
     expect(reading(root, "heat_pump")).toBe("1.4 kW");
     expect(labelOf(root, "heat_pump").querySelector(".status")).toBeNull();
@@ -395,7 +397,7 @@ describe("a heat pump", () => {
     const withClimate = await mountHouse(heatPump(), heatPumpHeating);
     listen(withClimate.card);
     await userEvent.click(labelOf(withClimate.root, "heat_pump"));
-    const withoutClimate = await mountHouse(heatPump({ climate: undefined }), heatPumpHeating);
+    const withoutClimate = await mountHouse(heatPumpWithoutClimate, heatPumpHeating);
     listen(withoutClimate.card);
     await userEvent.click(labelOf(withoutClimate.root, "heat_pump"));
 
@@ -646,7 +648,7 @@ describe("home flow card", () => {
       battery: {
         ...allNodes.battery,
         entity: "sensor.battery",
-        state_of_charge_position: position,
+        ...(position && { state_of_charge_position: position }),
       },
     });
 

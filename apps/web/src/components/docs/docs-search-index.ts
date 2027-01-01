@@ -9,7 +9,7 @@ export type SearchEntry = {
   card?: "power" | "house" | "energy" | "breakdown" | "gauge" | "sortable" | "period" | "general";
   type: "page" | "section" | "option" | "example";
   /** Extra strings used for matching but not shown. */
-  keywords?: string[];
+  keywords?: string[] | undefined;
 };
 
 const POWER = "Power Flow Card Plus";

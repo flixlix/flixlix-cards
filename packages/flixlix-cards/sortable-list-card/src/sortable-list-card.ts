@@ -42,10 +42,10 @@ export class SortableListCard extends LitElement implements LovelaceCard {
 
   private _dragKey: string | null = null;
   private _pending: string | null = null;
-  private _pendingTimer?: ReturnType<typeof setTimeout>;
+  private _pendingTimer?: ReturnType<typeof setTimeout> | undefined;
   private _flipPrev: Map<string, number> | null = null;
   private _flipAnims: Animation[] = [];
-  private _animTimer?: ReturnType<typeof setTimeout>;
+  private _animTimer?: ReturnType<typeof setTimeout> | undefined;
 
   public static getConfigElement(): LovelaceCardEditor {
     return new SortableListCardEditor();
@@ -88,7 +88,7 @@ export class SortableListCard extends LitElement implements LovelaceCard {
     return (this._config?.items?.length ?? 3) + 1;
   }
 
-  public disconnectedCallback(): void {
+  public override disconnectedCallback(): void {
     if (this._pendingTimer) {
       clearTimeout(this._pendingTimer);
     }
@@ -99,7 +99,7 @@ export class SortableListCard extends LitElement implements LovelaceCard {
     super.disconnectedCallback();
   }
 
-  protected shouldUpdate(changed: PropertyValues<this>): boolean {
+  protected override shouldUpdate(changed: PropertyValues<this>): boolean {
     const { entity, items = [] } = this._config ?? {};
     const entityIds = [entity, ...items.map((item) => item.entity)].filter(
       (id): id is string => id !== undefined
@@ -107,7 +107,7 @@ export class SortableListCard extends LitElement implements LovelaceCard {
     return cardShouldUpdate(changed, this.hass, entityIds);
   }
 
-  protected willUpdate(changed: PropertyValues): void {
+  protected override willUpdate(changed: PropertyValues): void {
     super.willUpdate?.(changed);
     if (!this._config || !this.hass) {
       return;
@@ -174,7 +174,7 @@ export class SortableListCard extends LitElement implements LovelaceCard {
     this._animating = true;
   }
 
-  protected updated(changed: PropertyValues): void {
+  protected override updated(changed: PropertyValues): void {
     super.updated(changed);
     if (changed.has("_order") && this._flipPrev) {
       const animated = this._playFlip(this._flipPrev);
@@ -316,7 +316,7 @@ export class SortableListCard extends LitElement implements LovelaceCard {
     this._dropPos = null;
   };
 
-  protected render(): TemplateResult | typeof nothing {
+  protected override render(): TemplateResult | typeof nothing {
     if (!this._config || !this.hass) {
       return nothing;
     }
@@ -426,7 +426,7 @@ export class SortableListCard extends LitElement implements LovelaceCard {
     </span>`;
   }
 
-  static styles = css`
+  static override styles = css`
     ha-card {
       overflow: hidden;
     }

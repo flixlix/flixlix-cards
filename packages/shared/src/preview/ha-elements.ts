@@ -26,12 +26,12 @@ class HaCard extends LitElement {
 
   @property({ type: Boolean, reflect: true }) raised = false;
 
-  render() {
+  override render() {
     return html`${this.header ? html`<h1 class="card-header">${this.header}</h1>` : nothing}<slot
       ></slot>`;
   }
 
-  static styles = css`
+  static override styles = css`
     :host {
       background: var(--ha-card-background, var(--card-background-color, white));
       backdrop-filter: var(--ha-card-backdrop-filter, none);
@@ -85,7 +85,7 @@ class HaCard extends LitElement {
 class HaSvgIcon extends LitElement {
   @property() path?: string;
 
-  render() {
+  override render() {
     return html`<svg
       viewBox="0 0 24 24"
       preserveAspectRatio="xMidYMid meet"
@@ -97,7 +97,7 @@ class HaSvgIcon extends LitElement {
     </svg>`;
   }
 
-  static styles = css`
+  static override styles = css`
     :host {
       display: var(--ha-icon-display, inline-flex);
       align-items: center;
@@ -123,11 +123,11 @@ class HaSvgIcon extends LitElement {
 class HaIcon extends LitElement {
   @property() icon?: string;
 
-  render() {
+  override render() {
     return html`<ha-svg-icon .path=${mdiPath(this.icon)}></ha-svg-icon>`;
   }
 
-  static styles = css`
+  static override styles = css`
     :host {
       fill: currentcolor;
     }
@@ -138,7 +138,7 @@ class HaIconButton extends LitElement {
   @property({ type: Boolean }) disabled = false;
   @property() label?: string;
 
-  render() {
+  override render() {
     return html`<button ?disabled=${this.disabled} aria-label=${this.label ?? nothing}>
       <slot></slot>
     </button>`;
@@ -148,7 +148,7 @@ class HaIconButton extends LitElement {
 class HaButton extends LitElement {
   @property() href?: string;
 
-  render() {
+  override render() {
     return html`<a href=${this.href ?? nothing}><slot name="start"></slot><slot></slot></a>`;
   }
 }
@@ -156,19 +156,19 @@ class HaButton extends LitElement {
 class HaRipple extends LitElement {
   @property({ type: Boolean, reflect: true }) disabled = false;
 
-  connectedCallback() {
+  override connectedCallback() {
     super.connectedCallback();
     this.setAttribute("aria-hidden", "true");
   }
 
-  render() {
+  override render() {
     return html`<div class="surface">
       <div class="hover"></div>
       <div class="press"></div>
     </div>`;
   }
 
-  static styles = css`
+  static override styles = css`
     :host {
       pointer-events: none;
       margin: auto;
@@ -269,7 +269,7 @@ class HaGauge extends LitElement {
     ></path>`;
   }
 
-  render() {
+  override render() {
     const levels = sortedCopy(this.levels ?? [], (a, b) => a.level - b.level);
     const first = levels[0];
     if (first && first.level !== this.min) {
@@ -287,7 +287,7 @@ class HaGauge extends LitElement {
       </svg>`;
   }
 
-  protected updated() {
+  protected override updated() {
     const box = this.renderRoot.querySelector<SVGTextElement>(".value-text")?.getBBox();
     if (box) {
       this.renderRoot
@@ -296,7 +296,7 @@ class HaGauge extends LitElement {
     }
   }
 
-  static styles = css`
+  static override styles = css`
     :host {
       display: block;
       position: relative;
@@ -345,7 +345,7 @@ class HaTooltip extends LitElement {
   @property() for?: string;
   @property() placement = "top";
 
-  static styles = css`
+  static override styles = css`
     :host {
       display: none;
     }

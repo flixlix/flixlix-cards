@@ -29,7 +29,7 @@ export function LiveExample({
 }: {
   code: string;
   states: StateFixtures;
-  energy?: boolean;
+  energy?: boolean | undefined;
   width?: number;
 }) {
   const configs = React.useMemo(() => cardsOf(parse(code)), [code]);

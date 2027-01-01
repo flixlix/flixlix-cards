@@ -83,7 +83,7 @@ export class PowerFlowCardPlus extends LitElement {
     };
   }
 
-  public connectedCallback() {
+  public override connectedCallback() {
     super.connectedCallback();
     if (typeof document !== "undefined") {
       document.addEventListener("visibilitychange", this._handleVisibilityChange);
@@ -93,7 +93,7 @@ export class PowerFlowCardPlus extends LitElement {
     }
   }
 
-  public disconnectedCallback() {
+  public override disconnectedCallback() {
     if (typeof document !== "undefined") {
       document.removeEventListener("visibilitychange", this._handleVisibilityChange);
     }
@@ -119,7 +119,7 @@ export class PowerFlowCardPlus extends LitElement {
     return flowCardGridOptions();
   }
 
-  protected shouldUpdate(changedProps: PropertyValues<this>): boolean {
+  protected override shouldUpdate(changedProps: PropertyValues<this>): boolean {
     return cardShouldUpdate(
       changedProps,
       this.hass,
@@ -127,7 +127,7 @@ export class PowerFlowCardPlus extends LitElement {
     );
   }
 
-  protected willUpdate(changedProps: PropertyValues): void {
+  protected override willUpdate(changedProps: PropertyValues): void {
     super.willUpdate(changedProps);
     if (!this._config || !this.hass) {
       return;
@@ -144,7 +144,7 @@ export class PowerFlowCardPlus extends LitElement {
     });
   }
 
-  protected render(): TemplateResult | typeof nothing {
+  protected override render(): TemplateResult | typeof nothing {
     const cardState = this._cardState;
     if (!this._config || !this.hass || cardState?.status !== "ready") {
       return nothing;
@@ -159,7 +159,7 @@ export class PowerFlowCardPlus extends LitElement {
     );
   }
 
-  protected updated(changedProps: PropertyValues): void {
+  protected override updated(changedProps: PropertyValues): void {
     super.updated(changedProps);
     if (!this._config || !this.hass) {
       return;
@@ -171,5 +171,5 @@ export class PowerFlowCardPlus extends LitElement {
     }
   }
 
-  static styles = styles;
+  static override styles = styles;
 }

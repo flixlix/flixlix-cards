@@ -196,8 +196,9 @@ const powerSolarText = (total: number, overrides: Partial<FlowCardPlusConfig>, h
     .nodes.solar.display;
 
 const idleLine = (mode: NonNullable<FlowCardPlusConfig["display_zero_lines"]>["mode"]) =>
-  ready(compute({ config: config({ display_zero_lines: { mode, transparency: 30 } }) })).flows
-    .gridToHome;
+  ready(
+    compute({ config: config({ display_zero_lines: { ...(mode && { mode }), transparency: 30 } }) })
+  ).flows.gridToHome;
 
 const individualSecondaryShown = (displayZero: boolean) =>
   ready(
@@ -777,13 +778,16 @@ describe("display units", () => {
   });
 
   test("fall back to the default thresholds and decimals when unset", () => {
-    const unset = config({
-      kilo_threshold: undefined,
-      mega_threshold: undefined,
-      base_decimals: undefined,
-      kilo_decimals: undefined,
-      mega_decimals: undefined,
-    });
+    const unset = config();
+    for (const option of [
+      "kilo_threshold",
+      "mega_threshold",
+      "base_decimals",
+      "kilo_decimals",
+      "mega_decimals",
+    ] as const) {
+      Reflect.deleteProperty(unset, option);
+    }
     const text = (total: number) =>
       ready(compute({ config: unset, readings: readings({ family: "energy", solar: { total } }) }))
         .nodes.solar.display;
@@ -1180,7 +1184,7 @@ const batteryIconAt = (stateOfCharge: string | undefined) =>
         entities: {
           battery: {
             entity: "sensor.battery",
-            state_of_charge: stateOfCharge === undefined ? undefined : "sensor.soc",
+            ...(stateOfCharge === undefined ? {} : { state_of_charge: "sensor.soc" }),
           },
         },
       }),
@@ -1318,7 +1322,8 @@ const auxiliaryState = (cardConfig: FlowCardPlusConfig, cardReadings = flowing) 
   ready(compute({ config: cardConfig, readings: cardReadings }));
 
 const auxiliaryLine = (connect_to?: "grid" | "battery" | "none") =>
-  auxiliaryState(withAuxiliary({ entity: "sensor.gas", connect_to })).flows.auxiliary.visible;
+  auxiliaryState(withAuxiliary({ entity: "sensor.gas", ...(connect_to && { connect_to }) })).flows
+    .auxiliary.visible;
 
 describe("the auxiliary node", () => {
   test("is display-only: flows, home and home ring do not change with it", () => {
@@ -1343,7 +1348,8 @@ describe("the auxiliary node", () => {
 
   test("hides the grid's label while its line runs up into the grid", () => {
     const gridLabel = (connect_to?: "grid" | "battery" | "none") =>
-      auxiliaryState(withAuxiliary({ entity: "sensor.gas", connect_to })).layout.showGridLabel;
+      auxiliaryState(withAuxiliary({ entity: "sensor.gas", ...(connect_to && { connect_to }) }))
+        .layout.showGridLabel;
 
     expect(gridLabel()).toBe(false);
     expect(gridLabel("battery")).toBe(true);

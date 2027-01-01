@@ -72,7 +72,7 @@ export const mountCard = async (
   Card: new () => CardElement,
   config: object,
   hass: HomeAssistant,
-  { width = 500 }: { width?: number } = {}
+  { width = 500 }: { width?: number | undefined } = {}
 ): Promise<MountedCard> => {
   defineHaElements();
   mounted?.remove();

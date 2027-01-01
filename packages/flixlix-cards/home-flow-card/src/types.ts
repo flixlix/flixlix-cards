@@ -111,10 +111,10 @@ export type HomeFlowEnergyEntities = {
 
 /** The card's nodes, configured as in Power Flow Card Plus' `entities`. */
 export type HomeFlowNodes = {
-  grid?: ConfigEntities["grid"];
-  solar?: ConfigEntities["solar"];
-  battery?: HouseBattery;
-  home?: ConfigEntities["home"];
+  grid?: ConfigEntities["grid"] | undefined;
+  solar?: ConfigEntities["solar"] | undefined;
+  battery?: HouseBattery | undefined;
+  home?: ConfigEntities["home"] | undefined;
 };
 
 /** The range read from the card's expected values, as the shared pipeline names it. */
@@ -167,11 +167,11 @@ type CardOptions = CardKeys<PowerFlowCardPlusConfig> & {
    * grid's `power_outage` to know when there is one. In energy mode it is drawn beside the grid
    * whenever it ran over the period, without `power_outage`.
    */
-  generator?: HouseGenerator;
+  generator?: HouseGenerator | undefined;
   /** Draws a car in front of the house, wired to the home's outlet. */
-  car?: HouseCar;
+  car?: HouseCar | undefined;
   /** Draws a heat pump on the front wall, wired to the home's outlet. */
-  heat_pump?: HouseHeatPump;
+  heat_pump?: HouseHeatPump | undefined;
 };
 
 /** The card's config: Power Flow Card Plus' options, with the nodes at the top level. */

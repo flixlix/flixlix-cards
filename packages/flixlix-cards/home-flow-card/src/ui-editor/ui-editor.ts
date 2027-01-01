@@ -84,19 +84,19 @@ const withoutDefaultSeverity = (battery: Record<string, unknown>) => {
 export class HomeFlowCardEditor extends LitElement implements LovelaceCardEditor {
   @property({ attribute: false }) public hass!: HomeAssistant;
   @state() private _config?: HomeFlowCardConfig;
-  @state() private _page?: Page;
+  @state() private _page?: Page | undefined;
 
   /** Shows a config's older option names as the ones that read for both modes, and saves those. */
   public setConfig(config: HomeFlowCardConfig): void {
     this._config = withGenericOptions(config);
   }
 
-  connectedCallback(): void {
+  override connectedCallback(): void {
     super.connectedCallback();
     void loadHaForm().then(() => this.requestUpdate());
   }
 
-  protected render() {
+  protected override render() {
     if (!this.hass || !this._config) {
       return nothing;
     }
@@ -234,7 +234,7 @@ export class HomeFlowCardEditor extends LitElement implements LovelaceCardEditor
     return fallback ? `${localize("editor.default")}: ${fallback}` : undefined;
   };
 
-  static styles = [
+  static override styles = [
     conditionsPanelStyles,
     css`
       ha-form {

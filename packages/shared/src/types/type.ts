@@ -3,14 +3,14 @@ import { type TemplateResult } from "lit";
 import { type Condition as VisibilityCondition } from "../card-state/conditions";
 
 export type ActionConfigSet = {
-  tap_action?: ActionConfig;
-  hold_action?: ActionConfig;
-  double_tap_action?: ActionConfig;
+  tap_action?: ActionConfig | undefined;
+  hold_action?: ActionConfig | undefined;
+  double_tap_action?: ActionConfig | undefined;
 };
 
 export interface CardMainContext {
   openDetails: (
-    event: { stopPropagation: () => void; key?: string; target: HTMLElement },
+    event: { stopPropagation: () => void; key?: string | undefined; target: HTMLElement },
     config?: ActionConfig | ActionConfigSet,
     entityId?: string,
     action?: "tap" | "hold" | "double_tap"
@@ -137,14 +137,14 @@ type CircleColorType = "color_dynamically" | "production" | "consumption" | "no_
 export type NodeState = number | null;
 
 export type SecondaryInfoObject = ActionConfigSet & {
-  entity?: string;
-  decimals?: number;
-  template?: string;
+  entity?: string | undefined;
+  decimals?: number | undefined;
+  template?: string | undefined;
   has: boolean;
   state: string | number | null;
-  icon?: string;
-  unit?: string;
-  unit_white_space?: boolean;
+  icon?: string | undefined;
+  unit?: string | undefined;
+  unit_white_space?: boolean | undefined;
   accept_negative?: boolean;
   /** The formatted state. */
   text: string;
@@ -169,22 +169,22 @@ export type GridObject = ActionConfigSet & {
     isOutage: boolean;
     icon: string;
     name: string | TemplateResult<1>;
-    color?: ColorValue;
-    entityGenerator?: string;
+    color?: ColorValue | undefined;
+    entityGenerator?: string | undefined;
   };
   icon: string;
   name: string;
   mainEntity: string | undefined;
   color: {
-    fromGrid?: ColorValue;
-    toGrid?: ColorValue;
-    idle?: ColorValue;
-    icon_type?: "color_dynamically" | "no_color" | "production" | "consumption";
-    circle_type?: CircleColorType;
+    fromGrid?: ColorValue | undefined;
+    toGrid?: ColorValue | undefined;
+    idle?: ColorValue | undefined;
+    icon_type?: "color_dynamically" | "no_color" | "production" | "consumption" | undefined;
+    circle_type?: CircleColorType | undefined;
   };
   secondary: SecondaryInfoObject & {
     color: {
-      type?: boolean | "production" | "consumption";
+      type?: boolean | "production" | "consumption" | undefined;
     };
   };
 };
@@ -225,11 +225,11 @@ export type BatteryObject = ActionConfigSet & {
   };
   display: { toBattery: string; fromBattery: string; stateOfCharge: string };
   color: {
-    fromBattery?: ColorValue;
-    toBattery?: ColorValue;
-    idle?: ColorValue;
-    icon_type?: string | boolean;
-    circle_type?: CircleColorType;
+    fromBattery?: ColorValue | undefined;
+    toBattery?: ColorValue | undefined;
+    idle?: ColorValue | undefined;
+    icon_type?: string | boolean | undefined;
+    circle_type?: CircleColorType | undefined;
   };
 };
 
@@ -252,10 +252,10 @@ export type NonFossilObject = ActionConfigSet & {
     power: NodeState;
   };
   display: string;
-  color?: ColorValue;
-  color_value?: boolean;
+  color?: ColorValue | undefined;
+  color_value?: boolean | undefined;
   secondary: SecondaryInfoObject & {
-    color_value?: SecondaryInfoType["color_value"];
+    color_value?: SecondaryInfoType["color_value"] | undefined;
   };
 };
 

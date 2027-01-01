@@ -8,11 +8,11 @@ import { html, nothing } from "lit";
 type BaseSecondarySpan = {
   main: CardMainContext;
   className: string;
-  template?: string;
-  value?: string;
-  entityId?: string;
-  icon?: string;
-  actions?: ActionConfigSet;
+  template?: string | undefined;
+  value?: string | undefined;
+  entityId?: string | undefined;
+  icon?: string | undefined;
+  actions?: ActionConfigSet | undefined;
 };
 
 export const baseSecondarySpan = ({

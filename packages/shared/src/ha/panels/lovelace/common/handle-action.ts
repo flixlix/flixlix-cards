@@ -2,11 +2,11 @@ import { type ActionConfig, type HomeAssistant } from "custom-card-helpers";
 import { fireEvent } from "../../../common/dom/fire-event";
 
 export type ActionConfigParams = {
-  entity?: string;
+  entity?: string | undefined;
   camera_image?: string;
-  hold_action?: ActionConfig;
-  tap_action?: ActionConfig;
-  double_tap_action?: ActionConfig;
+  hold_action?: ActionConfig | undefined;
+  tap_action?: ActionConfig | undefined;
+  double_tap_action?: ActionConfig | undefined;
 };
 
 export const handleAction = async (

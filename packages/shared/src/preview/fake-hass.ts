@@ -3,9 +3,9 @@ import { type HomeAssistant, NumberFormat, TimeFormat } from "custom-card-helper
 import { type Connection, type HassEntity, type MessageBase } from "home-assistant-js-websocket";
 
 type SensorOptions = {
-  unit?: string;
+  unit?: string | undefined;
   deviceClass?: string;
-  name?: string;
+  name?: string | undefined;
   attributes?: Record<string, unknown>;
 };
 
@@ -22,11 +22,12 @@ export const sensor = (
   options: SensorOptions = {}
 ): Omit<HassEntity, "entity_id"> => {
   const unit = "unit" in options ? options.unit : "W";
+  const deviceClass = options.deviceClass ?? deviceClassOf(unit);
   return {
     state,
     attributes: {
-      unit_of_measurement: unit,
-      device_class: options.deviceClass ?? deviceClassOf(unit),
+      ...(unit === undefined ? {} : { unit_of_measurement: unit }),
+      ...(deviceClass === undefined ? {} : { device_class: deviceClass }),
       state_class: "measurement",
       ...(options.name === undefined ? {} : { friendly_name: options.name }),
       ...options.attributes,
@@ -63,12 +64,12 @@ export type FakeHassOptions = {
   language?: string;
   numberFormat?: NumberFormat;
   /** Rendered result per secondary-info template. */
-  templates?: Record<string, string>;
+  templates?: Record<string, string> | undefined;
   statistics?: StatisticsFixture;
-  energyCollection?: FakeEnergyCollection;
+  energyCollection?: FakeEnergyCollection | undefined;
   /** Other dashboards' date pickers, by the `collection_key` a card follows them with. */
   energyCollections?: Record<string, FakeEnergyCollection>;
-  energyPreferences?: EnergyPreferences | null;
+  energyPreferences?: EnergyPreferences | null | undefined;
   /** Whether Home Assistant is in a dark theme; cards read it from `hass.themes.darkMode`. */
   darkMode?: boolean;
 };

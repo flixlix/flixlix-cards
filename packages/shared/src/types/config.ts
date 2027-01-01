@@ -172,15 +172,15 @@ export type Auxiliary = Omit<IndividualDeviceType, "visibility"> & {
 };
 
 export type ConfigEntities = {
-  battery?: Battery;
-  grid?: Grid;
-  solar?: Solar;
-  home?: Home;
-  fossil_fuel_percentage?: FossilFuelPercentage;
-  individual?: IndividualField;
-  auxiliary?: Auxiliary;
-  individual1?: IndividualField;
-  individual2?: IndividualField;
+  battery?: Battery | undefined;
+  grid?: Grid | undefined;
+  solar?: Solar | undefined;
+  home?: Home | undefined;
+  fossil_fuel_percentage?: FossilFuelPercentage | undefined;
+  individual?: IndividualField | undefined;
+  auxiliary?: Auxiliary | undefined;
+  individual1?: IndividualField | undefined;
+  individual2?: IndividualField | undefined;
 };
 
 export type ConfigEntity =

@@ -134,3 +134,6 @@ export interface EditSubElementEvent {
 export interface OpenSubElementPage {
   open: boolean;
 }
+
+/** An editor's change to a config: an option set to undefined is removed. */
+export type ConfigPatch<T> = { [K in keyof T]?: T[K] | undefined };

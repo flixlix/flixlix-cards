@@ -20,7 +20,7 @@ export type NodeTotals = Readonly<{
   batteryCharge: number;
   batteryDischarge: number;
   /** The home entity's reading, present only with `override_state`. */
-  measuredHome?: number;
+  measuredHome?: number | undefined;
   individuals: ReadonlyArray<number>;
   /** Share of grid import from low-carbon sources, in [0, 1]; 0 while the node is hidden. */
   nonFossilFraction: number;

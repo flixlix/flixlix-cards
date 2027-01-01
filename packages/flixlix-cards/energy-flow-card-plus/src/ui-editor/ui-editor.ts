@@ -59,7 +59,7 @@ export class EnergyFlowCardPlusEditor extends LitElement implements LovelaceCard
     this._config = config;
   }
 
-  connectedCallback(): void {
+  override connectedCallback(): void {
     super.connectedCallback();
     void loadHaForm();
   }
@@ -211,7 +211,7 @@ export class EnergyFlowCardPlusEditor extends LitElement implements LovelaceCard
     `;
   }
 
-  protected render() {
+  protected override render() {
     if (!this.hass || !this._config) {
       return nothing;
     }
@@ -347,7 +347,7 @@ export class EnergyFlowCardPlusEditor extends LitElement implements LovelaceCard
   private _computeLabelCallback = (schema: HaFormLabelSchema) =>
     computeEditorLabel(this.hass, schema);
 
-  static get styles() {
+  static override get styles() {
     return css`
       ha-form {
         width: 100%;

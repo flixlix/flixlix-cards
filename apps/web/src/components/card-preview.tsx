@@ -169,8 +169,8 @@ export function CardPreview({
 }: {
   configs: readonly CardConfig[];
   states: StateFixtures;
-  templates?: Record<string, string>;
-  energy?: boolean;
+  templates?: Record<string, string> | undefined;
+  energy?: boolean | undefined;
   /** The cards straight on the page: no dashboard around them and no card behind them. */
   bare?: boolean;
   /**
@@ -179,7 +179,7 @@ export function CardPreview({
    */
   fallback?: React.ReactNode;
   width?: number;
-  className?: string;
+  className?: string | undefined;
 }) {
   const dashboard = React.useRef<HTMLDivElement>(null);
   const host = React.useRef<HTMLDivElement>(null);

@@ -15,11 +15,11 @@ export type Figure = { value: number; decimals: number; suffix: string };
 /** The line between a label's value and its name. */
 export type LabelStatus = {
   /** The battery's state of charge, or its power when the two swap places; a temperature. */
-  figure?: Figure;
+  figure?: Figure | undefined;
   /** What the figure is heading for: the heat pump's target temperature. */
-  target?: Figure;
+  target?: Figure | undefined;
   /** Colours the word: the battery's direction, or what the heat pump is doing. */
-  direction?: "charging" | "discharging" | "heating" | "cooling";
+  direction?: "charging" | "discharging" | "heating" | "cooling" | undefined;
   /** The direction or state in words, empty while the battery idles. */
   word: string;
 };
@@ -34,20 +34,20 @@ export type Label = {
   /** In place of `reading`, while the node ran both ways: a value per lane, into the inverter first. */
   lanes?: Lane[];
   /** The value line's size against the other labels', e.g. to fit two values. Defaults to 1. */
-  valueSize?: number;
+  valueSize?: number | undefined;
   /** A second value on the reading's line, as large as it, after it or `first`. */
   aside?: { reading: ScaledReading; first: boolean };
   name: string;
-  status?: LabelStatus;
+  status?: LabelStatus | undefined;
   /** A line under the name, in the error colour: the grid's outage alert. */
-  alert?: string;
+  alert?: string | undefined;
   actions: ActionConfigSet;
   entity: string | undefined;
 };
 
 /** The configured car's name, entity and state of charge, which the card state does not carry. */
 export type CarConfig =
-  | { name?: string; entity: string; charge: number | null; idle: boolean }
+  | { name?: string | undefined; entity: string; charge: number | null; idle: boolean }
   | undefined;
 
 /**
@@ -55,11 +55,11 @@ export type CarConfig =
  * sensor without one) and its status line, which the card state does not carry.
  */
 export type HeatPumpConfig =
-  | { name?: string; entity: string; status: LabelStatus | undefined }
+  | { name?: string | undefined; entity: string; status: LabelStatus | undefined }
   | undefined;
 
 /** The configured generator's name and entity, which the card state does not carry. */
-export type GeneratorConfig = { name?: string; entity: string } | undefined;
+export type GeneratorConfig = { name?: string | undefined; entity: string } | undefined;
 
 const figureOf = ({ value, decimals, unit }: ScaledReading): Figure => ({
   value,

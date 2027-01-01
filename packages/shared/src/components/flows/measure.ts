@@ -77,7 +77,7 @@ const sameLayout = (a: FlowLayout | undefined, b: FlowLayout | undefined) =>
 export class FlowLayoutController implements ReactiveController {
   private current?: FlowLayout;
   private observer?: ResizeObserver;
-  private observed?: HTMLElement;
+  private observed?: HTMLElement | undefined;
 
   constructor(
     private readonly host: ReactiveControllerHost & HTMLElement,

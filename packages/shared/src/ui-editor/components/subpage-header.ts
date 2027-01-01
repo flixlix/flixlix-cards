@@ -16,7 +16,7 @@ declare global {
 export class SubpageHeader extends LitElement {
   @property() public header = "";
 
-  protected render(): TemplateResult {
+  protected override render(): TemplateResult {
     return html`
       <div class="header">
         <div class="back-title">
@@ -35,7 +35,7 @@ export class SubpageHeader extends LitElement {
     fireEvent(this, "go-back");
   };
 
-  static get styles(): CSSResultGroup {
+  static override get styles(): CSSResultGroup {
     return css`
       .header {
         display: flex;

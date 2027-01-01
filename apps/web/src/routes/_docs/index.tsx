@@ -384,14 +384,19 @@ function IndexPage() {
           built-in Energy Distribution card, and the other Lovelace cards people compare.
         </p>
         <ul className="mt-6 grid max-w-3xl gap-2 sm:grid-cols-2">
-          {[
-            ["/guides/solar-battery-power-flow", "Solar and battery power flow"],
-            ["/guides", "Which card to use"],
-            ["/guides/energy-distribution-card-alternative", "Energy Distribution alternative"],
-            ["/guides/power-flow-card-plus-vs-power-flow-card", "Vs the original Power Flow Card"],
-            ["/guides/power-flow-card-plus-vs-sunsynk", "Vs the Sunsynk Power Flow Card"],
-            ["/guides/power-flow-card-plus-vs-tesla-style", "Vs Tesla Style Solar Power Card"],
-          ].map(([to, label]) => (
+          {(
+            [
+              ["/guides/solar-battery-power-flow", "Solar and battery power flow"],
+              ["/guides", "Which card to use"],
+              ["/guides/energy-distribution-card-alternative", "Energy Distribution alternative"],
+              [
+                "/guides/power-flow-card-plus-vs-power-flow-card",
+                "Vs the original Power Flow Card",
+              ],
+              ["/guides/power-flow-card-plus-vs-sunsynk", "Vs the Sunsynk Power Flow Card"],
+              ["/guides/power-flow-card-plus-vs-tesla-style", "Vs Tesla Style Solar Power Card"],
+            ] as const
+          ).map(([to, label]) => (
             <li key={to}>
               <Link
                 to={to}

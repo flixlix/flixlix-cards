@@ -16,7 +16,7 @@ export class LinkSubpage extends LitElement {
 
   @property() secondary?: string;
 
-  protected render(): TemplateResult {
+  protected override render(): TemplateResult {
     return html`
       <div
         class="link-subpage"
@@ -40,7 +40,7 @@ export class LinkSubpage extends LitElement {
     fireEvent(this, "open-sub-element-editor", { open: true });
   };
 
-  static get styles(): CSSResultGroup {
+  static override get styles(): CSSResultGroup {
     return css`
       :host {
         display: block;

@@ -53,7 +53,7 @@ export type ReadyReadings = {
    * the secondary entity's live state instead.
    */
   periodSecondaries?: { individuals: (number | null)[]; auxiliary: number | null };
-  fossilEnergyConsumption?: FossilEnergyConsumption;
+  fossilEnergyConsumption?: FossilEnergyConsumption | undefined;
 };
 
 export type CardStateInput = {
@@ -135,10 +135,10 @@ export type ReadyCardState = {
     auxiliary: IndividualObject;
   };
   individualSlots: {
-    leftTop?: IndividualSlot;
-    leftBottom?: IndividualSlot;
-    rightTop?: IndividualSlot;
-    rightBottom?: IndividualSlot;
+    leftTop?: IndividualSlot | undefined;
+    leftBottom?: IndividualSlot | undefined;
+    rightTop?: IndividualSlot | undefined;
+    rightBottom?: IndividualSlot | undefined;
   };
   homeRing: HomeRing;
   /**

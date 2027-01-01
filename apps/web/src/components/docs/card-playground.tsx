@@ -30,7 +30,7 @@ import { Textarea } from "@flixlix-cards/ui/components/textarea";
 export type PlaygroundState = {
   yaml: string;
   states: StateFixtures;
-  templates?: Record<string, string>;
+  templates?: Record<string, string> | undefined;
   width: number;
 };
 

@@ -16,7 +16,7 @@ const layoutWidth = (element: Element) =>
 export class WidthController implements ReactiveController {
   public width = 0;
   private _observer?: ResizeObserver;
-  private _observed?: Element;
+  private _observed?: Element | undefined;
 
   constructor(
     private readonly _host: ReactiveElement,

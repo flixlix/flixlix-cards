@@ -8,7 +8,7 @@ export class IndividualDevicesEditor extends LitElement {
   public hass!: HomeAssistant;
   @property({ attribute: false }) public config!: PowerFlowCardPlusConfig;
 
-  protected render(): TemplateResult {
+  protected override render(): TemplateResult {
     if (!this.config || !this.hass) {
       return html`<div>no config</div>`;
     }

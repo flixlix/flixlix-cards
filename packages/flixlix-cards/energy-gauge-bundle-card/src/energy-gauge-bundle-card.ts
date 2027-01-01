@@ -44,7 +44,7 @@ export class EnergyGaugeBundleCard extends LitElement implements LovelaceCard {
   @property({ attribute: false }) public hass!: HomeAssistant;
   @state() private _config?: EnergyGaugeBundleCardConfig;
   @state() private _meters?: EnergyMeters | null;
-  @state() private _error?: string;
+  @state() private _error?: string | undefined;
 
   private _loadingMeters = false;
   private _refreshTimer?: ReturnType<typeof setInterval>;
@@ -82,30 +82,30 @@ export class EnergyGaugeBundleCard extends LitElement implements LovelaceCard {
     }
   }
 
-  public connectedCallback(): void {
+  public override connectedCallback(): void {
     super.connectedCallback();
     void loadHaGauge();
     void this._loadMeters();
     this._refreshTimer = setInterval(() => this._refresh(), REFRESH_INTERVAL_MS);
   }
 
-  public disconnectedCallback(): void {
+  public override disconnectedCallback(): void {
     clearInterval(this._refreshTimer);
     super.disconnectedCallback();
   }
 
-  protected shouldUpdate(changed: PropertyValues<this>): boolean {
+  protected override shouldUpdate(changed: PropertyValues<this>): boolean {
     this._energy.subscribe();
     return cardShouldUpdate(changed, this.hass, []);
   }
 
-  protected willUpdate(changed: PropertyValues<this>): void {
+  protected override willUpdate(changed: PropertyValues<this>): void {
     if (changed.has("hass") && !changed.get("hass")) {
       void this._loadMeters();
     }
   }
 
-  protected render(): TemplateResult | typeof nothing {
+  protected override render(): TemplateResult | typeof nothing {
     if (!this._config || !this.hass) {
       return nothing;
     }
@@ -222,7 +222,7 @@ export class EnergyGaugeBundleCard extends LitElement implements LovelaceCard {
     }
   }
 
-  static styles = css`
+  static override styles = css`
     ha-card {
       height: 100%;
       overflow: hidden;

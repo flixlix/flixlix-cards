@@ -157,12 +157,12 @@ export class EnergyGaugeBundleCardEditor extends LitElement implements LovelaceC
     this._config = config;
   }
 
-  connectedCallback(): void {
+  override connectedCallback(): void {
     super.connectedCallback();
     void loadHaForm();
   }
 
-  protected render() {
+  protected override render() {
     if (!this.hass || !this._config) {
       return nothing;
     }
@@ -199,7 +199,7 @@ export class EnergyGaugeBundleCardEditor extends LitElement implements LovelaceC
     fireEvent(this, "config-changed", { config });
   };
 
-  static styles = css`
+  static override styles = css`
     ha-form {
       width: 100%;
     }

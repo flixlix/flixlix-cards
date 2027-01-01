@@ -128,8 +128,8 @@ export function effectiveSaveAction(config: SortableListCardConfig) {
 export type ResolvedServiceCall = {
   domain: string;
   service: string;
-  serviceData?: Record<string, unknown>;
-  target?: Record<string, unknown>;
+  serviceData?: Record<string, unknown> | undefined;
+  target?: Record<string, unknown> | undefined;
 };
 
 export function buildSaveCall(

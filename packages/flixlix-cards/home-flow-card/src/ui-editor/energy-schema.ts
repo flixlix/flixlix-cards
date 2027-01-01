@@ -74,7 +74,8 @@ export const energyEntities = (views: unknown = DEFAULT_VIEWS) => {
 
 export const withViewFields = (config: HomeFlowCardConfig): HomeFlowCardConfig => {
   const views = config.views ?? [...DEFAULT_VIEWS];
-  return { ...config, views, default_view: config.default_view ?? inViewOrder(views)[0] };
+  const defaultView = config.default_view ?? inViewOrder(views)[0];
+  return { ...config, views, ...(defaultView ? { default_view: defaultView } : {}) };
 };
 
 export const fromViewFields = ({
