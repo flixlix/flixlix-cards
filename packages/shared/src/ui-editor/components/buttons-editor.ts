@@ -7,6 +7,7 @@ import {
   type ValueChangedEvent,
 } from "@flixlix-cards/shared/ui-editor/ha-form";
 import { loadHaForm } from "@flixlix-cards/shared/ui-editor/utils/load-ha-form";
+import { moved, SortableRows } from "@flixlix-cards/shared/ui-editor/utils/sortable-rows";
 import { sortableStyles } from "@flixlix-cards/shared/ui-editor/utils/sortable-styles";
 import { nonEmpty } from "@flixlix-cards/shared/utils/utils";
 import { mdiClose, mdiDrag, mdiPencil, mdiPlus } from "@mdi/js";
@@ -14,8 +15,6 @@ import { type HomeAssistant } from "custom-card-helpers";
 import { css, type CSSResultGroup, html, LitElement } from "lit";
 import { property, state } from "lit/decorators.js";
 import { repeat } from "lit/directives/repeat.js";
-// The default sortablejs build mounts the AutoScroll and OnSpill plugins.
-import SortableJs, { type SortableEvent } from "sortablejs";
 import { buttonSchema } from "../schema/button";
 
 const DEFAULT_BUTTON_ICON = "mdi:gesture-tap-button";
@@ -30,20 +29,17 @@ export class ButtonsEditor extends LitElement {
 
   private _buttonKeys = new WeakMap<CardButton, string>();
 
-  private _sortable?: SortableJs;
-
-  /** Keeps the dragged row's DOM slot so lit's `repeat` can reorder from the original position. */
-  private _dragPlaceholder?: Comment;
+  constructor() {
+    super();
+    // the controller registers itself with the editor
+    void new SortableRows(this, ".buttons", (from, to) =>
+      this._writeButtons(moved(this._buttons, from, to))
+    );
+  }
 
   public connectedCallback(): void {
     super.connectedCallback();
     void loadHaForm();
-  }
-
-  public disconnectedCallback(): void {
-    super.disconnectedCallback();
-    this._sortable?.destroy();
-    this._sortable = undefined;
   }
 
   private get _buttons(): CardButton[] {
@@ -133,45 +129,6 @@ export class ButtonsEditor extends LitElement {
         ${localize("editor.add_button")}
       </ha-button>
     `;
-  }
-
-  protected updated(): void {
-    this._syncSortable();
-  }
-
-  /** The list element is re-created whenever the user returns from editing one button. */
-  private _syncSortable(): void {
-    const list = this.shadowRoot?.querySelector<HTMLElement>(".buttons") ?? undefined;
-    if (this._sortable?.el === list) {
-      return;
-    }
-    this._sortable?.destroy();
-    this._sortable = list
-      ? new SortableJs(list, {
-          animation: 150,
-          fallbackClass: "sortable-fallback",
-          handle: ".handle",
-          onChoose: (evt: SortableEvent) => {
-            this._dragPlaceholder = document.createComment("sort-placeholder");
-            evt.item.after(this._dragPlaceholder);
-          },
-          onEnd: (evt: SortableEvent) => {
-            this._dragPlaceholder?.replaceWith(evt.item);
-            this._dragPlaceholder = undefined;
-            this._buttonMoved(evt.oldIndex, evt.newIndex);
-          },
-        })
-      : undefined;
-  }
-
-  private _buttonMoved(from: number | undefined, to: number | undefined): void {
-    const moved = from === undefined ? undefined : this._buttons[from];
-    if (!moved || to === undefined || from === to) {
-      return;
-    }
-    const buttons = this._buttons.filter((_, i) => i !== from);
-    buttons.splice(to, 0, moved);
-    this._writeButtons(buttons);
   }
 
   private _addButton = (): void => {

@@ -114,6 +114,31 @@ test("home-flow-card: in energy mode the expected range is in Wh and saves as ge
   await expect.poll(savedCard).toMatchObject({ mode: "energy", max_expected_value: 20000 });
 });
 
+test("power-flow-card-plus: a card without sensors is set up by answering the questions", async ({
+  page,
+}) => {
+  const type = "power-flow-card-plus";
+  await saveDashboard({ type: `custom:${type}`, entities: {} });
+  const editor = await openEditor(page, type);
+
+  await editor.getByRole("button", { name: "Grid What you buy and sell" }).click();
+  await editor.getByRole("button", { name: "Next" }).click();
+  await editor.locator("ha-entity-picker").click();
+  await editor.getByPlaceholder("Search").fill("grid_power");
+  await editor.getByRole("option", { name: "Grid Power Sensor" }).click();
+  await editor.getByRole("button", { name: "Selling to the grid" }).click();
+  await editor.getByRole("button", { name: "Next" }).click();
+  await editor.getByRole("button", { name: "Next" }).click();
+  await editor.getByRole("button", { name: "Finish" }).click();
+  await expect(editor.getByRole("heading", { name: "Circles" })).toBeVisible();
+  await saveCard(page);
+
+  await expect.poll(savedCard).toEqual({
+    type: `custom:${type}`,
+    entities: { grid: { entity: "sensor.grid_power", invert_state: true } },
+  });
+});
+
 test("power-flow-card-plus: the buttons editor adds, edits and reorders buttons", async ({
   page,
 }) => {
@@ -126,7 +151,7 @@ test("power-flow-card-plus: the buttons editor adds, edits and reorders buttons"
   await page.goto(`/${EDITOR_DASHBOARD}/editor?edit=1`);
   await page.locator("hui-card-options").getByRole("button", { name: "Edit" }).click();
   const editor = page.locator(`${type}-editor`);
-  await editor.locator('link-subpage[path="buttons"]').click();
+  await editor.getByText("Buttons", { exact: true }).click();
   const buttons = editor.locator("buttons-editor");
 
   await buttons.locator(".add-button").click();
@@ -144,6 +169,7 @@ test("power-flow-card-plus: the buttons editor adds, edits and reorders buttons"
       { name: "Solar", icon: "mdi:solar-power" },
     ],
   });
+  await expect(editor).toHaveCount(0);
   await page.goto(`/${EDITOR_DASHBOARD}/editor`);
   await expect(page.locator(`${type} .card-actions ha-button`)).toHaveText(["Battery", "Solar"]);
 });

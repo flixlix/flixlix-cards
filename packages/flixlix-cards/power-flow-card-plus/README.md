@@ -159,7 +159,7 @@ If none of these actions are configured for a clickable entity surface, the card
 
 #### Buttons
 
-`buttons` adds a row of buttons at the bottom of the card. In the visual editor, open **Buttons** to add, remove, reorder and edit them.
+`buttons` adds a row of buttons at the bottom of the card. In the visual editor, open **Buttons** at the bottom of the page to add, remove, reorder and edit them.
 
 `dashboard_link` and `second_dashboard_link` still work and show before the buttons, but they are no longer in the visual editor. When a config still has them, the editor offers **Convert to buttons**, which turns each link into a button with a `navigate` action (or `url` for a full URL), keeping its label and its place in the row.
 
@@ -299,7 +299,7 @@ individual:
         state: "on"
 ```
 
-The conditions use the format of a card's visibility tab; the UI editor edits them under **Advanced Options** of the device with Home Assistant's own conditions editor. Since Home Assistant 2026.10 its editor writes `state` and `numeric_state` with `entity_id`, as automations do, and offers template, sun, zone and device conditions, which Home Assistant checks for the card. Before 2026.10 those are ignored.
+The conditions use the format of a card's visibility tab; the UI editor edits them under **Visibility** of the device with Home Assistant's own conditions editor. Since Home Assistant 2026.10 its editor writes `state` and `numeric_state` with `entity_id`, as automations do, and offers template, sun, zone and device conditions, which Home Assistant checks for the card. Before 2026.10 those are ignored.
 
 #### Auxiliary Configuration
 
@@ -597,13 +597,19 @@ This should give you something like this:
 ![demo](https://user-images.githubusercontent.com/61006057/232316110-eff64095-e147-4462-abfc-961c88d5ada8.gif)
 ![demo_grid_solar_bat](https://user-images.githubusercontent.com/61006057/233212881-89af5af0-4b25-4a7c-9da1-008801129130.png)
 
-### UI Editor (available in version 0.2)
+### UI Editor
 
-> [!TIP]
-> I've made a lot of improvements in version 0.2 for the UI-Editor. Now each field has its own subpage, meaning there is now much less scrolling.
-> The biggest change in the editor is the fact that you can now add up to 4 individual devices, all through the UI! 🥳
+Everything is on one page. Each circle and device is a row that opens in place, and **Find an option** searches every option by its name, what it does or its YAML key. Grid and battery ask whether you have one sensor or two before they ask for an entity.
 
-![ui-editor](https://github.com/flixlix/power-flow-card-plus/assets/61006057/a5d0cbb4-f430-4ba0-9c6f-8c93689206d7)
+<img width="700" alt="A search for decimals, listing the matching options of the card and of each circle" src="https://raw.githubusercontent.com/flixlix/flixlix-cards/main/packages/flixlix-cards/power-flow-card-plus/assets/ui-editor-search.png">
+
+Under a grid or battery sensor that counts both directions, the editor says what the card makes of its value right now, such as **Buying from the grid** or **Selling to the grid**. If that is wrong, pick the other one: it sets `invert_state` for you.
+
+<img width="700" alt="The editor with the battery row open: one sensor or two, its entity, and the direction check set to Charging" src="https://raw.githubusercontent.com/flixlix/flixlix-cards/main/packages/flixlix-cards/power-flow-card-plus/assets/ui-editor.png">
+
+A new card fills in the sensors it can find from your energy dashboard. When it finds none, the editor starts with a few questions: what you have at home, how each of those is measured, and which devices to show. You can skip them.
+
+<img width="700" alt="The setup question about how the grid is measured, with the card drawn next to it" src="https://raw.githubusercontent.com/flixlix/flixlix-cards/main/packages/flixlix-cards/power-flow-card-plus/assets/ui-editor-setup.png">
 
 ### Flow Formula
 

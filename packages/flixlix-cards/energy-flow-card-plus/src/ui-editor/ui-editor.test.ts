@@ -1,7 +1,13 @@
+import { fakeHass, sensor } from "@flixlix-cards/shared/preview/fake-hass";
+import {
+  change,
+  formWith,
+  mountFlowCardEditor,
+  query,
+  shownOptions,
+} from "@flixlix-cards/shared/testing/flow-card-editor";
 import { type PowerFlowCardPlusConfig, TOPOLOGIES } from "@flixlix-cards/shared/types";
-import { type HomeAssistant } from "custom-card-helpers";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vite-plus/test";
-import { advancedOptionsSchema } from "./schema/_schema-all";
 import { EnergyFlowCardPlusEditor } from "./ui-editor";
 
 const { loadHaFormMock } = vi.hoisted(() => ({
@@ -12,60 +18,17 @@ vi.mock("@flixlix-cards/shared/ui-editor/utils/load-ha-form", () => ({
   loadHaForm: loadHaFormMock,
 }));
 
-const isToggle = (field: unknown) =>
-  typeof field === "object" &&
-  field !== null &&
-  "selector" in field &&
-  typeof field.selector === "object" &&
-  field.selector !== null &&
-  "boolean" in field.selector;
-
-const hass: Partial<HomeAssistant> = { localize: () => "", states: {} };
+const TYPE = "custom:energy-flow-card-plus";
 
 const editorConfig = (options: Record<string, unknown>) =>
-  ({ type: "custom:energy-flow-card-plus", ...options }) as PowerFlowCardPlusConfig;
+  ({ type: TYPE, ...options }) as PowerFlowCardPlusConfig;
 
-async function mountEditor(options: Record<string, unknown>) {
-  const editor = new EnergyFlowCardPlusEditor();
-  editor.hass = hass as HomeAssistant;
-  editor.setConfig(editorConfig(options));
-  const configChanged = vi.fn<(ev: Event) => void>();
-  editor.addEventListener("config-changed", configChanged);
-  document.body.append(editor);
-  await editor.updateComplete;
-  const lastConfig = () => {
-    const ev = configChanged.mock.lastCall?.[0];
-    return ev instanceof CustomEvent
-      ? (ev.detail as { config: PowerFlowCardPlusConfig }).config
-      : undefined;
-  };
-  return { editor, lastConfig };
-}
-
-function query(root: Element, selector: string): HTMLElement {
-  const element = root.shadowRoot?.querySelector<HTMLElement>(selector);
-  if (!element) {
-    throw new Error(`${selector} not rendered`);
-  }
-  return element;
-}
-
-/** Field names a form edits directly on its value, skipping nested objects like secondary_info. */
-function ownFieldNames(schema: unknown): string[] {
-  if (!Array.isArray(schema)) {
-    return [];
-  }
-  return schema.flatMap((item: unknown) => {
-    if (typeof item !== "object" || item === null) {
-      return [];
-    }
-    const name = "name" in item && typeof item.name === "string" ? item.name : "";
-    if ("schema" in item) {
-      return name ? [] : ownFieldNames(item.schema);
-    }
-    return name ? [name] : [];
-  });
-}
+const mountEditor = (options: Record<string, unknown>) =>
+  mountFlowCardEditor(
+    new EnergyFlowCardPlusEditor(),
+    fakeHass({ states: { "sensor.grid": sensor("5200", { unit: "kWh", name: "Grid meter" }) } }),
+    editorConfig(options)
+  );
 
 describe("energy flow ui editor", () => {
   beforeEach(() => {
@@ -165,7 +128,7 @@ describe("energy flow ui editor", () => {
   });
 
   test("the conversion alert disappears once nothing legacy is left", async () => {
-    const { editor } = await mountEditor({
+    const { editor, click } = await mountEditor({
       entities: {},
       wh_threshold: 900,
       wh_kwh_threshold: 1200,
@@ -174,8 +137,7 @@ describe("energy flow ui editor", () => {
       mwh_decimals: 3,
     });
 
-    query(editor, ".legacy-fields-alert-button").click();
-    await editor.updateComplete;
+    await click(".legacy-fields-alert-button");
 
     expect(editor.shadowRoot?.querySelector(".legacy-fields-alert")).toBeNull();
   });
@@ -202,100 +164,46 @@ describe("energy flow ui editor", () => {
     expect(config?.entities).not.toHaveProperty("individual2");
   });
 
-  test("editing an entity page nests the form value under that entity", async () => {
-    const { editor, lastConfig } = await mountEditor({
-      entities: { grid: { entity: "sensor.old_grid" }, solar: { entity: "sensor.solar" } },
+  test("a new grid starts with a sensor per direction, as energy meters count one each", async () => {
+    const { editor, click, lastConfig } = await mountEditor({
+      entities: { solar: { entity: "sensor.pv" } },
     });
 
-    query(editor, 'link-subpage[path="grid"]').dispatchEvent(
-      new CustomEvent("open-sub-element-editor", { detail: { open: true } })
-    );
-    await editor.updateComplete;
-    query(editor, "ha-form").dispatchEvent(
-      new CustomEvent("value-changed", { detail: { value: { entity: "sensor.new_grid" } } })
-    );
+    await click(".add-node.grid");
+    expect(shownOptions(editor, ".node.grid")).toContain("entity.consumption");
 
-    expect(lastConfig()?.entities).toEqual({
-      grid: { entity: "sensor.new_grid" },
-      solar: { entity: "sensor.solar" },
+    change(formWith(editor, ".node.grid", "entity.consumption"), {
+      entity: { consumption: "sensor.grid" },
     });
+    expect(lastConfig()?.entities.grid).toEqual({ entity: { consumption: "sensor.grid" } });
   });
 
-  test("filling a separated field over a combined entity keeps only consumption and production", async () => {
+  test("a meter's lifetime total is neither shown nor read as a direction", async () => {
+    const { editor, click } = await mountEditor({ entities: { grid: { entity: "sensor.grid" } } });
+
+    await click(".node.grid .node-toggle");
+
+    expect(query(editor, ".node.grid .node-reading").textContent).toBe("");
+    expect(editor.shadowRoot?.querySelector(".direction")).toBeNull();
+  });
+
+  test("offers the date selection options and no power ones", async () => {
     const { editor, lastConfig } = await mountEditor({
       entities: { grid: { entity: "sensor.grid" } },
     });
 
-    query(editor, 'link-subpage[path="grid"]').dispatchEvent(
-      new CustomEvent("open-sub-element-editor", { detail: { open: true } })
-    );
-    await editor.updateComplete;
-    // What ha-form emits: the nested "Separated" form spreads the old string into the object.
-    const spread = Object.fromEntries(Array.from("sensor.grid", (char, index) => [index, char]));
-    query(editor, "ha-form").dispatchEvent(
-      new CustomEvent("value-changed", {
-        detail: { value: { entity: { ...spread, consumption: "sensor.grid_import" } } },
-      })
-    );
+    change(formWith(editor, "", "energy_date_selection"), { energy_date_selection: false });
 
-    expect(lastConfig()?.entities.grid).toEqual({ entity: { consumption: "sensor.grid_import" } });
+    expect(lastConfig()?.energy_date_selection).toBe(false);
+    expect(() => formWith(editor, "", "max_expected_power")).toThrow(
+      /no form with max_expected_power/
+    );
   });
 
-  test.each(["grid", "solar", "battery"])(
-    "the %s page edits its own unit, unit white space and decimals",
-    async (page) => {
-      const { editor, lastConfig } = await mountEditor({
-        entities: { [page]: { entity: "sensor.x" } },
-      });
-      query(editor, `link-subpage[path="${page}"]`).dispatchEvent(
-        new CustomEvent("open-sub-element-editor", { detail: { open: true } })
-      );
-      await editor.updateComplete;
-      const form = query(editor, "ha-form");
+  test("a card without sensors starts with the questions", async () => {
+    const { editor } = await mountEditor({ entities: {} });
 
-      expect(ownFieldNames("schema" in form ? form.schema : undefined)).toEqual(
-        expect.arrayContaining(["unit_of_measurement", "unit_white_space", "decimals"])
-      );
-
-      const value = {
-        entity: "sensor.x",
-        unit_of_measurement: "L/min",
-        unit_white_space: false,
-        decimals: 2,
-      };
-      form.dispatchEvent(new CustomEvent("value-changed", { detail: { value } }));
-
-      expect(lastConfig()?.entities).toEqual({ [page]: value });
-    }
-  );
-
-  test("the general form passes its value through as the whole config", async () => {
-    const { editor, lastConfig } = await mountEditor({ entities: {} });
-    const value = { type: "custom:energy-flow-card-plus", title: "Home", entities: {} };
-
-    query(editor, "ha-form").dispatchEvent(new CustomEvent("value-changed", { detail: { value } }));
-
-    expect(lastConfig()).toEqual(value);
-  });
-
-  test("the buttons page adds a button to the config", async () => {
-    const { editor, lastConfig } = await mountEditor({ entities: {} });
-    query(editor, 'link-subpage[path="buttons"]').dispatchEvent(
-      new CustomEvent("open-sub-element-editor", { detail: { open: true } })
-    );
-    await editor.updateComplete;
-    const list = query(editor, "buttons-editor");
-    if ("updateComplete" in list) {
-      await list.updateComplete;
-    }
-
-    query(list, ".add-button").click();
-
-    expect(lastConfig()).toEqual({
-      type: "custom:energy-flow-card-plus",
-      entities: {},
-      buttons: [{ icon: "mdi:gesture-tap-button" }],
-    });
+    expect(query(editor, ".setup h3").textContent).toBe("What do you have at home?");
   });
 
   test("converting the dashboard link turns it into the first button", async () => {
@@ -341,19 +249,5 @@ describe("energy flow ui editor", () => {
     expect(() => editor.setConfig(editorConfig({ entities: {}, topology: "mesh" }))).toThrow(
       /topology/
     );
-  });
-  // HA's ha-form grid top-aligns its cells, so a toggle next to a taller field sits off-centre.
-  test("every row of the advanced grids pairs toggles with toggles and fields with fields", () => {
-    const grids = advancedOptionsSchema("show").filter((item) => "column_min_width" in item);
-    const mixedRows = grids.flatMap((grid) => {
-      const fields: unknown[] = "schema" in grid && Array.isArray(grid.schema) ? grid.schema : [];
-      const kinds = fields.map((field) => (isToggle(field) ? "toggle" : "field"));
-      return Array.from({ length: Math.ceil(kinds.length / 2) }, (_, row) =>
-        kinds.slice(row * 2, row * 2 + 2)
-      ).filter((row) => new Set(row).size > 1);
-    });
-
-    expect(grids.length).toBeGreaterThan(0);
-    expect(mixedRows).toEqual([]);
   });
 });

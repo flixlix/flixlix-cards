@@ -1,109 +1,39 @@
-import localize from "@flixlix-cards/shared/i18n";
 import {
-  actionSchema,
-  directionalColorsSchema,
-  getBaseMainConfigSchema,
-  getEntityCombinedSelectionSchema,
-  getEntitySeparatedSelectionSchema,
-  unitSchema,
-} from "./_schema-base";
+  columns,
+  dropdown,
+  entityPicker,
+  type FormSchema,
+  numberBox,
+  plain,
+  section,
+  textBox,
+  toggle,
+} from "../form-schema";
+import { actionSection, directionalColorsSection, numberFormatSection } from "./_schema-base";
 
-const mainSchema = {
-  ...getBaseMainConfigSchema("battery"),
+export const stateOfChargeField = plain(entityPicker("state_of_charge"));
 
-  schema: [
-    ...getBaseMainConfigSchema("battery").schema,
-    {
-      name: "invert_state",
-      label: "Invert State",
-      selector: { boolean: {} },
-    },
-    {
-      name: "color_value",
-      label: "Color of Value",
-      selector: { boolean: {} },
-    },
-    {
-      name: "display_zero",
-      label: "Display Zero",
-      selector: { boolean: {} },
-      default: true,
-    },
-    {
-      name: "use_metadata",
-      label: "Use Metadata",
-      selector: { boolean: {} },
-    },
-    ...unitSchema,
-  ],
-};
-
-const stateOfChargeSchema = [
-  {
-    name: "state_of_charge",
-    label: "State of Charge Entity",
-    selector: { entity: {} },
-  },
-  {
-    name: "",
-    type: "grid",
-    column_min_width: "200px",
-    schema: [
-      {
-        name: "state_of_charge_unit",
-        label: "Unit",
-        selector: { text: {} },
-      },
-      {
-        name: "state_of_charge_unit_white_space",
-        label: "Unit White Space",
+export const batterySchema: FormSchema = [
+  section(
+    "state_of_charge",
+    "mdi:battery-70",
+    columns([
+      textBox("state_of_charge_unit"),
+      numberBox("state_of_charge_decimals", { max: 4, step: 1 }),
+      dropdown("color_state_of_charge_value", [
+        "no_color",
+        "color_dynamically",
+        "production",
+        "consumption",
+      ]),
+      toggle("show_state_of_charge", { default: true }),
+      toggle("state_of_charge_unit_white_space", {
+        translation_key: "label.unit_white_space",
         default: true,
-        selector: { boolean: {} },
-      },
-      {
-        name: "state_of_charge_decimals",
-        label: "Decimals",
-        selector: { number: { mode: "box", min: 0, max: 4, step: 1 } },
-      },
-      {
-        name: "show_state_of_charge",
-        label: "Show State of Charge",
-        selector: { boolean: {} },
-      },
-      {
-        name: "color_state_of_charge_value",
-        label: "Color of Value",
-        selector: {
-          select: {
-            options: [
-              { value: "no_color", label: localize("editor.no_color") },
-              { value: "color_dynamically", label: localize("editor.color_dynamically") },
-              { value: "production", label: localize("editor.production") },
-              { value: "consumption", label: localize("editor.consumption") },
-            ],
-            mode: "dropdown",
-          },
-        },
-      },
-    ],
-  },
+      }),
+    ])
+  ),
+  numberFormatSection(10),
+  directionalColorsSection,
+  actionSection,
 ];
-
-export const batterySchema = [
-  getEntityCombinedSelectionSchema(),
-  getEntitySeparatedSelectionSchema(),
-  {
-    title: localize("editor.state_of_charge"),
-    name: "",
-    type: "expandable",
-    schema: stateOfChargeSchema,
-  },
-  mainSchema,
-  directionalColorsSchema,
-  {
-    title: localize("editor.action"),
-    name: "",
-    type: "expandable",
-    schema: actionSchema,
-  },
-] as const;

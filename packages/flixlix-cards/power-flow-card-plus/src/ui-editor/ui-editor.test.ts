@@ -1,15 +1,15 @@
-import { type PowerFlowCardPlusConfig, TOPOLOGIES } from "@flixlix-cards/shared/types";
+import { fakeHass, sensor, type StateFixtures } from "@flixlix-cards/shared/preview/fake-hass";
 import {
-  computeEditorLabel,
-  type HaFormLabelSchema,
-} from "@flixlix-cards/shared/ui-editor/ha-form";
-import { nonFossilSchema } from "@flixlix-cards/shared/ui-editor/schema/fossil-fuel-percentage";
-import { individualSchema } from "@flixlix-cards/shared/ui-editor/schema/individual";
-import { solarSchema } from "@flixlix-cards/shared/ui-editor/schema/solar";
-import { type HomeAssistant } from "custom-card-helpers";
-import { LitElement } from "lit";
+  change,
+  formData,
+  formWith,
+  mountFlowCardEditor,
+  query,
+  rendered,
+  shownOptions,
+} from "@flixlix-cards/shared/testing/flow-card-editor";
+import { type PowerFlowCardPlusConfig, TOPOLOGIES } from "@flixlix-cards/shared/types";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vite-plus/test";
-import { advancedOptionsSchema } from "./schema/_schema-all";
 import { PowerFlowCardPlusEditor } from "./ui-editor";
 
 const { loadHaFormMock } = vi.hoisted(() => ({
@@ -20,146 +20,62 @@ vi.mock("@flixlix-cards/shared/ui-editor/utils/load-ha-form", () => ({
   loadHaForm: loadHaFormMock,
 }));
 
-const isToggle = (field: unknown) =>
-  typeof field === "object" &&
-  field !== null &&
-  "selector" in field &&
-  typeof field.selector === "object" &&
-  field.selector !== null &&
-  "boolean" in field.selector;
+const TYPE = "custom:power-flow-card-plus";
 
-const hass: Partial<HomeAssistant> = { localize: () => "", states: {} };
+const states: StateFixtures = {
+  "sensor.grid": sensor("-1150", { unit: "W", name: "Grid meter" }),
+  "sensor.battery": sensor("1600", { unit: "W", name: "Battery inverter" }),
+  "sensor.ev": sensor("7.2", { unit: "kW", name: "Wallbox" }),
+  "sensor.idle": sensor("0", { unit: "W", name: "Idle meter" }),
+};
 
 const editorConfig = (options: Record<string, unknown>) =>
-  ({ type: "custom:power-flow-card-plus", ...options }) as PowerFlowCardPlusConfig;
+  ({ type: TYPE, ...options }) as PowerFlowCardPlusConfig;
 
-async function mountEditor(options: Record<string, unknown>) {
-  const editor = new PowerFlowCardPlusEditor();
-  editor.hass = hass as HomeAssistant;
-  editor.setConfig(editorConfig(options));
-  const configChanged = vi.fn<(ev: Event) => void>();
-  editor.addEventListener("config-changed", configChanged);
-  document.body.append(editor);
-  await editor.updateComplete;
-  const lastConfig = () => {
-    const ev = configChanged.mock.lastCall?.[0];
-    return ev instanceof CustomEvent
-      ? (ev.detail as { config: PowerFlowCardPlusConfig }).config
-      : undefined;
-  };
-  return { editor, lastConfig };
+const mountEditor = (options: Record<string, unknown>) =>
+  mountFlowCardEditor(new PowerFlowCardPlusEditor(), fakeHass({ states }), editorConfig(options));
+
+/** Opens a card that is set up already, as most edits do, with one node's row open. */
+async function openNode(node: string, options: unknown, more: Record<string, unknown> = {}) {
+  const entities = { [node]: node === "individual" ? [options] : options };
+  const mounted = await mountEditor({ entities, ...more });
+  await mounted.click(`.node.${node} .node-toggle`);
+  return mounted;
 }
 
-async function openAdvanced(options: Record<string, unknown>) {
-  const mounted = await mountEditor({ entities: {}, ...options });
-  query(mounted.editor, 'link-subpage[path="advanced"]').dispatchEvent(
-    new CustomEvent("open-sub-element-editor", { detail: { open: true } })
+const texts = (root: Element, selector: string) =>
+  [...(root.shadowRoot?.querySelectorAll(selector) ?? [])].map((element) =>
+    element.textContent?.trim()
   );
-  await mounted.editor.updateComplete;
-  return { ...mounted, form: query(mounted.editor, "ha-form") };
+
+const withGrid = { entities: { grid: { entity: "sensor.grid" } } };
+
+async function openButtons(buttons: unknown[]) {
+  const mounted = await mountEditor({ ...withGrid, buttons });
+  return { ...mounted, list: await rendered(mounted.editor, "buttons-editor") };
 }
 
-/** Opens the individual devices page and the first device's form. */
-async function editDevice(device: Record<string, unknown>) {
-  const mounted = await mountEditor({ entities: { individual: [device] } });
-  query(mounted.editor, 'link-subpage[path="individual"]').dispatchEvent(
-    new CustomEvent("open-sub-element-editor", { detail: { open: true } })
+type Entry = { name?: string; type?: string; schema?: unknown; selector?: object };
+
+const entries = (schema: unknown): Entry[] => (Array.isArray(schema) ? (schema as Entry[]) : []);
+
+const fields = (schema: unknown): Entry[] =>
+  entries(schema).flatMap((entry) => (entry.schema ? fields(entry.schema) : [entry]));
+
+const isToggle = ({ selector = {} }: Entry) => "boolean" in selector;
+
+/** Every grid that lays its fields out in columns. */
+const grids = (schema: unknown): Entry[] =>
+  entries(schema).flatMap((entry) =>
+    (entry.type === "grid" ? [entry] : []).concat(grids(entry.schema))
   );
-  await mounted.editor.updateComplete;
-  const devices = await rendered(mounted.editor, "individual-devices-editor");
-  const rows = await rendered(devices, "individual-row-editor");
-  query(rows, ".edit-icon").click();
-  await rendered(devices, "individual-row-editor");
-  return { ...mounted, rows };
-}
 
-function query(root: Element, selector: string): HTMLElement {
-  const element = root.shadowRoot?.querySelector<HTMLElement>(selector);
-  if (!element) {
-    throw new Error(`${selector} not rendered`);
-  }
-  return element;
-}
+/** The direction the editor says a sensor means. */
+const pressedDirection = (editor: Element) =>
+  texts(editor, '.direction button[aria-pressed="true"]');
 
-async function rendered(root: Element, selector: string): Promise<HTMLElement> {
-  const element = query(root, selector);
-  if (element instanceof LitElement) {
-    await element.updateComplete;
-  }
-  return element;
-}
-
-/** Field names a form edits directly on its value, skipping nested objects like secondary_info. */
-function ownFieldNames(schema: unknown): string[] {
-  if (!Array.isArray(schema)) {
-    return [];
-  }
-  return schema.flatMap((item: unknown) => {
-    if (typeof item !== "object" || item === null) {
-      return [];
-    }
-    const name = "name" in item && typeof item.name === "string" ? item.name : "";
-    if ("schema" in item) {
-      return name ? [] : ownFieldNames(item.schema);
-    }
-    return name ? [name] : [];
-  });
-}
-
-/**
- * The value a boolean field shows the way Home Assistant's ha-form draws it: the config value,
- * else the schema's `default` as the toggle's placeholder.
- */
-function shownBoolean(form: HTMLElement, name: string): boolean {
-  const data = "data" in form && typeof form.data === "object" ? form.data : undefined;
-  const value = data && name in data ? Reflect.get(data, name) : undefined;
-  if (typeof value === "boolean") {
-    return value;
-  }
-  return fieldDefault("schema" in form ? form.schema : undefined, name) === true;
-}
-
-function fieldDefault(schema: unknown, name: string): unknown {
-  if (!Array.isArray(schema)) {
-    return undefined;
-  }
-  for (const item of schema) {
-    if (typeof item !== "object" || item === null) {
-      continue;
-    }
-    if ("name" in item && item.name === name && "default" in item) {
-      return item.default;
-    }
-    const nested =
-      "schema" in item && !("name" in item && item.name)
-        ? fieldDefault(item.schema, name)
-        : undefined;
-    if (nested !== undefined) {
-      return nested;
-    }
-  }
-  return undefined;
-}
-
-/** Opens the buttons page and, like Home Assistant, feeds every config the editor writes back in. */
-async function openButtons(options: Record<string, unknown>) {
-  const mounted = await mountEditor({ entities: {}, ...options });
-  const { editor, lastConfig } = mounted;
-  query(editor, 'link-subpage[path="buttons"]').dispatchEvent(
-    new CustomEvent("open-sub-element-editor", { detail: { open: true } })
-  );
-  await editor.updateComplete;
-  const list = await rendered(editor, "buttons-editor");
-  const roundTrip = async () => {
-    const config = lastConfig();
-    if (config) {
-      editor.setConfig(config);
-    }
-    await editor.updateComplete;
-    await rendered(editor, "buttons-editor");
-  };
-  return { ...mounted, list, roundTrip };
-}
+/** The question the first setup is at. */
+const setupQuestion = (editor: Element) => query(editor, ".setup h3").textContent;
 
 describe("power flow ui editor", () => {
   beforeEach(() => {
@@ -232,15 +148,14 @@ describe("power flow ui editor", () => {
   });
 
   test("the conversion alert disappears once nothing legacy is left", async () => {
-    const { editor } = await mountEditor({
+    const { editor, click } = await mountEditor({
       entities: {},
       watt_threshold: 900,
       w_decimals: 1,
       kw_decimals: 2,
     });
 
-    query(editor, ".legacy-fields-alert-button").click();
-    await editor.updateComplete;
+    await click(".legacy-fields-alert-button");
 
     expect(editor.shadowRoot?.querySelector(".legacy-fields-alert")).toBeNull();
   });
@@ -267,131 +182,393 @@ describe("power flow ui editor", () => {
     expect(config?.entities).not.toHaveProperty("individual2");
   });
 
-  test("editing an entity page nests the form value under that entity", async () => {
-    const { editor, lastConfig } = await mountEditor({
-      entities: { grid: { entity: "sensor.old_grid" }, solar: { entity: "sensor.solar" } },
-    });
+  test("editing a node writes its options under that node", async () => {
+    const { editor, lastConfig } = await openNode("grid", { entity: "sensor.grid" });
 
-    query(editor, 'link-subpage[path="grid"]').dispatchEvent(
-      new CustomEvent("open-sub-element-editor", { detail: { open: true } })
-    );
-    await editor.updateComplete;
-    query(editor, "ha-form").dispatchEvent(
-      new CustomEvent("value-changed", { detail: { value: { entity: "sensor.new_grid" } } })
-    );
+    change(formWith(editor, ".node.grid", "name"), { name: "Meter" });
 
-    expect(lastConfig()?.entities).toEqual({
-      grid: { entity: "sensor.new_grid" },
-      solar: { entity: "sensor.solar" },
-    });
+    expect(lastConfig()).toEqual(
+      editorConfig({ entities: { grid: { entity: "sensor.grid", name: "Meter" } } })
+    );
   });
 
-  test("filling a separated field over a combined entity keeps only consumption and production", async () => {
-    const { editor, lastConfig } = await mountEditor({
-      entities: { grid: { entity: "sensor.grid" } },
+  test("a row names the node's sensor and what it reads", async () => {
+    const { editor } = await mountEditor({
+      entities: {
+        grid: { entity: { consumption: "sensor.grid", production: "sensor.idle" } },
+        individual: [{ entity: "sensor.ev" }, { entity: "sensor.idle", name: "Oven" }],
+      },
     });
 
-    query(editor, 'link-subpage[path="grid"]').dispatchEvent(
-      new CustomEvent("open-sub-element-editor", { detail: { open: true } })
-    );
-    await editor.updateComplete;
-    // What ha-form emits: the nested "Separated" form spreads the old string into the object.
-    const spread = Object.fromEntries(Array.from("sensor.grid", (char, index) => [index, char]));
-    query(editor, "ha-form").dispatchEvent(
-      new CustomEvent("value-changed", {
-        detail: { value: { entity: { ...spread, consumption: "sensor.grid_import" } } },
-      })
-    );
-
-    expect(lastConfig()?.entities.grid).toEqual({ entity: { consumption: "sensor.grid_import" } });
-  });
-
-  test("individual devices page edits and removes rows by their position", async () => {
-    const { editor, lastConfig } = await mountEditor({
-      entities: { individual: [{ entity: "sensor.a" }, { entity: "sensor.b", name: "B" }] },
-    });
-    query(editor, 'link-subpage[path="individual"]').dispatchEvent(
-      new CustomEvent("open-sub-element-editor", { detail: { open: true } })
-    );
-    await editor.updateComplete;
-    const devices = await rendered(editor, "individual-devices-editor");
-    const rows = await rendered(devices, "individual-row-editor");
-
-    rows.shadowRoot
-      ?.querySelectorAll(".entity ha-entity-picker")[1]
-      ?.dispatchEvent(new CustomEvent("value-changed", { detail: { value: "sensor.c" } }));
-    expect(lastConfig()?.entities.individual).toEqual([
-      { entity: "sensor.a" },
-      { entity: "sensor.c", name: "B" },
+    expect(texts(editor, ".node-name")).toEqual(["Grid", "Home", "Wallbox", "Oven"]);
+    expect(texts(editor, ".node-source")).toEqual([
+      "Grid meter / Idle meter",
+      "Calculated from the other circles",
+      "sensor.ev",
+      "Idle meter",
     ]);
+    expect(texts(editor, ".node-reading")).toEqual(["-1,150 W / 0 W", "", "7.2 kW", "0 W"]);
+  });
 
-    query(rows, ".remove-icon").click();
-    expect(lastConfig()?.entities.individual).toEqual([{ entity: "sensor.b", name: "B" }]);
+  test("the home row says its sensor counts only once it replaces the calculation", async () => {
+    const calculated = await mountEditor({ entities: { home: { entity: "sensor.ev" } } });
+    expect(texts(calculated.editor, ".node-source")).toEqual(["Calculated from the other circles"]);
+
+    const measured = await mountEditor({
+      entities: { home: { entity: "sensor.ev", override_state: true } },
+    });
+    expect(texts(measured.editor, ".node-source")).toEqual(["Wallbox"]);
+  });
+
+  test("adding a circle opens it without touching the config until it has a sensor", async () => {
+    const { editor, click, lastConfig } = await mountEditor(withGrid);
+
+    await click(".add-node.solar");
+    expect(lastConfig()).toBeUndefined();
+
+    change(formWith(editor, ".node.solar", "entity"), { entity: "sensor.pv" });
+    expect(lastConfig()?.entities.solar).toEqual({ entity: "sensor.pv" });
+  });
+
+  test("removing a circle drops it from the config and offers it again", async () => {
+    const { editor, click, lastConfig } = await openNode("grid", { entity: "sensor.grid" });
+
+    await click(".node.grid .remove-node");
+
+    expect(lastConfig()?.entities).toEqual({});
+    expect(query(editor, ".add-node.grid")).toBeTruthy();
+  });
+
+  describe("one sensor or two", () => {
+    test("going from one to two keeps the sensor as the consumption", async () => {
+      const { editor, lastConfig } = await openNode("grid", { entity: "sensor.grid" });
+      expect(shownOptions(editor, ".node.grid")).not.toContain("entity.production");
+
+      change(formWith(editor, ".node.grid", "sensor_count"), { sensor_count: "two" });
+      await editor.updateComplete;
+
+      expect(lastConfig()?.entities.grid).toEqual({ entity: { consumption: "sensor.grid" } });
+      expect(shownOptions(editor, ".node.grid")).toContain("entity.production");
+    });
+
+    test("going from two to one keeps the consumption sensor", async () => {
+      const { editor, lastConfig } = await openNode("battery", {
+        entity: { consumption: "sensor.battery", production: "sensor.idle" },
+      });
+
+      change(formWith(editor, ".node.battery", "sensor_count"), { sensor_count: "one" });
+
+      expect(lastConfig()?.entities.battery).toEqual({ entity: "sensor.battery" });
+    });
+
+    test("two can be chosen before there is any sensor", async () => {
+      const { editor, click } = await mountEditor(withGrid);
+      await click(".add-node.battery");
+
+      change(formWith(editor, ".node.battery", "sensor_count"), { sensor_count: "two" });
+      await editor.updateComplete;
+
+      expect(shownOptions(editor, ".node.battery")).toContain("entity.consumption");
+    });
+
+    test("a config saved with a spread entity string is cleaned on the next edit", async () => {
+      const spread = Object.fromEntries(Array.from("sensor.grid", (char, index) => [index, char]));
+      const { editor, lastConfig } = await openNode("grid", {
+        entity: { ...spread, consumption: "sensor.grid_import" },
+      });
+
+      change(formWith(editor, ".node.grid", "name"), { name: "Meter" });
+
+      expect(lastConfig()?.entities.grid).toEqual({
+        name: "Meter",
+        entity: { consumption: "sensor.grid_import" },
+      });
+    });
+  });
+
+  describe("the direction check", () => {
+    test.each([
+      { node: "grid", options: {}, now: "Selling to the grid" },
+      { node: "grid", options: { invert_state: true }, now: "Buying from the grid" },
+      { node: "battery", options: {}, now: "Discharging" },
+      { node: "battery", options: { invert_state: true }, now: "Charging" },
+    ])("says $node with $options is $now", async ({ node, options, now }) => {
+      const { editor } = await openNode(node, { entity: `sensor.${node}`, ...options });
+
+      expect(pressedDirection(editor)).toEqual([now]);
+    });
+
+    test("picking the other direction turns the sensor around, and back", async () => {
+      const { editor, click, lastConfig } = await openNode("battery", { entity: "sensor.battery" });
+
+      await click(".direction .production");
+      expect(lastConfig()?.entities.battery).toEqual({
+        entity: "sensor.battery",
+        invert_state: true,
+      });
+      expect(pressedDirection(editor)).toEqual(["Charging"]);
+
+      await click(".direction .consumption");
+      expect(lastConfig()?.entities.battery).toEqual({ entity: "sensor.battery" });
+    });
+
+    test.each([
+      { why: "reads zero", grid: { entity: "sensor.idle" } },
+      {
+        why: "is below the tolerance",
+        grid: { entity: "sensor.grid", display_zero_tolerance: 2000 },
+      },
+      { why: "does not exist", grid: { entity: "sensor.gone" } },
+    ])("a sensor that $why gets a plain toggle instead", async ({ grid }) => {
+      const { editor } = await openNode("grid", grid);
+
+      expect(editor.shadowRoot?.querySelector(".direction")).toBeNull();
+      expect(shownOptions(editor, ".node.grid")).toContain("invert_state");
+    });
+  });
+
+  describe("what a node does at zero", () => {
+    test.each([
+      { node: "grid", options: {}, shown: "show" },
+      { node: "grid", options: { display_zero: false }, shown: "hide" },
+      { node: "solar", options: { display_zero_state: false }, shown: "hide_number" },
+      // the card hides these at zero unless told otherwise
+      { node: "individual", options: {}, shown: "hide" },
+      { node: "fossil_fuel_percentage", options: {}, shown: "hide" },
+      { node: "individual", options: { display_zero: true }, shown: "show" },
+    ])("$node with $options shows $shown", async ({ node, options, shown }) => {
+      const { editor } = await openNode(node, { entity: "sensor.idle", ...options });
+
+      expect(formData(formWith(editor, `.node.${node}`, "at_zero")).at_zero).toBe(shown);
+    });
+
+    test.each([
+      { node: "solar", answer: "hide", written: { display_zero: false } },
+      { node: "solar", answer: "hide_number", written: { display_zero_state: false } },
+      { node: "auxiliary", answer: "show", written: { display_zero: true } },
+      {
+        node: "auxiliary",
+        answer: "hide_number",
+        written: { display_zero: true, display_zero_state: false },
+      },
+    ])("answering $answer for $node writes $written", async ({ node, answer, written }) => {
+      const { editor, lastConfig } = await openNode(node, { entity: "sensor.idle" });
+
+      change(formWith(editor, `.node.${node}`, "at_zero"), { at_zero: answer });
+
+      expect(lastConfig()?.entities).toEqual({ [node]: { entity: "sensor.idle", ...written } });
+    });
+
+    test("another edit leaves options that only repeat the default alone", async () => {
+      const grid = { entity: "sensor.grid", display_zero: true };
+      const { editor, lastConfig } = await openNode("grid", grid);
+
+      change(formWith(editor, ".node.grid", "name"), { name: "Meter" });
+
+      expect(lastConfig()?.entities.grid).toEqual({ ...grid, name: "Meter" });
+    });
+  });
+
+  describe("devices", () => {
+    const devices = [{ entity: "sensor.a" }, { entity: "sensor.b", name: "B" }];
+
+    test("are edited and removed by their position", async () => {
+      const { editor, click, lastConfig } = await mountEditor({
+        entities: { individual: devices },
+      });
+
+      await click(".devices .node:nth-of-type(2) .node-toggle");
+      change(formWith(editor, ".devices", "entity"), { entity: "sensor.c" });
+      expect(lastConfig()?.entities.individual).toEqual([
+        { entity: "sensor.a" },
+        { entity: "sensor.c", name: "B" },
+      ]);
+
+      await click(".devices .remove-node");
+      expect(lastConfig()?.entities.individual).toEqual([{ entity: "sensor.a" }]);
+    });
+
+    test("removing the last one drops individual from the config", async () => {
+      const { click, lastConfig } = await openNode("individual", { entity: "sensor.a" });
+
+      await click(".devices .remove-node");
+
+      expect(lastConfig()?.entities).toEqual({});
+    });
+
+    test("picking an entity adds a device", async () => {
+      const { editor, lastConfig } = await mountEditor(withGrid);
+
+      query(editor, ".add-device").dispatchEvent(
+        new CustomEvent("value-changed", { detail: { value: "sensor.ev" } })
+      );
+
+      expect(lastConfig()?.entities.individual).toEqual([{ entity: "sensor.ev" }]);
+    });
+  });
+
+  describe("search", () => {
+    test("finds an option by its label, its name in YAML, its section and its help", async () => {
+      const { editor, search } = await mountEditor(withGrid);
+
+      await search("zero below");
+      expect(shownOptions(editor, ".results")).toContain("display_zero_tolerance");
+
+      await search("display_zero_tolerance");
+      expect(shownOptions(editor, ".results")).toContain("display_zero_tolerance");
+
+      await search("power outage");
+      expect(shownOptions(editor, ".results")).toContain("power_outage.state_alert");
+
+      await search("standby");
+      expect(shownOptions(editor, ".results")).toContain("display_zero_tolerance");
+    });
+
+    test("an option found there writes to the node it belongs to", async () => {
+      const { editor, search, lastConfig } = await mountEditor({
+        entities: { solar: { entity: "sensor.pv" } },
+      });
+
+      await search("decimals");
+      const form = formWith(editor, ".results", "secondary_info.decimals");
+      change(form, { secondary_info: { decimals: 2 } });
+
+      expect(lastConfig()?.entities.solar).toEqual({
+        entity: "sensor.pv",
+        secondary_info: { decimals: 2 },
+      });
+    });
+
+    test("a node's own name finds its row", async () => {
+      const { editor, search } = await mountEditor(withGrid);
+
+      await search("grid");
+
+      expect(editor.shadowRoot?.querySelector(".results .node.grid")).not.toBeNull();
+    });
+
+    test("says so when nothing matches", async () => {
+      const { editor, search } = await mountEditor(withGrid);
+
+      await search("xyzzy");
+
+      expect(editor.shadowRoot?.textContent).toContain("No option matches.");
+    });
+  });
+
+  describe("a card without sensors", () => {
+    test("starts with the questions, one per source it has", async () => {
+      const { editor, click, lastConfig } = await mountEditor({ entities: {} });
+      expect(setupQuestion(editor)).toBe("What do you have at home?");
+
+      await click(".source.battery");
+      await click(".source.grid");
+      await click(".next");
+      expect(setupQuestion(editor)).toBe("How do you measure the grid?");
+
+      change(formWith(editor, ".setup", "entity"), { entity: "sensor.grid" });
+      await editor.updateComplete;
+      await click(".direction .consumption");
+      await click(".next");
+      expect(setupQuestion(editor)).toBe("How do you measure the battery?");
+
+      change(formWith(editor, ".setup", "entity"), { entity: "sensor.battery" });
+      await editor.updateComplete;
+      change(formWith(editor, ".setup", "state_of_charge"), { state_of_charge: "sensor.soc" });
+      await click(".next");
+      expect(setupQuestion(editor)).toBe("Anything you want to see on its own?");
+
+      await click(".next");
+      change(formWith(editor, ".setup", "title"), { title: "Home" });
+      await click(".next");
+
+      expect(lastConfig()).toEqual(
+        editorConfig({
+          title: "Home",
+          entities: {
+            grid: { entity: "sensor.grid", invert_state: true },
+            battery: { entity: "sensor.battery", state_of_charge: "sensor.soc" },
+          },
+        })
+      );
+      expect(texts(editor, ".main-nodes .node-name")).toEqual(["Grid", "Battery", "Home"]);
+    });
+
+    test("needs a source that draws something before it goes on", async () => {
+      const { editor, click } = await mountEditor({ entities: {} });
+      const blocked = () => query(editor, ".next").hasAttribute("disabled");
+
+      await click(".source.fossil_fuel_percentage");
+      expect(blocked()).toBe(true);
+
+      await click(".source.solar");
+      expect(blocked()).toBe(false);
+    });
+
+    test("giving up a source drops what was answered for it", async () => {
+      const { editor, click, lastConfig } = await mountEditor({ entities: {} });
+      await click(".source.solar");
+      await click(".next");
+      change(formWith(editor, ".setup", "entity"), { entity: "sensor.pv" });
+      await editor.updateComplete;
+
+      await click(".back");
+      await click(".source.solar");
+
+      expect(lastConfig()?.entities).toEqual({});
+    });
+
+    test("can skip the questions", async () => {
+      const { editor, click } = await mountEditor({ entities: {} });
+
+      await click(".skip");
+
+      expect(editor.shadowRoot?.querySelector(".setup")).toBeNull();
+      expect(query(editor, ".add-node.grid")).toBeTruthy();
+    });
+
+    test.each([
+      { entities: { grid: { entity: "sensor.grid" } } },
+      { entities: { individual: [{ entity: "sensor.ev" }] } },
+      { entities: { individual1: { entity: "sensor.ev" } } },
+    ])("is not one with $entities", async (options) => {
+      const { editor } = await mountEditor(options);
+
+      expect(editor.shadowRoot?.querySelector(".setup")).toBeNull();
+    });
   });
 
   test("adding a button writes it and opens its form, whose edits land on that button", async () => {
-    const { list, lastConfig, roundTrip } = await openButtons({
-      buttons: [{ name: "Solar", tap_action: { action: "navigate", navigation_path: "/solar" } }],
-    });
+    const solar = { name: "Solar", tap_action: { action: "navigate", navigation_path: "/solar" } };
+    const { editor, list, lastConfig } = await openButtons([solar]);
 
     query(list, ".add-button").click();
-    await roundTrip();
-    expect(lastConfig()?.buttons).toEqual([
-      { name: "Solar", tap_action: { action: "navigate", navigation_path: "/solar" } },
-      { icon: "mdi:gesture-tap-button" },
-    ]);
+    await editor.updateComplete;
+    await rendered(editor, "buttons-editor");
+    expect(lastConfig()?.buttons).toEqual([solar, { icon: "mdi:gesture-tap-button" }]);
 
-    const battery = {
-      name: "Battery",
-      icon: "mdi:battery",
-      tap_action: { action: "navigate", navigation_path: "/battery" },
-    };
-    query(list, "ha-form").dispatchEvent(
-      new CustomEvent("value-changed", { detail: { value: battery } })
-    );
-    expect(lastConfig()?.buttons).toEqual([
-      { name: "Solar", tap_action: { action: "navigate", navigation_path: "/solar" } },
-      battery,
-    ]);
-  });
-
-  test("the button form offers a name, an icon, an entity and the three actions", async () => {
-    const { editor, list } = await openButtons({ buttons: [{ name: "Solar" }] });
-
-    query(list, ".edit-icon").click();
-    const form = query(await rendered(editor, "buttons-editor"), "ha-form");
-
-    expect(ownFieldNames("schema" in form ? form.schema : undefined)).toEqual([
-      "name",
-      "icon",
-      "entity",
-      "tap_action",
-      "hold_action",
-      "double_tap_action",
-    ]);
+    change(query(list, "ha-form"), { name: "Battery", icon: "mdi:battery" });
+    expect(lastConfig()?.buttons).toEqual([solar, { name: "Battery", icon: "mdi:battery" }]);
   });
 
   test("removing a button keeps the others in order, and the last one drops buttons from the config", async () => {
-    const { editor, list, lastConfig, roundTrip } = await openButtons({
-      buttons: [{ name: "Solar" }, { name: "Battery" }],
-    });
+    const { editor, list, lastConfig } = await openButtons([
+      { name: "Solar" },
+      { name: "Battery" },
+    ]);
 
     query(list, ".remove-icon").click();
     expect(lastConfig()?.buttons).toEqual([{ name: "Battery" }]);
-    await roundTrip();
+    await editor.updateComplete;
 
     query(await rendered(editor, "buttons-editor"), ".remove-icon").click();
-    expect(lastConfig()).toEqual({ type: "custom:power-flow-card-plus", entities: {} });
+    expect(lastConfig()).toEqual(editorConfig(withGrid));
   });
 
   test("the buttons list shows each button by its name, else its entity", async () => {
-    const { list } = await openButtons({ buttons: [{ name: "Solar" }, { entity: "sensor.grid" }] });
+    const { list } = await openButtons([{ name: "Solar" }, { entity: "sensor.unknown" }]);
 
-    expect(
-      [...(list.shadowRoot?.querySelectorAll(".button-label") ?? [])].map((label) =>
-        label.textContent?.trim()
-      )
-    ).toEqual(["Solar", "sensor.grid"]);
+    expect(texts(list, ".button-label")).toEqual(["Solar", "sensor.unknown"]);
   });
 
   test("setConfig accepts buttons and rejects an unknown button option so HA falls back to YAML", () => {
@@ -405,7 +582,7 @@ describe("power flow ui editor", () => {
   });
 
   test("converting dashboard links puts them in front of the buttons and drops the legacy keys", async () => {
-    const { editor, lastConfig } = await mountEditor({
+    const { editor, click, lastConfig } = await mountEditor({
       title: "Home",
       entities: {},
       dashboard_link: "/energy",
@@ -413,9 +590,8 @@ describe("power flow ui editor", () => {
       second_dashboard_link_label: "Inverter",
       buttons: [{ name: "Battery", icon: "mdi:home-battery" }],
     });
-    editor.hass = { ...hass, localize: () => "Go to the energy dashboard" } as HomeAssistant;
 
-    query(editor, ".dashboard-links-alert .legacy-fields-alert-button").click();
+    await click(".dashboard-links-alert .legacy-fields-alert-button");
 
     expect(lastConfig()).toEqual({
       type: "custom:power-flow-card-plus",
@@ -430,7 +606,6 @@ describe("power flow ui editor", () => {
         { name: "Battery", icon: "mdi:home-battery" },
       ],
     });
-    await editor.updateComplete;
     expect(editor.shadowRoot?.querySelector(".dashboard-links-alert")).toBeNull();
   });
 
@@ -440,71 +615,15 @@ describe("power flow ui editor", () => {
     expect(editor.shadowRoot?.querySelector(".dashboard-links-alert")).toBeNull();
   });
 
-  test("the advanced form no longer offers the dashboard link", async () => {
-    const { form } = await openAdvanced({});
-
-    const fields = ownFieldNames("schema" in form ? form.schema : undefined);
-
-    expect(fields).not.toContain("dashboard_link");
-    expect(fields).not.toContain("dashboard_link_label");
-  });
-
-  test.each(["grid", "solar", "battery"])(
-    "the %s page edits its own unit, unit white space and decimals",
-    async (page) => {
-      const { editor, lastConfig } = await mountEditor({
-        entities: { [page]: { entity: "sensor.x" } },
-      });
-      query(editor, `link-subpage[path="${page}"]`).dispatchEvent(
-        new CustomEvent("open-sub-element-editor", { detail: { open: true } })
-      );
-      await editor.updateComplete;
-      const form = query(editor, "ha-form");
-
-      expect(ownFieldNames("schema" in form ? form.schema : undefined)).toEqual(
-        expect.arrayContaining(["unit_of_measurement", "unit_white_space", "decimals"])
-      );
-
-      const value = {
-        entity: "sensor.x",
-        unit_of_measurement: "L/min",
-        unit_white_space: false,
-        decimals: 2,
-      };
-      form.dispatchEvent(new CustomEvent("value-changed", { detail: { value } }));
-
-      expect(lastConfig()?.entities).toEqual({ [page]: value });
-    }
-  );
-
-  test("an individual device without display_zero shows the toggle off, as the card hides it at zero", async () => {
-    const { editor } = await mountEditor({ entities: { individual: [{ entity: "sensor.ev" }] } });
-    query(editor, 'link-subpage[path="individual"]').dispatchEvent(
-      new CustomEvent("open-sub-element-editor", { detail: { open: true } })
-    );
-    await editor.updateComplete;
-    const devices = await rendered(editor, "individual-devices-editor");
-    const rows = await rendered(devices, "individual-row-editor");
-    query(rows, ".edit-icon").click();
-    await rendered(devices, "individual-row-editor");
-
-    expect(shownBoolean(query(rows, "ha-form"), "display_zero")).toBe(false);
-  });
-
   describe("an individual device's visibility conditions (#332)", () => {
     const pluggedIn = { condition: "state", entity: "binary_sensor.ev_plugged", state: "on" };
 
     // runs first: the next test defines Home Assistant's editor for the rest of the file
-    test("without Home Assistant's conditions editor, they are a YAML field under Advanced", async () => {
-      const { rows } = await editDevice({ entity: "sensor.ev" });
-      const form = query(rows, "ha-form");
-      const schema = "schema" in form && Array.isArray(form.schema) ? form.schema : [];
+    test("without Home Assistant's conditions editor, they are a YAML field", async () => {
+      const { editor } = await openNode("individual", { entity: "sensor.ev" });
 
-      expect(schema.at(-1)).toMatchObject({
-        type: "expandable",
-        schema: [{ name: "visibility", selector: { object: {} } }],
-      });
-      expect(rows.shadowRoot?.querySelector("ha-card-conditions-editor")).toBeNull();
+      expect(shownOptions(editor, ".devices")).toContain("visibility");
+      expect(editor.shadowRoot?.querySelector("ha-card-conditions-editor")).toBeNull();
     });
 
     test("with Home Assistant's conditions editor, they need no YAML", async () => {
@@ -515,14 +634,13 @@ describe("power flow ui editor", () => {
           conditions: unknown[] = [];
         }
       );
-      const { rows, lastConfig } = await editDevice({
+      const { editor, lastConfig } = await openNode("individual", {
         entity: "sensor.ev",
         visibility: [pluggedIn],
       });
-      const form = query(rows, "ha-form");
-      const conditions = query(rows, "ha-card-conditions-editor");
+      const conditions = query(editor, "ha-card-conditions-editor");
 
-      expect(ownFieldNames("schema" in form ? form.schema : undefined)).not.toContain("visibility");
+      expect(shownOptions(editor, ".devices")).not.toContain("visibility");
       expect(Reflect.get(conditions, "conditions")).toEqual([pluggedIn]);
 
       const home = { condition: "state", entity: "device_tracker.ev", state: "home" };
@@ -533,30 +651,29 @@ describe("power flow ui editor", () => {
         { entity: "sensor.ev", visibility: [pluggedIn, home] },
       ]);
 
+      await editor.updateComplete;
       conditions.dispatchEvent(new CustomEvent("value-changed", { detail: { value: [] } }));
       expect(lastConfig()?.entities.individual).toEqual([{ entity: "sensor.ev" }]);
     });
   });
 
-  test("the non-fossil page without display_zero shows the toggle off, as the card hides it at zero", async () => {
-    const { editor } = await mountEditor({
-      entities: { fossil_fuel_percentage: { entity: "sensor.fossil" } },
-    });
-    query(editor, 'link-subpage[path="fossil_fuel_percentage"]').dispatchEvent(
-      new CustomEvent("open-sub-element-editor", { detail: { open: true } })
-    );
-    await editor.updateComplete;
+  test("editing the title writes only the title, not the defaults shown next to it", async () => {
+    const { editor, lastConfig } = await mountEditor(withGrid);
 
-    expect(shownBoolean(query(editor, "ha-form"), "display_zero")).toBe(false);
+    change(formWith(editor, "", "title"), { title: "Home" });
+
+    expect(lastConfig()).toEqual(editorConfig({ title: "Home", ...withGrid }));
   });
 
-  test("the general form passes its value through as the whole config", async () => {
-    const { editor, lastConfig } = await mountEditor({ entities: {} });
-    const value = { type: "custom:power-flow-card-plus", title: "Home", entities: {} };
+  test("choosing how idle lines are drawn writes it and offers what goes with it", async () => {
+    const { editor, lastConfig } = await mountEditor(withGrid);
+    const form = formWith(editor, "", "display_zero_lines.mode");
 
-    query(editor, "ha-form").dispatchEvent(new CustomEvent("value-changed", { detail: { value } }));
+    change(form, { display_zero_lines: { mode: "transparency", transparency: 50 } });
+    await editor.updateComplete;
 
-    expect(lastConfig()).toEqual(value);
+    expect(lastConfig()?.display_zero_lines).toEqual({ mode: "transparency", transparency: 50 });
+    expect(formWith(editor, "", "display_zero_lines.transparency")).toBeTruthy();
   });
 
   test.each([
@@ -566,27 +683,20 @@ describe("power flow ui editor", () => {
     { options: { flow_rate_model: "speed" }, shown: "speed" },
     { options: { flow_rate_model: "duration", use_new_flow_rate_model: false }, shown: "duration" },
   ])("the flow rate model select shows $shown for $options", async ({ options, shown }) => {
-    const { form } = await openAdvanced(options);
+    const { editor } = await mountEditor({ ...withGrid, ...options });
 
-    expect("data" in form && form.data).toMatchObject({ flow_rate_model: shown });
+    expect(formData(formWith(editor, "", "flow_rate_model")).flow_rate_model).toBe(shown);
   });
 
   test("choosing a flow rate model writes flow_rate_model and drops the older alias", async () => {
-    const { form, lastConfig } = await openAdvanced({ use_new_flow_rate_model: false });
-    const value = {
-      type: "custom:power-flow-card-plus",
-      entities: {},
+    const { editor, lastConfig } = await mountEditor({
+      ...withGrid,
       use_new_flow_rate_model: false,
-      flow_rate_model: "speed",
-    };
-
-    form.dispatchEvent(new CustomEvent("value-changed", { detail: { value } }));
-
-    expect(lastConfig()).toEqual({
-      type: "custom:power-flow-card-plus",
-      entities: {},
-      flow_rate_model: "speed",
     });
+
+    change(formWith(editor, "", "flow_rate_model"), { flow_rate_model: "speed" });
+
+    expect(lastConfig()).toEqual(editorConfig({ ...withGrid, flow_rate_model: "speed" }));
   });
 
   test("setConfig rejects an unknown flow_rate_model so HA falls back to YAML", () => {
@@ -604,40 +714,6 @@ describe("power flow ui editor", () => {
       /not_an_option/
     );
   });
-  test("the grid page edits the outage colour", async () => {
-    const { editor, lastConfig } = await mountEditor({
-      entities: { grid: { entity: "sensor.grid", power_outage: { entity: "binary_sensor.down" } } },
-    });
-
-    query(editor, 'link-subpage[path="grid"]').dispatchEvent(
-      new CustomEvent("open-sub-element-editor", { detail: { open: true } })
-    );
-    await editor.updateComplete;
-    const form = query(editor, "ha-form");
-    const sections: unknown[] = "schema" in form && Array.isArray(form.schema) ? form.schema : [];
-    const outage = sections.find(
-      (item): item is { schema: unknown } =>
-        typeof item === "object" && item !== null && "name" in item && item.name === "power_outage"
-    );
-    const outageFields = ownFieldNames(outage?.schema);
-    form.dispatchEvent(
-      new CustomEvent("value-changed", {
-        detail: {
-          value: {
-            entity: "sensor.grid",
-            power_outage: { entity: "binary_sensor.down", color_alert: [255, 0, 0] },
-          },
-        },
-      })
-    );
-
-    expect(outageFields).toContain("color_alert");
-    expect(computeEditorLabel(hass as HomeAssistant, { name: "color_alert" })).toBe(
-      "Color for Alert"
-    );
-    expect(lastConfig()?.entities.grid?.power_outage?.color_alert).toEqual([255, 0, 0]);
-  });
-
   test.each(TOPOLOGIES)("setConfig accepts topology %s", (topology) => {
     const editor = new PowerFlowCardPlusEditor();
 
@@ -652,68 +728,38 @@ describe("power flow ui editor", () => {
     );
   });
 
-  test("the advanced form offers topology", async () => {
-    const { form } = await openAdvanced({});
+  test("labels read as plain words, with the unit an option is in", async () => {
+    const { editor } = await openNode("individual", { entity: "sensor.ev" });
+    const form = formWith(editor, "", "kilo_decimals");
+    const computeLabel = Reflect.get(form, "computeLabel") as (field: object) => string;
+    const computeHelper = Reflect.get(form, "computeHelper") as (
+      field: object
+    ) => string | undefined;
+    const label = (name: string) => {
+      const field = fields(Reflect.get(form, "schema")).find((entry) => entry.name === name);
+      return field && computeLabel(field);
+    };
 
-    expect(ownFieldNames("schema" in form ? form.schema : undefined)).toContain("topology");
-  });
-
-  test("the advanced form offers keep_trailing_zeros, which setConfig accepts", async () => {
-    const { form } = await openAdvanced({ keep_trailing_zeros: true });
-
-    expect(ownFieldNames("schema" in form ? form.schema : undefined)).toContain(
-      "keep_trailing_zeros"
+    expect(label("kilo_decimals")).toBe("Decimals (kW)");
+    expect(label("mega_threshold")).toBe("Unit changes at (kW → MW)");
+    expect(label("no_labels")).toBe("Hide the names");
+    expect(computeHelper({ name: "x", help: "invert_state" })).toBe(
+      "Turn on if the card shows the wrong direction."
     );
   });
+
   // HA's ha-form grid top-aligns its cells, so a toggle next to a taller field sits off-centre.
-  test("every row of the advanced grids pairs toggles with toggles and fields with fields", () => {
-    const grids = advancedOptionsSchema("show").filter((item) => "column_min_width" in item);
-    const mixedRows = grids.flatMap((grid) => {
-      const fields: unknown[] = "schema" in grid && Array.isArray(grid.schema) ? grid.schema : [];
-      const kinds = fields.map((field) => (isToggle(field) ? "toggle" : "field"));
-      return Array.from({ length: Math.ceil(kinds.length / 2) }, (_, row) =>
-        kinds.slice(row * 2, row * 2 + 2)
-      ).filter((row) => new Set(row).size > 1);
-    });
+  test.each(["grid", "solar", "battery", "home", "individual"])(
+    "no grid in the %s and card forms puts a toggle beside a field",
+    async (node) => {
+      const { editor } = await openNode(node, { entity: "sensor.idle" });
 
-    expect(grids.length).toBeGreaterThan(0);
-    expect(mixedRows).toEqual([]);
-  });
-});
+      const mixed = [...(editor.shadowRoot?.querySelectorAll("ha-form") ?? [])]
+        .flatMap((form) => grids(Reflect.get(form, "schema")))
+        .map(({ schema }) => entries(schema).filter(({ selector }) => selector))
+        .filter((cells) => cells.some(isToggle) && !cells.every(isToggle));
 
-const secondaryInfoField = (schema: readonly unknown[], name: string): HaFormLabelSchema => {
-  const secondaryInfo = schema.find(
-    (item): item is { schema: readonly HaFormLabelSchema[] } =>
-      typeof item === "object" && item !== null && "name" in item && item.name === "secondary_info"
-  );
-  const field = secondaryInfo?.schema.find((item) => item.name === name);
-  if (!field) {
-    throw new Error(`secondary_info.${name} not in schema`);
-  }
-  return field;
-};
-
-const sumTotalLabel = (schema: readonly unknown[]) =>
-  computeEditorLabel(hass as HomeAssistant, secondaryInfoField(schema, "sum_total"));
-
-test("the sum_total toggle is labelled after the node it sums into", () => {
-  expect(sumTotalLabel(solarSchema)).toBe("Sum solar and secondary");
-  expect(sumTotalLabel(individualSchema)).toBe("Sum device and secondary");
-});
-
-test("the non-fossil invert_state toggle says the entity reports the low-carbon share", () => {
-  const field = (nonFossilSchema as readonly unknown[])
-    .filter(
-      (item): item is { schema: readonly HaFormLabelSchema[] } =>
-        typeof item === "object" && item !== null && "schema" in item
-    )
-    .flatMap((item) => item.schema)
-    .find((item) => item.name === "invert_state");
-  if (!field) {
-    throw new Error("invert_state not in the non-fossil schema");
-  }
-
-  expect(computeEditorLabel(hass as HomeAssistant, field)).toBe(
-    "Entity reports the low-carbon % (invert)"
+      expect(mixed).toEqual([]);
+    }
   );
 });
