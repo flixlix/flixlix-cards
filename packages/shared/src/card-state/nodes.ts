@@ -19,7 +19,7 @@ import {
   computeFieldName,
 } from "@flixlix-cards/shared/utils/compute-field-attributes";
 import { unavailableOrMisconfiguredError } from "@flixlix-cards/shared/utils/unavailable-error";
-import { isNumberValue } from "@flixlix-cards/shared/utils/utils";
+import { isFilled, isNumberValue, nonEmpty } from "@flixlix-cards/shared/utils/utils";
 import { type HomeAssistant } from "custom-card-helpers";
 import { html } from "lit";
 import { type Formatter } from "./format";
@@ -101,7 +101,7 @@ const gridPowerOutage = (grid: GridConfig, outage: boolean): GridObject["powerOu
   return {
     has: !!powerOutage?.entity,
     isOutage: outage,
-    icon: powerOutage?.icon_alert?.length ? powerOutage.icon_alert : "mdi:transmission-tower-off",
+    icon: nonEmpty(powerOutage?.icon_alert) ?? "mdi:transmission-tower-off",
     name: powerOutage?.label_alert ?? html`Power<br />Outage`,
     color: powerOutage?.color_alert,
     entityGenerator: powerOutage?.entity_generator,
@@ -171,7 +171,7 @@ const solarSecondaryShown = (
   if (solar?.secondary_info?.display_zero === true) {
     return true;
   }
-  if (!secondary.state) {
+  if (!isFilled(secondary.state) || secondary.state === 0) {
     return false;
   }
   if (!isNumberValue(secondary.state)) {
@@ -320,7 +320,7 @@ const nonFossilText = ({ input, readings, balance, format }: NodeContext): strin
   }
   const unitWhiteSpace = fossil?.unit_white_space ?? true;
   const tolerance = fossil?.display_zero_tolerance ?? 0;
-  const tolerated = (value: number) => (tolerance && value < tolerance ? 0 : value);
+  const tolerated = (value: number) => (value < tolerance ? 0 : value);
   const { gridImport, nonFossilFraction } = balance.totals;
   return fossil?.state_type === "percentage"
     ? format(tolerated(nonFossilFraction * 100), { unit: "%", unitWhiteSpace, decimals: 0 })

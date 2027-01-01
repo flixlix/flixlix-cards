@@ -70,7 +70,7 @@ const LABELS: Record<string, string> = {
 
 @customElement("sortable-list-card-editor")
 export class SortableListCardEditor extends LitElement implements LovelaceCardEditor {
-  @property({ attribute: false }) public hass!: HomeAssistant;
+  @property({ attribute: false }) public hass?: HomeAssistant;
   @state() private _config?: SortableListCardConfig;
   @state() private _expanded: Record<number, boolean> = {};
 
@@ -122,7 +122,7 @@ export class SortableListCardEditor extends LitElement implements LovelaceCardEd
           </p>
         </header>
         ${
-          items.length
+          items.length > 0
             ? html`<div class="item-list">
                 ${items.map((item, index) => this._renderItemRow(item, index))}
               </div>`
@@ -137,7 +137,7 @@ export class SortableListCardEditor extends LitElement implements LovelaceCardEd
 
   private _renderItemRow(item: SortableListItemConfig, index: number) {
     const expanded = this._expanded[index] ?? false;
-    const stateObj = item.entity ? this.hass.states[item.entity] : undefined;
+    const stateObj = item.entity ? this.hass?.states[item.entity] : undefined;
     const friendly = stateObj?.attributes?.friendly_name;
     const label =
       [item.name, friendly, item.key, item.entity].find((part) => !!part) ?? "(unnamed)";

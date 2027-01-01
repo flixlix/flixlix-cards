@@ -69,7 +69,7 @@ const spreadOnce = (field: Float32Array): Float32Array =>
       y > 0 ? field[i - width] : undefined,
       y < height - 1 ? field[i + width] : undefined,
     ].filter((v): v is number => v !== undefined && v >= 0);
-    return around.length ? around.reduce((sum, v) => sum + v, 0) / around.length : -1;
+    return around.length > 0 ? around.reduce((sum, v) => sum + v, 0) / around.length : -1;
   });
 
 /**
@@ -96,7 +96,7 @@ const toneTolerance =
     }
     const slope = Math.hypot(right - left, below - above) / 2;
     return Math.min(
-      Math.max(LIGHT_TOLERANCE / (slope || 1e-9), TONE_TOLERANCE.least * PER_UNIT),
+      Math.max(LIGHT_TOLERANCE / Math.max(slope, 1e-9), TONE_TOLERANCE.least * PER_UNIT),
       TONE_TOLERANCE.most * PER_UNIT
     );
   };

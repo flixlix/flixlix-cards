@@ -92,7 +92,7 @@ const hasOpen = (element: Element | null): element is Element & { open: () => vo
 
 @customElement("energy-period-selector-plus")
 export class EnergyPeriodSelectorPlus extends LitElement implements LovelaceCard {
-  @property({ attribute: false }) public hass!: HomeAssistant;
+  @property({ attribute: false }) public hass?: HomeAssistant;
   @state() private _config?: EnergyPeriodSelectorPlusConfig;
   @state() private _range?: DateRange;
   @state() private _period?: Period | "custom";
@@ -117,9 +117,6 @@ export class EnergyPeriodSelectorPlus extends LitElement implements LovelaceCard
   }
 
   public setConfig(config: EnergyPeriodSelectorPlusConfig): void {
-    if (!config) {
-      throw new Error("Invalid configuration");
-    }
     if (config.collection_key && !config.collection_key.startsWith("energy_")) {
       throw new Error("`collection_key` must start with `energy_`, like in HA's energy cards");
     }
@@ -182,7 +179,8 @@ export class EnergyPeriodSelectorPlus extends LitElement implements LovelaceCard
   }
 
   private get _periodContext(): PeriodContext {
-    return { weekStartsOn: firstWeekday(this.hass.locale), now: new Date() };
+    const locale = this.hass?.locale ?? { language: navigator.language };
+    return { weekStartsOn: firstWeekday(locale), now: new Date() };
   }
 
   private get _periodButtons() {
@@ -195,16 +193,19 @@ export class EnergyPeriodSelectorPlus extends LitElement implements LovelaceCard
    */
   private _detectPeriod(range: DateRange) {
     const shown = this._periodButtons.filter((button): button is Period => button !== "custom");
-    const current = this._period && this._period !== "custom" ? [this._period] : [];
+    const current = this._period !== undefined && this._period !== "custom" ? [this._period] : [];
     return detectPeriod(range, this._periodContext, [...current, ...shown, ...CALENDAR_PERIODS]);
   }
 
   private get _collection() {
-    return findEnergyCollection(this.hass, this._config?.collection_key);
+    return this.hass && findEnergyCollection(this.hass, this._config?.collection_key);
   }
 
   private _watch() {
     this._unwatch?.();
+    if (!this.hass) {
+      return;
+    }
     this._unwatch =
       watchGlobalEnergyPeriodChanges(
         this.hass,
@@ -288,6 +289,9 @@ export class EnergyPeriodSelectorPlus extends LitElement implements LovelaceCard
 
   /** HA opens the dashboard on the period picked last, like after picking a preset in HA. */
   private _rememberPeriod(period: CalendarPeriod) {
+    if (!this.hass) {
+      return;
+    }
     try {
       localStorage.setItem(
         energyDefaultPeriodStorageKey(this.hass, this._config?.collection_key),
@@ -299,13 +303,13 @@ export class EnergyPeriodSelectorPlus extends LitElement implements LovelaceCard
   }
 
   private _shift(step: 1 | -1) {
-    if (this._range && this._period) {
+    if (this._range && this._period !== undefined) {
       this._setRange(shiftPeriod(this._period, this._range, step, this._periodContext));
     }
   }
 
   private _pickToday = () => {
-    const period = this._period === "custom" || !this._period ? "day" : this._period;
+    const period = this._period === "custom" || this._period === undefined ? "day" : this._period;
     const context = this._periodContext;
     this._setRange(periodRange(period, context.now, context));
   };
@@ -315,7 +319,8 @@ export class EnergyPeriodSelectorPlus extends LitElement implements LovelaceCard
     if (!collection) {
       return;
     }
-    collection.setCompare(collection.compare ? "" : "previous");
+    const comparing = Boolean(collection.compare);
+    collection.setCompare(comparing ? "" : "previous");
     void collection.refresh();
   };
 
@@ -350,7 +355,7 @@ export class EnergyPeriodSelectorPlus extends LitElement implements LovelaceCard
       this._toggleCompare();
     } else if (value?.startsWith(PERIOD_ITEM)) {
       const period = this._periodButtons[Number(value.slice(PERIOD_ITEM.length))];
-      if (period) {
+      if (period !== undefined) {
         this._pick(period);
       }
     }
@@ -367,7 +372,7 @@ export class EnergyPeriodSelectorPlus extends LitElement implements LovelaceCard
   }
 
   private _localize(key: string, fallback: string) {
-    return nonEmpty(this.hass.localize(key)) ?? fallback;
+    return nonEmpty(this.hass?.localize(key)) ?? fallback;
   }
 
   private _periodLabel(period: PeriodButton) {
@@ -380,7 +385,7 @@ export class EnergyPeriodSelectorPlus extends LitElement implements LovelaceCard
   }
 
   private _rangeLabel({ start, end }: DateRange) {
-    const { language } = this.hass.locale;
+    const language = this.hass?.locale.language;
     if (this._period === "day") {
       // Short month, as in ranges: the label shares one row with the period and the arrows.
       return start.toLocaleDateString(language, {

@@ -51,7 +51,7 @@ const writeSample = (
   weights: readonly number[]
 ) => {
   const depth = corners.reduce((sum, corner, i) => sum + corner.depth * (weights[i] ?? 0), 0);
-  if (samples.covered[index] && depth <= (samples.depth[index] ?? 0)) {
+  if (samples.covered[index] === 1 && depth <= (samples.depth[index] ?? 0)) {
     return;
   }
   samples.covered[index] = 1;

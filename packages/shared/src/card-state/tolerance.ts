@@ -5,12 +5,8 @@ export const adjustZeroTolerance = (
   value: number | null,
   tolerance: number | undefined
 ): number => {
-  if (!value) {
+  if (value === null) {
     return 0;
   }
-  if (!tolerance) {
-    return value;
-  }
-
-  return isAboveTolerance(value, tolerance) ? value : 0;
+  return isAboveTolerance(value, tolerance ?? 0) ? value : 0;
 };

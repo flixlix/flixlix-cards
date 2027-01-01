@@ -30,8 +30,8 @@ const curve = (knots: readonly (readonly [number, number])[]) => {
     const [p0, p1, p2, p3] = [at(next - 2), at(next - 1), at(next), at(next + 1)];
     const h = p2[0] - p1[0];
     const t = (u - p1[0]) / h;
-    const m1 = ((p2[1] - p0[1]) / (p2[0] - p0[0] || 1)) * h;
-    const m2 = ((p3[1] - p1[1]) / (p3[0] - p1[0] || 1)) * h;
+    const m1 = ((p2[1] - p0[1]) / (p2[0] - p0[0])) * h;
+    const m2 = ((p3[1] - p1[1]) / (p3[0] - p1[0])) * h;
     return (
       (2 * t ** 3 - 3 * t ** 2 + 1) * p1[1] +
       (t ** 3 - 2 * t ** 2 + t) * m1 +
@@ -172,7 +172,7 @@ const cross = (a: Vector, b: Vector): Vector => [
   a[0] * b[1] - a[1] * b[0],
 ];
 const normalize = (a: Vector): Vector => {
-  const length = Math.hypot(...a) || 1;
+  const length = Math.max(Math.hypot(...a), Number.EPSILON);
   return [a[0] / length, a[1] / length, a[2] / length];
 };
 
@@ -188,7 +188,7 @@ const around = (j: number) => (j + 1) % SECTION.length;
 /** The normal of the quad from section `i` to `i + 1` and point `j` to the next, facing out. */
 const quadNormal = (grid: readonly (readonly Vector[])[], i: number, j: number): Vector => {
   const corner = (di: number, dj: number): Vector =>
-    grid[i + di]?.[dj ? around(j) : j] ?? [0, 0, 0];
+    grid[i + di]?.[dj === 1 ? around(j) : j] ?? [0, 0, 0];
   const [a, b, c, d] = [corner(0, 0), corner(1, 0), corner(1, 1), corner(0, 1)];
   const n = cross(sub(c, a), sub(d, b));
   const u = stations[i] ?? 0;

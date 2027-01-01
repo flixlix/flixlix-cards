@@ -34,7 +34,7 @@ export function PageHeader({
       <h1 className="text-[2.25rem] leading-[1.08] font-semibold tracking-[-0.03em] md:text-[2.75rem]">
         {title}
       </h1>
-      {description ? (
+      {description !== undefined ? (
         <p className="text-foreground/75 mt-4 max-w-[62ch] text-[17px] leading-relaxed text-pretty">
           {description}
         </p>
@@ -80,7 +80,7 @@ export function Section({
           title
         )}
       </h2>
-      {description ? (
+      {description !== undefined ? (
         <p className="text-muted-foreground mb-4 text-sm leading-relaxed">{description}</p>
       ) : null}
       <div className="space-y-4">{children}</div>

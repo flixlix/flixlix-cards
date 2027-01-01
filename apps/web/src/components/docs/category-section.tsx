@@ -108,7 +108,12 @@ export function CategorySection({
   const a = ACCENT_CLASSES[accent];
   return (
     <section id={id} className="mb-14 scroll-mt-24">
-      <div className={cn("mb-5 flex gap-3", description ? "items-start" : "items-center")}>
+      <div
+        className={cn(
+          "mb-5 flex gap-3",
+          description === undefined ? "items-center" : "items-start"
+        )}
+      >
         {Icon ? (
           <div
             className={cn(
@@ -124,7 +129,7 @@ export function CategorySection({
           <h2 className="text-foreground text-[1.5rem] font-semibold tracking-[-0.02em]">
             {title}
           </h2>
-          {description ? (
+          {description !== undefined ? (
             <p className="text-muted-foreground mt-1 text-sm leading-relaxed">{description}</p>
           ) : null}
           {jumpTo && jumpTo.length > 0 ? (
@@ -143,7 +148,7 @@ export function CategorySection({
         </div>
       </div>
 
-      {intro ? <div className="mb-4 text-sm leading-relaxed">{intro}</div> : null}
+      {intro !== undefined ? <div className="mb-4 text-sm leading-relaxed">{intro}</div> : null}
 
       {example ? (
         <div className="mb-4">

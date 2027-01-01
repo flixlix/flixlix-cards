@@ -63,9 +63,9 @@ registerCustomCard({
 
 @customElement("home-flow-card")
 export class HomeFlowCard extends LitElement {
-  @property({ attribute: false }) public hass!: HomeAssistant;
+  @property({ attribute: false }) public hass?: HomeAssistant;
   /** The config in the `entities` shape the shared pipeline reads, with defaults filled in. */
-  @state() private _config!: FlowConfig;
+  @state() private _config?: FlowConfig;
   private readonly _views = new ViewController(this, (config) => {
     this._config = config;
     void this._energy.refresh();
@@ -73,7 +73,8 @@ export class HomeFlowCard extends LitElement {
   private readonly _width = new WidthController(this, ".stage > svg");
   private readonly _energy = new EnergyPeriodController(this, () => {
     const config =
-      this._views.views?.period ?? (this._config && isEnergy(this._config) && this._config);
+      this._views.views?.period ??
+      (this._config && isEnergy(this._config) ? this._config : undefined);
     return config
       ? {
           hass: this.hass,
@@ -93,7 +94,7 @@ export class HomeFlowCard extends LitElement {
   private _unitSlide?: ReturnType<typeof unitSlide>;
   private readonly _actions = new EntityActions(this, () => ({
     hass: this.hass,
-    clickableEntities: this._config.clickable_entities,
+    clickableEntities: this._config?.clickable_entities ?? false,
   }));
   private readonly _conditions = new ServerConditionsController(this, () => ({
     hass: this.hass,
@@ -175,51 +176,47 @@ export class HomeFlowCard extends LitElement {
     if (changedProps.has("_config")) {
       void this._energy.refresh();
     }
-    this._read = this._reader();
+    this._read = this._reader(this.hass, this._config);
     this._conditions.sync();
     this._cardState = computeCardState({
       config: this._config,
       hass: this.hass,
-      readings: this._readings(),
+      readings: this._readings(this.hass, this._config),
       templates: this._templates.templates(this._config),
       conditionContext: this._conditions.context,
       width: this._width.width,
       pageHidden: this._pageHidden,
     });
     this.toggleAttribute("dark", isDarkMode(this.hass));
-    this._carStatus = this._carStatusNow();
+    this._carStatus = this._carStatusNow(this.hass, this._config);
   }
 
-  private _reader(): EntityReader {
-    return isEnergy(this._config)
-      ? energyReader(this.hass, this._energy.growthMap ?? {}, true)
-      : wattsReader(this.hass);
+  private _reader(hass: HomeAssistant, config: FlowConfig): EntityReader {
+    return isEnergy(config)
+      ? energyReader(hass, this._energy.growthMap ?? {}, true)
+      : wattsReader(hass);
   }
 
-  private _readings(): Readings {
-    return isEnergy(this._config)
-      ? energyReadings(
-          this.hass,
-          { ...this._config, energy_date_selection: true },
-          this._energy.growthMap
-        )
-      : powerReadings(this.hass, this._config);
+  private _readings(hass: HomeAssistant, config: FlowConfig): Readings {
+    return isEnergy(config)
+      ? energyReadings(hass, { ...config, energy_date_selection: true }, this._energy.growthMap)
+      : powerReadings(hass, config);
   }
 
-  private _carStatusNow(): CarStatus {
-    const car = this._config.car;
-    const family = isEnergy(this._config) ? "energy" : "power";
-    return car ? carStatus(this.hass, car, this._read, family, this._conditions.context) : "hidden";
+  private _carStatusNow(hass: HomeAssistant, config: FlowConfig): CarStatus {
+    const car = config.car;
+    const family = isEnergy(config) ? "energy" : "power";
+    return car ? carStatus(hass, car, this._read, family, this._conditions.context) : "hidden";
   }
 
   protected render(): TemplateResult | typeof nothing {
     if (!this._config || !this.hass) {
       return nothing;
     }
-    const live = this._liveHouse();
-    const house = this._house(live?.layout) ?? live;
+    const live = this._liveHouse(this.hass);
+    const house = this._house(this.hass, this._config, live?.layout) ?? live;
     if (!house) {
-      return isEnergy(this._config) ? this._energyPlaceholder() : nothing;
+      return isEnergy(this._config) ? this._energyPlaceholder(this.hass, this._config) : nothing;
     }
     return stageHtml({
       house,
@@ -236,38 +233,38 @@ export class HomeFlowCard extends LitElement {
     });
   }
 
-  private _house(frame?: SceneLayout) {
+  private _house(hass: HomeAssistant, config: FlowConfig, frame?: SceneLayout) {
     const cardState = this._cardState;
-    if (cardState?.status !== "ready" || (isEnergy(this._config) && !this._energy.window)) {
+    if (cardState?.status !== "ready" || (isEnergy(config) && !this._energy.window)) {
       return undefined;
     }
     return drawHouse(
-      this._config,
+      config,
       cardState,
-      this.hass,
-      carScene(this.hass, this._config.car, this._carStatus, this._read),
+      hass,
+      carScene(hass, config.car, this._carStatus, this._read),
       this._read,
       frame
     );
   }
 
   /** Home Assistant's own words while the period loads, or without a date picker to follow. */
-  private _energyPlaceholder(): TemplateResult {
+  private _energyPlaceholder(hass: HomeAssistant, config: FlowConfig): TemplateResult {
     const key = this._energy.window ? "loading" : "no_data";
-    return html`<ha-card .header=${this._config.title}>
+    return html`<ha-card .header=${config.title}>
       <div class="card-content ${this._views.views ? "with-views" : ""}">
-        ${this.hass.localize(`ui.panel.lovelace.cards.energy.${key}`)}
+        ${hass.localize(`ui.panel.lovelace.cards.energy.${key}`)}
         ${this._views.render(this._language())}
       </div>
     </ha-card>`;
   }
 
-  private _liveHouse() {
+  private _liveHouse(hass: HomeAssistant) {
     const live = this._views.views?.live;
     return live && this._config !== live
       ? liveHouse({
           config: live,
-          hass: this.hass,
+          hass,
           templates: this._templates.templates(live),
           width: this._width.width,
           pageHidden: this._pageHidden,
@@ -277,7 +274,7 @@ export class HomeFlowCard extends LitElement {
   }
 
   private _language() {
-    return this.hass.locale?.language ?? "en";
+    return this.hass?.locale?.language ?? "en";
   }
 
   protected updated(changedProps: PropertyValues): void {
@@ -304,7 +301,7 @@ export class HomeFlowCard extends LitElement {
   }
 
   private _animatesNumbers() {
-    return this._config.animate_numbers !== false && canAnimate;
+    return this._config?.animate_numbers !== false && canAnimate;
   }
 
   static styles = [styles, viewSelectorStyles, viewDropdownStyles];

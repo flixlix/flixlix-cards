@@ -142,7 +142,7 @@ const LABELS: Record<string, string> = {
 
 @customElement("energy-breakdown-card-editor")
 export class EnergyBreakdownCardEditor extends LitElement implements LovelaceCardEditor {
-  @property({ attribute: false }) public hass!: HomeAssistant;
+  @property({ attribute: false }) public hass?: HomeAssistant;
   @state() private _config?: EnergyBreakdownCardConfig;
   @state() private _expanded: Record<number, boolean> = {};
 
@@ -208,7 +208,7 @@ export class EnergyBreakdownCardEditor extends LitElement implements LovelaceCar
 
   private _renderEntityRows() {
     const entities = this._config?.entities ?? [];
-    if (!entities.length) {
+    if (entities.length === 0) {
       return html`<div class="empty-list">No entities yet — add one below.</div>`;
     }
     return html`
@@ -220,7 +220,7 @@ export class EnergyBreakdownCardEditor extends LitElement implements LovelaceCar
 
   private _renderEntityRow(entity: EnergyBreakdownEntityConfig, index: number) {
     const expanded = this._expanded[index] ?? false;
-    const stateObj = entity.entity ? this.hass.states[entity.entity] : undefined;
+    const stateObj = entity.entity ? this.hass?.states[entity.entity] : undefined;
     const fallbackLabel = entity.name ?? stateObj?.attributes.friendly_name ?? entity.entity;
     return html`
       <div class="entity-card">

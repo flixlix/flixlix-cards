@@ -80,7 +80,7 @@ async function onboard(): Promise<AuthTokens> {
         previous.then(() => postJson(`/api/onboarding/${step}`, body, tokens.access_token)),
       Promise.resolve<unknown>(null)
     );
-  console.warn(pending.size ? `Onboarded: ${[...pending].join(", ")}` : "Already onboarded");
+  console.warn(pending.size > 0 ? `Onboarded: ${[...pending].join(", ")}` : "Already onboarded");
   return tokens;
 }
 

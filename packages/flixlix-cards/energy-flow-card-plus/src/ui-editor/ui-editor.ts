@@ -50,7 +50,7 @@ const MENU_PAGES: readonly { page: MenuPage; icon: string }[] = [
 
 @customElement("energy-flow-card-plus-editor")
 export class EnergyFlowCardPlusEditor extends LitElement implements LovelaceCardEditor {
-  @property({ attribute: false }) public hass!: HomeAssistant;
+  @property({ attribute: false }) public hass?: HomeAssistant;
   @state() private _config?: PowerFlowCardPlusConfig;
   @state() private _currentConfigPage: ConfigPage = null;
 

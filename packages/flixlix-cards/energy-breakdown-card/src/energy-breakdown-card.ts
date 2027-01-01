@@ -50,7 +50,7 @@ const SEGMENT_GAP_DEG = 1.5;
 
 @customElement("energy-breakdown-card")
 export class EnergyBreakdownCard extends LitElement implements LovelaceCard {
-  @property({ attribute: false }) public hass!: HomeAssistant;
+  @property({ attribute: false }) public hass?: HomeAssistant;
   @state() private _config?: EnergyBreakdownCardConfig;
   @state() private _activeIndex: number | null = null;
   @state() private _tooltipPos: { x: number; y: number } | null = null;
@@ -95,9 +95,6 @@ export class EnergyBreakdownCard extends LitElement implements LovelaceCard {
   }
 
   public setConfig(config: EnergyBreakdownCardConfig): void {
-    if (!config) {
-      throw new Error("Invalid configuration");
-    }
     if (!Array.isArray(config.entities)) {
       throw new Error("`entities` must be a list");
     }
@@ -359,13 +356,14 @@ export class EnergyBreakdownCard extends LitElement implements LovelaceCard {
   }
 
   protected render(): TemplateResult | typeof nothing {
-    if (!this._config || !this.hass) {
+    const hass = this.hass;
+    if (!this._config || !hass) {
       return nothing;
     }
     if (this._isEnergyMode() && !this._energyDataLoaded) {
       return html`<ha-card .header=${this._config.title}>
         <div class="card-content empty">
-          ${this.hass.localize?.("ui.panel.lovelace.cards.energy.loading") ?? "Loading…"}
+          ${hass.localize?.("ui.panel.lovelace.cards.energy.loading") ?? "Loading…"}
         </div>
       </ha-card>`;
     }
@@ -373,12 +371,12 @@ export class EnergyBreakdownCard extends LitElement implements LovelaceCard {
     const resolveValue = useEnergy
       ? (entity: string) =>
           energyInUnit(
-            getEnergyEntityState(this.hass, this._energyGrowthMap, true, entity),
+            getEnergyEntityState(hass, this._energyGrowthMap, true, entity),
             this._config?.entities.find((e) => e.entity === entity)?.unit_of_measurement ??
-              getEntityUnit(this.hass, entity)
+              getEntityUnit(hass, entity)
           )
       : undefined;
-    const { segments, total } = resolveSegments(this.hass, this._config, resolveValue);
+    const { segments, total } = resolveSegments(hass, this._config, resolveValue);
     const chartType = this._config.chart_type ?? "donut";
     const hasData = total > 0 && segments.length > 0;
     const showLegend = this._config.show_legend !== false;
@@ -405,13 +403,13 @@ export class EnergyBreakdownCard extends LitElement implements LovelaceCard {
               ${
                 hasData
                   ? chartType === "donut"
-                    ? this._renderDonut(segments, total)
-                    : this._renderBar(segments, total)
-                  : this._renderEmpty()
+                    ? this._renderDonut(hass, segments, total)
+                    : this._renderBar(hass, segments, total)
+                  : this._renderEmpty(hass)
               }
-              ${this._renderTooltip(segments)}
+              ${this._renderTooltip(hass, segments)}
             </div>
-            ${showLegend && hasData ? this._renderLegend(segments) : nothing}
+            ${showLegend && hasData ? this._renderLegend(hass, segments) : nothing}
           </div>
         </div>
       </ha-card>
@@ -425,13 +423,17 @@ export class EnergyBreakdownCard extends LitElement implements LovelaceCard {
     }
   };
 
-  private _renderEmpty(): TemplateResult {
+  private _renderEmpty(hass: HomeAssistant): TemplateResult {
     return html`<div class="empty">
-      ${this.hass.localize?.("ui.panel.lovelace.cards.energy.no_data") ?? "No data"}
+      ${hass.localize?.("ui.panel.lovelace.cards.energy.no_data") ?? "No data"}
     </div>`;
   }
 
-  private _renderDonut(segments: ResolvedSegment[], total: number): TemplateResult {
+  private _renderDonut(
+    hass: HomeAssistant,
+    segments: ResolvedSegment[],
+    total: number
+  ): TemplateResult {
     const cx = DONUT_SIZE / 2;
     const cy = DONUT_SIZE / 2;
     const thickness = this._config?.donut_thickness ?? DONUT_DEFAULT_THICKNESS;
@@ -477,7 +479,7 @@ export class EnergyBreakdownCard extends LitElement implements LovelaceCard {
           data-segment-index=${index}
           tabindex="0"
           role="button"
-          aria-label=${`${segment.name}: ${formatValue(this.hass, segment.value, segment.unit, segment.decimals)} (${segment.percent.toFixed(0)}%)`}
+          aria-label=${`${segment.name}: ${formatValue(hass, segment.value, segment.unit, segment.decimals)} (${segment.percent.toFixed(0)}%)`}
           @pointerenter=${(e: PointerEvent) => this._onSegmentPointerEnter(index, e)}
           @pointermove=${(e: PointerEvent) => this._onSegmentPointerMove(index, e)}
           @pointerleave=${(e: PointerEvent) => this._onSegmentPointerLeave(e)}
@@ -491,9 +493,9 @@ export class EnergyBreakdownCard extends LitElement implements LovelaceCard {
     const active = this._activeIndex !== null ? segments[this._activeIndex] : undefined;
     const centerUnit = active?.unit ?? segments[0]?.unit ?? "";
     const centerLabel = active
-      ? formatValue(this.hass, active.value, active.unit, active.decimals)
+      ? formatValue(hass, active.value, active.unit, active.decimals)
       : showTotal
-        ? formatValue(this.hass, total, centerUnit, this._config?.decimals)
+        ? formatValue(hass, total, centerUnit, this._config?.decimals)
         : "";
 
     return html`
@@ -525,14 +527,18 @@ export class EnergyBreakdownCard extends LitElement implements LovelaceCard {
     `;
   }
 
-  private _renderBar(segments: ResolvedSegment[], total: number): TemplateResult {
+  private _renderBar(
+    hass: HomeAssistant,
+    segments: ResolvedSegment[],
+    total: number
+  ): TemplateResult {
     const thickness = this._config?.bar_thickness ?? 18;
     const radius = this._config?.section_radius ?? thickness / 2;
     const showTotal = this._config?.show_total !== false;
     const active = this._activeIndex !== null ? segments[this._activeIndex] : undefined;
     const headerLabel = active
-      ? formatValue(this.hass, active.value, active.unit, active.decimals)
-      : formatValue(this.hass, total, segments[0]?.unit ?? "", this._config?.decimals);
+      ? formatValue(hass, active.value, active.unit, active.decimals)
+      : formatValue(hass, total, segments[0]?.unit ?? "", this._config?.decimals);
 
     return html`
       <div class="bar-wrapper">
@@ -569,7 +575,7 @@ export class EnergyBreakdownCard extends LitElement implements LovelaceCard {
                 background: segment.color,
               })}
               data-segment-index=${index}
-              aria-label=${`${segment.name}: ${formatValue(this.hass, segment.value, segment.unit, segment.decimals)} (${segment.percent.toFixed(0)}%)`}
+              aria-label=${`${segment.name}: ${formatValue(hass, segment.value, segment.unit, segment.decimals)} (${segment.percent.toFixed(0)}%)`}
               @pointerenter=${(e: PointerEvent) => this._onSegmentPointerEnter(index, e)}
               @pointermove=${(e: PointerEvent) => this._onSegmentPointerMove(index, e)}
               @pointerleave=${(e: PointerEvent) => this._onSegmentPointerLeave(e)}
@@ -598,14 +604,14 @@ export class EnergyBreakdownCard extends LitElement implements LovelaceCard {
     this._invokeAction(segment, "tap");
   }
 
-  private _renderLegend(segments: ResolvedSegment[]): TemplateResult {
+  private _renderLegend(hass: HomeAssistant, segments: ResolvedSegment[]): TemplateResult {
     const showIcons = this._config?.show_icons !== false;
     const showValue = this._config?.show_legend_value !== false;
     const showPercent = this._config?.show_legend_percentage !== false;
     return html`
       <ul class="legend" role="list">
         ${segments.map((segment, index) => {
-          const valueText = formatValue(this.hass, segment.value, segment.unit, segment.decimals);
+          const valueText = formatValue(hass, segment.value, segment.unit, segment.decimals);
           const percentText = `${segment.percent.toFixed(0)}%`;
           return html`
             <li
@@ -648,7 +654,10 @@ export class EnergyBreakdownCard extends LitElement implements LovelaceCard {
     `;
   }
 
-  private _renderTooltip(segments: ResolvedSegment[]): TemplateResult | typeof nothing {
+  private _renderTooltip(
+    hass: HomeAssistant,
+    segments: ResolvedSegment[]
+  ): TemplateResult | typeof nothing {
     if (this._config?.show_tooltip === false) {
       return nothing;
     }
@@ -666,10 +675,10 @@ export class EnergyBreakdownCard extends LitElement implements LovelaceCard {
     const TIP_OFFSET = 12;
     let left = this._tooltipPos.x + TIP_OFFSET;
     let top = this._tooltipPos.y + TIP_OFFSET;
-    if (hostWidth && left + TIP_WIDTH > hostWidth) {
+    if (hostWidth > 0 && left + TIP_WIDTH > hostWidth) {
       left = Math.max(0, this._tooltipPos.x - TIP_WIDTH - TIP_OFFSET);
     }
-    if (hostHeight && top + 80 > hostHeight) {
+    if (hostHeight > 0 && top + 80 > hostHeight) {
       top = Math.max(0, this._tooltipPos.y - 80 - TIP_OFFSET);
     }
     return html`
@@ -688,7 +697,7 @@ export class EnergyBreakdownCard extends LitElement implements LovelaceCard {
           <span class="tooltip-name">${segment.name}</span>
         </div>
         <div class="tooltip-value">
-          ${formatValue(this.hass, segment.value, segment.unit, segment.decimals)}
+          ${formatValue(hass, segment.value, segment.unit, segment.decimals)}
         </div>
         <div class="tooltip-percent">${segment.percent.toFixed(1)}%</div>
       </div>

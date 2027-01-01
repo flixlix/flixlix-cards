@@ -55,9 +55,12 @@ const entityIds = (entity: string | ComboEntity | undefined): string[] => {
 };
 
 /** An entity's state as it reads, localized, with its unit. */
-const reading = (hass: HomeAssistant, entityId: string | undefined): string | undefined => {
-  const stateObj = entityId ? hass.states[entityId] : undefined;
-  if (!stateObj) {
+const reading = (
+  hass: HomeAssistant | undefined,
+  entityId: string | undefined
+): string | undefined => {
+  const stateObj = entityId ? hass?.states[entityId] : undefined;
+  if (!hass || !stateObj) {
     return undefined;
   }
   const unit = stateObj.attributes.unit_of_measurement;
@@ -82,7 +85,7 @@ const withoutDefaultSeverity = (battery: Record<string, unknown>) => {
 
 @customElement("home-flow-card-editor")
 export class HomeFlowCardEditor extends LitElement implements LovelaceCardEditor {
-  @property({ attribute: false }) public hass!: HomeAssistant;
+  @property({ attribute: false }) public hass?: HomeAssistant;
   @state() private _config?: HomeFlowCardConfig;
   @state() private _page?: Page;
 
@@ -215,7 +218,7 @@ export class HomeFlowCardEditor extends LitElement implements LovelaceCardEditor
     const onChange = (value: Record<string, unknown>) => this._nodeChanged("car", value);
     return html`
       ${this._header("car")} ${this._form(car, schema, (event) => onChange(event.detail.value))}
-      ${visual ? carConditionsHtml(this.hass, car, carConditionKeys(mode), onChange) : nothing}
+      ${visual && this.hass ? carConditionsHtml(this.hass, car, carConditionKeys(mode), onChange) : nothing}
     `;
   }
 

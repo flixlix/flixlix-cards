@@ -39,14 +39,14 @@ export function useMediaQuery(
     handleChange();
 
     // Use deprecated `addListener` and `removeListener` to support Safari < 14 (#135)
-    if (matchMedia.addListener) {
+    if (typeof matchMedia.addListener === "function") {
       matchMedia.addListener(handleChange);
     } else {
       matchMedia.addEventListener("change", handleChange);
     }
 
     return () => {
-      if (matchMedia.removeListener) {
+      if (typeof matchMedia.removeListener === "function") {
         matchMedia.removeListener(handleChange);
       } else {
         matchMedia.removeEventListener("change", handleChange);

@@ -107,9 +107,9 @@ export const energyDashboardEntities = (
   );
   const individual = energyDashboardDevices(hass, preferences, family).slice(0, 4);
   return {
-    ...(grid && { grid: { entity: grid } }),
+    ...(grid !== undefined && { grid: { entity: grid } }),
     ...(typeof solar === "string" && { solar: { entity: solar } }),
-    ...(battery && {
+    ...(battery !== undefined && {
       battery: stateOfCharge
         ? { entity: battery, state_of_charge: stateOfCharge }
         : { entity: battery },

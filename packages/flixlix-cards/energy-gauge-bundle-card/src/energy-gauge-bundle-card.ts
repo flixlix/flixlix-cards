@@ -41,7 +41,7 @@ const REFRESH_INTERVAL_MS = 10 * 60 * 1000;
 
 @customElement("energy-gauge-bundle-card")
 export class EnergyGaugeBundleCard extends LitElement implements LovelaceCard {
-  @property({ attribute: false }) public hass!: HomeAssistant;
+  @property({ attribute: false }) public hass?: HomeAssistant;
   @state() private _config?: EnergyGaugeBundleCardConfig;
   @state() private _meters?: EnergyMeters | null;
   @state() private _error?: string;
@@ -72,9 +72,6 @@ export class EnergyGaugeBundleCard extends LitElement implements LovelaceCard {
   }
 
   public setConfig(config: EnergyGaugeBundleCardConfig): void {
-    if (!config) {
-      throw new Error("Invalid configuration");
-    }
     const keyChanged = config.collection_key !== this._config?.collection_key;
     this._config = config;
     if (keyChanged) {
@@ -106,28 +103,30 @@ export class EnergyGaugeBundleCard extends LitElement implements LovelaceCard {
   }
 
   protected render(): TemplateResult | typeof nothing {
-    if (!this._config || !this.hass) {
+    const hass = this.hass;
+    if (!this._config || !hass) {
       return nothing;
     }
     const growth = this._energy.growthMap;
     if (this._meters && growth) {
-      return this._renderGauge(this._config, this._meters, growth);
+      return this._renderGauge(hass, this._config, this._meters, growth);
     }
     return html`<ha-card .header=${this._config.title}>
-      <div class="message">${this._message()}</div>
+      <div class="message">${this._message(hass)}</div>
     </ha-card>`;
   }
 
-  private _message(): string {
+  private _message(hass: HomeAssistant): string {
     if (this._error) {
       return this._error;
     }
     return this._meters === null
-      ? this.hass.localize("ui.panel.lovelace.cards.energy.no_data")
-      : this.hass.localize("ui.panel.lovelace.cards.energy.loading");
+      ? hass.localize("ui.panel.lovelace.cards.energy.no_data")
+      : hass.localize("ui.panel.lovelace.cards.energy.loading");
   }
 
   private _renderGauge(
+    hass: HomeAssistant,
     config: EnergyGaugeBundleCardConfig,
     meters: EnergyMeters,
     growth: Record<string, number>
@@ -137,16 +136,16 @@ export class EnergyGaugeBundleCard extends LitElement implements LovelaceCard {
     const severity = config.severity ?? DEFAULT_SEVERITY;
     const needle = config.needle ?? type === "autarky";
     return html`<ha-card .header=${config.title}>
-      ${config.show?.tooltip === false ? nothing : this._renderTooltip(config, type)}
+      ${config.show?.tooltip === false ? nothing : this._renderTooltip(hass, config, type)}
       <ha-gauge
         class=${classMap({ clickable: this._moreInfoEntity !== undefined })}
-        .locale=${this.hass.locale}
+        .locale=${hass.locale}
         .min=${config.min ?? 0}
         .max=${config.max ?? 100}
         .value=${value}
         .valueText=${formatNumber(
           value,
-          this.hass.locale,
+          hass.locale,
           fractionDigitsFor(config.decimals ?? 1, false)
         )}
         .label=${config.unit_of_measurement ?? "%"}
@@ -159,25 +158,29 @@ export class EnergyGaugeBundleCard extends LitElement implements LovelaceCard {
         config.show?.name === false
           ? nothing
           : html`<div class="name">
-              ${nonEmpty(config.name) ?? localize(type, this.hass.locale.language)}
+              ${nonEmpty(config.name) ?? localize(type, hass.locale.language)}
             </div>`
       }
     </ha-card>`;
   }
 
-  private _renderTooltip(config: EnergyGaugeBundleCardConfig, type: GaugeType): TemplateResult {
+  private _renderTooltip(
+    hass: HomeAssistant,
+    config: EnergyGaugeBundleCardConfig,
+    type: GaugeType
+  ): TemplateResult {
     return html`<ha-svg-icon id="info" .path=${mdiInformation}></ha-svg-icon>
       <ha-tooltip for="info" placement="left">
-        ${nonEmpty(config.tooltip) ?? this._defaultTooltip(type)}
+        ${nonEmpty(config.tooltip) ?? this._defaultTooltip(hass, type)}
       </ha-tooltip>`;
   }
 
-  private _defaultTooltip(type: GaugeType): string {
+  private _defaultTooltip(hass: HomeAssistant, type: GaugeType): string {
     return type === "self_consumption"
-      ? this.hass.localize(
+      ? hass.localize(
           "ui.panel.lovelace.cards.energy.solar_consumed_gauge.card_indicates_solar_energy_used"
         )
-      : this.hass.localize(
+      : hass.localize(
           "ui.panel.lovelace.cards.energy.self_sufficiency_gauge.card_indicates_self_sufficiency_quota"
         );
   }

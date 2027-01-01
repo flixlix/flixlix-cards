@@ -31,7 +31,7 @@ export class EntityActions implements CardMainContext {
 
   constructor(
     private readonly _host: HTMLElement,
-    private readonly _context: () => { hass: HomeAssistant; clickableEntities: boolean }
+    private readonly _context: () => { hass: HomeAssistant | undefined; clickableEntities: boolean }
   ) {}
 
   public openDetails(
@@ -42,6 +42,9 @@ export class EntityActions implements CardMainContext {
   ): void {
     event.stopPropagation();
     const { hass, clickableEntities } = this._context();
+    if (!hass) {
+      return;
+    }
     const normalizedConfig = normalizeActionConfig(config);
     const hasAnyAction = !!(
       normalizedConfig?.tap_action ??

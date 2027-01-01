@@ -1,9 +1,10 @@
 import { html, nothing } from "lit";
 import { flowDot } from "../flow-dot";
+import { carriesPower } from "./carries-power";
 import { type Flows } from "./index";
 
 const solarToBatteryDot = ({ animate, solar, flows, paths }: Flows) => {
-  if (!animate || !solar.state.toBattery) {
+  if (!animate || !carriesPower(solar.state.toBattery)) {
     return nothing;
   }
 

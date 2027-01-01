@@ -37,7 +37,10 @@ const reversed = <T>(points: readonly T[]): T[] =>
  */
 const route = (wire: HouseWire, layout: SceneLayout, wireScale: number) => {
   const fromNode = wireRoute(wire.node, layout).map((point: Point) => project(point));
-  const laned = wire.lane ? offsetLine(fromNode, (wire.lane * LANE_GAP * wireScale) / 2) : fromNode;
+  const laned =
+    wire.lane === undefined
+      ? fromNode
+      : offsetLine(fromNode, (wire.lane * LANE_GAP * wireScale) / 2);
   return roundedPath(wire.intoInverter ? laned : reversed(laned), BEND_RADIUS);
 };
 
@@ -102,13 +105,13 @@ export const wiresSvg = (
 export const keepPulsePhase = (root: ParentNode, durations: WeakMap<Element, number>) => {
   root.querySelectorAll<SVGPathElement>(".pulse").forEach((pulse) => {
     const duration = Number.parseFloat(pulse.style.animationDuration) * 1000;
-    const before = durations.get(pulse);
+    const before = durations.get(pulse) ?? 0;
     durations.set(pulse, duration);
     const animation = ("getAnimations" in pulse ? pulse.getAnimations() : []).find(
       (running) => running instanceof CSSAnimation && running.animationName === "pulse"
     );
     const time = animation?.currentTime;
-    if (!animation || !before || before === duration || typeof time !== "number") {
+    if (!animation || !(before > 0) || before === duration || typeof time !== "number") {
       return;
     }
     animation.currentTime = ((time % before) / before) * duration;

@@ -38,6 +38,11 @@ export default defineConfig({
       "typescript/no-unnecessary-type-assertion": "error",
       "typescript/switch-exhaustiveness-check": "error",
       "typescript/prefer-nullish-coalescing": "error",
+      // A 0 W reading is not a missing one. Strings may be tested: an empty one is unset here.
+      "typescript/strict-boolean-expressions": [
+        "error",
+        { allowNumber: false, allowNullableBoolean: true, allowNullableString: true },
+      ],
       "typescript/restrict-plus-operands": "error",
       "typescript/restrict-template-expressions": "error",
       // Promises
@@ -138,6 +143,16 @@ export default defineConfig({
           "typescript/no-unsafe-call": "off",
           "typescript/no-unsafe-argument": "off",
           "typescript/no-unsafe-return": "off",
+          // Untyped values are `any` here.
+          "typescript/strict-boolean-expressions": [
+            "error",
+            {
+              allowAny: true,
+              allowNumber: false,
+              allowNullableBoolean: true,
+              allowNullableString: true,
+            },
+          ],
         },
       },
       {

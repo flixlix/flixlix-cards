@@ -85,7 +85,7 @@ const configuredDuration = (calculateFlowRate: boolean | number | undefined, rat
   if (typeof calculateFlowRate === "number") {
     return calculateFlowRate;
   }
-  return calculateFlowRate !== false && rate ? rate : FIXED_FLOW_DURATION;
+  return calculateFlowRate === false || rate === 0 ? FIXED_FLOW_DURATION : rate;
 };
 
 /**

@@ -42,6 +42,10 @@ const cssColor = (color: ColorValue, fallback: string): string => {
   return hex === "" ? fallback : hex;
 };
 
+/** Coloured by `true` or by the name of a source. */
+const isColored = (colorValue: boolean | string | undefined): boolean =>
+  typeof colorValue === "string" ? colorValue !== "" : colorValue === true;
+
 const homeColor = (colorType: boolean | string | undefined, largest: HomeRing["largestSource"]) => {
   if (colorType === true) {
     return HOME_SOURCE_COLORS[largest];
@@ -135,7 +139,9 @@ const solarVars = (entities: ConfigEntities): CssVars => {
   const solarColor = "var(--energy-solar-color)";
   return {
     "--text-solar-color": solar?.color_value ? solarColor : PRIMARY_TEXT,
-    "--secondary-text-solar-color": solar?.secondary_info?.color_value ? solarColor : PRIMARY_TEXT,
+    "--secondary-text-solar-color": isColored(solar?.secondary_info?.color_value)
+      ? solarColor
+      : PRIMARY_TEXT,
     ...(solar?.color === undefined
       ? {}
       : { "--energy-solar-color": cssColor(solar.color, "#ff9800") }),
@@ -205,10 +211,10 @@ const nonFossilAndHomeVars = (
       : { "--non-fossil-color": cssColor(nonFossil.color, "var(--energy-non-fossil-color)") }),
     "--icon-non-fossil-color": fossil?.color_icon ? nonFossilColor : PRIMARY_TEXT,
     "--text-non-fossil-color": fossil?.color_value ? nonFossilColor : PRIMARY_TEXT,
-    "--secondary-text-non-fossil-color": fossil?.secondary_info?.color_value
+    "--secondary-text-non-fossil-color": isColored(fossil?.secondary_info?.color_value)
       ? nonFossilColor
       : PRIMARY_TEXT,
-    "--secondary-text-home-color": entities.home?.secondary_info?.color_value
+    "--secondary-text-home-color": isColored(entities.home?.secondary_info?.color_value)
       ? "var(--text-home-color)"
       : PRIMARY_TEXT,
     "--icon-home-color": homeColor(entities.home?.color_icon, largest),
@@ -224,7 +230,7 @@ const lineVars = ({ grid }: StyledNodes, config: FlowCardPlusConfig) => {
   const greyColor = greys ? zeroLines.grey_color : "";
   const vars: CssVars = {
     "--battery-grid-line": (grid.state.toBattery ?? 0) > 0 ? GRID_IN : GRID_OUT,
-    "--transparency-unused-lines": transparency ? transparency.toString() : "0",
+    "--transparency-unused-lines": String(transparency ?? 0),
   };
   return {
     ...vars,
@@ -268,7 +274,7 @@ const individualVars = (individuals: IndividualObject[], greyIdle: boolean): Css
         [`--text-individual-${slot}-color`, field.color_value ? color : PRIMARY_TEXT],
         [
           `--secondary-text-individual-${slot}-color`,
-          field.secondary_info?.color_value ? color : PRIMARY_TEXT,
+          isColored(field.secondary_info?.color_value) ? color : PRIMARY_TEXT,
         ],
       ];
     })
@@ -287,7 +293,9 @@ const auxiliaryVars = ({ auxiliary }: StyledNodes, greyIdle: boolean): CssVars =
       field.color === undefined ? AUXILIARY_COLOR : cssColor(field.color, AUXILIARY_COLOR),
     "--icon-auxiliary-color": field.color_icon !== false ? color : PRIMARY_TEXT,
     "--text-auxiliary-color": field.color_value ? color : PRIMARY_TEXT,
-    "--secondary-text-auxiliary-color": field.secondary_info?.color_value ? color : PRIMARY_TEXT,
+    "--secondary-text-auxiliary-color": isColored(field.secondary_info?.color_value)
+      ? color
+      : PRIMARY_TEXT,
     ...(idle === undefined ? {} : { "--circle-auxiliary-color": idle }),
   };
 };

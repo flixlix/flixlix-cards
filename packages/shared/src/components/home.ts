@@ -66,7 +66,7 @@ export const homeElement = (
             stroke-dashoffset="-${CIRCLE_CIRCUMFERENCE - ring.solar}"
           />
           ${
-            ring.battery
+            ring.battery > 0
               ? svg`<circle
                   class="battery"
                   cx="40"

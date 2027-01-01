@@ -5,8 +5,8 @@ import { html, LitElement, type TemplateResult } from "lit";
 import { property } from "lit/decorators.js";
 
 export class IndividualDevicesEditor extends LitElement {
-  public hass!: HomeAssistant;
-  @property({ attribute: false }) public config!: PowerFlowCardPlusConfig;
+  public hass?: HomeAssistant;
+  @property({ attribute: false }) public config?: PowerFlowCardPlusConfig;
 
   protected render(): TemplateResult {
     if (!this.config || !this.hass) {
@@ -28,7 +28,7 @@ export class IndividualDevicesEditor extends LitElement {
     const config = {
       ...this.config,
       entities: {
-        ...this.config.entities,
+        ...this.config?.entities,
         individual: ev.detail.entities,
       },
     };

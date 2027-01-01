@@ -25,6 +25,10 @@ export function coerceNumber(value: unknown, fallbackValue = 0) {
 export const nonEmpty = (value: string | null | undefined): string | undefined =>
   value === null || value === undefined || value === "" ? undefined : value;
 
+/** Whether an option is set: clearing a field in the visual editor leaves `""`, a bare YAML key null. */
+export const isFilled = (value: unknown): boolean =>
+  value !== undefined && value !== null && value !== "";
+
 /** A sorted copy; `Array.prototype.toSorted` needs ES2023. */
 export const sortedCopy = <T>(items: ReadonlyArray<T>, compare: (a: T, b: T) => number): T[] => {
   const copy = [...items];

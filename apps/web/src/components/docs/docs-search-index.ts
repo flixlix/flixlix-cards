@@ -1462,9 +1462,11 @@ export function searchDocs(query: string, max = 8): SearchEntry[] {
     .filter(({ s }) => s > 0)
     .toSorted(
       (a, b) =>
-        Number(b.card) - Number(a.card) ||
-        b.s - a.s ||
-        TYPE_RANK[a.entry.type] - TYPE_RANK[b.entry.type]
+        [
+          Number(b.card) - Number(a.card),
+          b.s - a.s,
+          TYPE_RANK[a.entry.type] - TYPE_RANK[b.entry.type],
+        ].find((difference) => difference !== 0) ?? 0
     )
     .slice(0, max)
     .map(({ entry }) => entry);

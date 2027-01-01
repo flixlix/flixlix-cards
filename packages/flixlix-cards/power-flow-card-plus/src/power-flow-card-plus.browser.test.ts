@@ -874,7 +874,7 @@ const toggleKitchenLight = async (card: MountedCard, hass: HomeAssistant, times:
   if (times === 0) {
     return;
   }
-  const next = withStates(hass, { "light.kitchen": times % 2 ? "on" : "off" });
+  const next = withStates(hass, { "light.kitchen": times % 2 === 1 ? "on" : "off" });
   card.card.hass = next;
   await card.card.updateComplete;
   await toggleKitchenLight(card, next, times - 1);

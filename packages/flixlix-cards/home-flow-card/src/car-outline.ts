@@ -46,7 +46,7 @@ export const outlinePath = (packed: string): string => {
   const readStep = () => {
     const first = read();
     const unsigned = first < LONG ? first : readPair();
-    return (unsigned % 2 ? -(unsigned + 1) / 2 : unsigned / 2) / 10;
+    return (unsigned % 2 === 1 ? -(unsigned + 1) / 2 : unsigned / 2) / 10;
   };
   let path = "";
   while (at < packed.length) {

@@ -1,3 +1,4 @@
+import { isFilled } from "@flixlix-cards/shared/utils/utils";
 import { html, type TemplateResult } from "lit";
 import { type drawHouse } from "./draw-house";
 import { type Box } from "./extent";
@@ -29,7 +30,7 @@ export const stageHtml = ({
   return html`
     <ha-card .header=${config.title}>
       <div
-        class="stage ${config.title ? "titled" : ""}"
+        class="stage ${isFilled(config.title) ? "titled" : ""}"
         style=${`--label-unit: ${labelUnit}px; --wire-scale: ${scaleOfWires}`}
       >
         <svg

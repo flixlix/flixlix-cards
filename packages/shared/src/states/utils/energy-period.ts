@@ -241,7 +241,7 @@ const wrapCollectionMethod = (
   originalKey: string
 ) => {
   const original = collection[method];
-  if (typeof original !== "function" || collection[originalKey]) {
+  if (typeof original !== "function" || collection[originalKey] !== undefined) {
     return;
   }
   collection[originalKey] = original;
@@ -357,9 +357,6 @@ export const watchGlobalEnergyPeriodChanges = (
 
 /** Signed: a net meter that runs backwards over the period reports negative growth. */
 const getSumGrowth = (values: StatisticsValue[]): number => {
-  if (!values.length) {
-    return 0;
-  }
   let changeGrowth = 0;
   let hasChange = false;
   for (const value of values) {
@@ -377,7 +374,7 @@ const getSumGrowth = (values: StatisticsValue[]): number => {
   );
   const first = sums[0];
   const last = sums[sums.length - 1];
-  if (first === undefined || first === null || last === undefined || last === null) {
+  if (first === undefined || last === undefined) {
     return 0;
   }
   return last - first;
@@ -388,7 +385,7 @@ export const fetchEnergyPeriodGrowth = async (
   statisticIds: string[],
   window: EnergyPeriodWindow
 ): Promise<Record<string, number>> => {
-  if (!statisticIds.length) {
+  if (statisticIds.length === 0) {
     return {};
   }
 
@@ -468,7 +465,7 @@ export const fetchFossilEnergyConsumption = async (
   co2StatisticId: string,
   window: EnergyPeriodWindow
 ): Promise<FossilEnergyConsumption | undefined> => {
-  if (!gridImportIds.length) {
+  if (gridImportIds.length === 0) {
     return undefined;
   }
   const raw = await hass.callWS<unknown>({

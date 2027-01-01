@@ -347,7 +347,9 @@ function StateControl({
 }) {
   const number = Number.parseFloat(value);
   // ponytail: the range is fixed around the first value; type a number for anything outside it.
-  const [range] = React.useState(() => Math.abs(number) * 2 || 1000);
+  const [range] = React.useState(() =>
+    number === 0 || Number.isNaN(number) ? 1000 : Math.abs(number) * 2
+  );
   const inputId = `state-${entityId}`;
   return (
     <div className="flex flex-col gap-2.5">

@@ -14,8 +14,9 @@ class Dropdown extends LitElement {
 
   private toggle = (event: Event) => {
     const menu = this.menu;
-    const trigger = event.currentTarget instanceof HTMLSlotElement && event.currentTarget;
-    const anchor = trigger && trigger.assignedElements()[0];
+    const trigger =
+      event.currentTarget instanceof HTMLSlotElement ? event.currentTarget : undefined;
+    const anchor = trigger?.assignedElements()[0];
     if (!menu || !anchor) {
       return;
     }
