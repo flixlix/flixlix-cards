@@ -99,4 +99,13 @@ describe("suggestFlowCard", () => {
     expect(suggestPower(energy, "sensor.solar_energy")).toBeNull();
     expect(suggestEnergy(power, "sensor.solar_power")).toBeNull();
   });
+
+  test("survives Home Assistant's list-only preview without leaving a trace in the saved config", () => {
+    const hass = hassWith("power", "sensor.solar_power");
+
+    const entities = suggestPower(hass, "sensor.solar_power")?.config.entities;
+
+    expect(entities).toHaveProperty("length", 0);
+    expect(JSON.stringify(entities)).toBe('{"solar":{"entity":"sensor.solar_power"}}');
+  });
 });
