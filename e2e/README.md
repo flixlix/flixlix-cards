@@ -44,6 +44,7 @@ cards; a browser in another time zone sees day boundaries shifted.
 | `/power-flow`             | Combined vs split entities, outage with generator, tolerance 10 W, six individuals, plus every knob and scenario                         |
 | `/energy-flow`            | `energy-date-selection`, energy-flow-card-plus, a breakdown, and HA's own energy distribution for comparison                             |
 | `/energy-breakdown`       | Energy donut and bar over the selected period, and a live power donut driven by the device sliders                                       |
+| `/energy-gauge`           | Autarky and self-consumption gauges in a few configurations, next to HA's own two gauges for comparison                                  |
 | `/sortable-list`          | A list saved to `input_text.device_priority`, and a plain-key list                                                                       |
 | `/card-editors`           | Storage dashboard the editor tests overwrite; free to play with                                                                          |
 | `/period-selector-editor` | Storage dashboard seeded once with Energy Period Selector Plus configs: billing cycles, quarters, rolling windows; try its visual editor |

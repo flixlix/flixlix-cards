@@ -6,7 +6,7 @@ export type SearchEntry = {
   to: string;
   /** Breadcrumb shown to the right of the title. */
   breadcrumb: string;
-  card?: "power" | "house" | "energy" | "breakdown" | "sortable" | "period" | "general";
+  card?: "power" | "house" | "energy" | "breakdown" | "gauge" | "sortable" | "period" | "general";
   type: "page" | "section" | "option" | "example";
   /** Extra strings used for matching but not shown. */
   keywords?: string[];
@@ -16,6 +16,8 @@ const POWER = "Power Flow Card Plus";
 const ENERGY = "Energy Flow Card Plus";
 const BREAKDOWN = "Energy Breakdown Card";
 const BREAKDOWN_BASE = "/energy-breakdown-card" as const;
+const GAUGE = "Energy Gauge Bundle Card";
+const GAUGE_BASE = "/energy-gauge-bundle-card" as const;
 const PERIOD = "Energy Period Selector Plus";
 const PERIOD_BASE = "/energy-period-selector-plus" as const;
 const HOUSE = "Home Flow Card";
@@ -630,6 +632,122 @@ function breakdownExamples(): SearchEntry[] {
     breakdownExample("full-config", "Mix & match", "Reference config showing many options."),
   ];
 }
+
+const gaugeEntry = (
+  type: SearchEntry["type"],
+  title: string,
+  description: string,
+  path = "",
+  keywords?: string[]
+): SearchEntry => ({
+  title,
+  description,
+  to: `${GAUGE_BASE}${path}`,
+  breadcrumb:
+    type === "page" ? GAUGE : `${GAUGE} → ${type === "example" ? "Examples" : "Configuration"}`,
+  card: "gauge",
+  type,
+  keywords,
+});
+
+const gaugeOption = (title: string, description: string, sectionId: string) =>
+  gaugeEntry("option", title, description, `/configuration#${sectionId}`);
+
+const GAUGE_ENTRIES: SearchEntry[] = [
+  gaugeEntry("page", "Overview", `What ${GAUGE} is and what it can do.`, "", [
+    "intro",
+    "gauge",
+    "autarky",
+    "self-sufficiency",
+    "self-consumption",
+  ]),
+  gaugeEntry(
+    "page",
+    "Installation",
+    "Marketplace, HACS custom repository and manual installation instructions.",
+    "/installation",
+    ["marketplace", "hacs", "custom repository", "install", "resource", "lovelace"]
+  ),
+  gaugeEntry("page", "Configuration", "Full reference of every option.", "/configuration", [
+    "yaml",
+    "options",
+    "reference",
+  ]),
+  gaugeEntry("page", "Examples", "Copy-pastable configs for common setups.", "/examples", [
+    "yaml",
+    "snippet",
+    "minimal",
+  ]),
+  gaugeEntry(
+    "section",
+    "Gauge",
+    "Gauge type, needle, scale and unit.",
+    "/configuration#gauge-options"
+  ),
+  gaugeEntry(
+    "section",
+    "Name, tooltip and tap",
+    "The text around the gauge and what a tap opens.",
+    "/configuration#name"
+  ),
+  gaugeEntry(
+    "section",
+    "Colour thresholds",
+    "The value from which each colour applies.",
+    "/configuration#severity",
+    ["severity", "color"]
+  ),
+  gaugeOption("gauge_type", "Autarky or self-consumption.", "gauge-options"),
+  gaugeOption("title", "Card title.", "gauge-options"),
+  gaugeOption(
+    "needle",
+    "A needle over the coloured thresholds, or a bar in the colour of the threshold reached.",
+    "gauge-options"
+  ),
+  gaugeOption("min", "Start of the scale.", "gauge-options"),
+  gaugeOption("max", "End of the scale.", "gauge-options"),
+  gaugeOption("decimals", "Most decimals shown.", "gauge-options"),
+  gaugeOption("unit_of_measurement", "Unit after the value.", "gauge-options"),
+  gaugeOption("collection_key", "The energy date picker to follow.", "gauge-options"),
+  gaugeOption("name", "Text under the gauge.", "name"),
+  gaugeOption("tooltip", "Text shown when hovering the info icon.", "name"),
+  gaugeOption("show.name", "Show the name.", "name"),
+  gaugeOption("show.tooltip", "Show the info icon and its tooltip.", "name"),
+  gaugeOption(
+    "entity",
+    "Entity whose details open on a tap. The gauge never reads its value.",
+    "name"
+  ),
+  gaugeOption("clickable", "Open the details of entity on a tap.", "name"),
+  gaugeOption("severity.green", "Green from this value.", "severity"),
+  gaugeOption("severity.yellow", "Yellow from this value.", "severity"),
+  gaugeOption("severity.red", "Red from this value.", "severity"),
+  gaugeOption(
+    "severity.normal",
+    "The theme's info colour from this value. It is also the colour below the lowest threshold.",
+    "severity"
+  ),
+  gaugeEntry("example", "Autarky", "Smallest config — only the type.", "/examples#minimal"),
+  gaugeEntry(
+    "example",
+    "Self-consumption",
+    "How much solar was used at home.",
+    "/examples#self-consumption"
+  ),
+  gaugeEntry(
+    "example",
+    "Your own thresholds",
+    "A needle over your own colours.",
+    "/examples#thresholds"
+  ),
+  gaugeEntry("example", "Just the value", "Without name and tooltip.", "/examples#plain"),
+  gaugeEntry(
+    "example",
+    "With a period selector",
+    "Paired with Energy Period Selector Plus.",
+    "/examples#with-selector"
+  ),
+];
 
 function sortablePages(): SearchEntry[] {
   return [
@@ -1256,6 +1374,7 @@ export const SEARCH_ENTRIES: SearchEntry[] = [
   ...breakdownExamples(),
   ...sortableExamples(),
   ...periodExamples(),
+  ...GAUGE_ENTRIES,
   ...houseEntries(),
   ...CONTRIBUTING_SECTIONS,
 ];
@@ -1264,6 +1383,7 @@ const CARD_NAMES_BY_OVERVIEW: Record<string, string> = {
   "/power-flow-card-plus": POWER,
   "/energy-flow-card-plus": ENERGY,
   [BREAKDOWN_BASE]: BREAKDOWN,
+  [GAUGE_BASE]: GAUGE,
   [PERIOD_BASE]: PERIOD,
   [HOUSE_BASE]: HOUSE,
   [SORTABLE_BASE]: SORTABLE,
@@ -1384,6 +1504,7 @@ export const SUGGESTED_GROUPS: SuggestionGroup[] = [
       (e) => e.to === "/power-flow-card-plus" && e.type === "page",
       (e) => e.to === "/energy-flow-card-plus" && e.type === "page",
       (e) => e.to === "/energy-breakdown-card" && e.type === "page",
+      (e) => e.to === GAUGE_BASE && e.type === "page",
       (e) => e.to === "/sortable-list-card" && e.type === "page",
       (e) => e.to === "/power-flow-card-plus/installation",
       (e) => e.to === "/energy-flow-card-plus/installation",

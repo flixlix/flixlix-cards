@@ -1,6 +1,8 @@
 import * as mdi from "@mdi/js";
 import { css, html, LitElement, nothing, svg } from "lit";
 import { property } from "lit/decorators.js";
+import { styleMap } from "lit/directives/style-map.js";
+import { sortedCopy } from "../utils/utils";
 import { haThemeDark, haThemeLight } from "./ha-theme";
 
 // ponytail: the full @mdi/js namespace (~3 MB) is bundled; load this module lazily, as the docs do.
@@ -222,6 +224,134 @@ class HaRipple extends LitElement {
   `;
 }
 
+const GAUGE_RADIUS = 40;
+const GAUGE_ARC = "M -40 0 A 40 40 0 0 1 40 0";
+
+type GaugeLevel = { level: number; stroke: string };
+
+class HaGauge extends LitElement {
+  @property({ type: Number }) min = 0;
+  @property({ type: Number }) max = 100;
+  @property({ type: Number }) value = 0;
+  @property() valueText?: string;
+  @property({ attribute: false }) locale?: unknown;
+  @property({ type: Boolean }) needle = false;
+  @property({ type: Array }) levels?: GaugeLevel[];
+  @property() label = "";
+
+  private _angle(value: number) {
+    const share = (value - this.min) / (this.max - this.min);
+    return 180 * Math.min(Math.max(share, 0), 1);
+  }
+
+  private _level({ level, stroke }: GaugeLevel) {
+    const angle = (this._angle(level) * Math.PI) / 180;
+    const x = -GAUGE_RADIUS * Math.cos(angle);
+    const y = -GAUGE_RADIUS * Math.sin(angle);
+    return svg`<path class="level" stroke=${stroke} d="M ${x} ${y} A 40 40 0 0 1 40 0"></path>`;
+  }
+
+  private _needle() {
+    return svg`<path
+      class="needle"
+      d="M -34,-3 L -40,-1 A 1,1,0,0,0,-40,1 L -34,3 A 2,2,0,0,0,-34,-3 Z"
+      style=${styleMap({ transform: `rotate(${this._angle(this.value)}deg)` })}
+    ></path>`;
+  }
+
+  private _value() {
+    const length = Math.PI * GAUGE_RADIUS;
+    return svg`<path
+      class="value"
+      d=${GAUGE_ARC}
+      stroke-dasharray=${length}
+      style=${styleMap({ strokeDashoffset: `${length * (1 - this._angle(this.value) / 180)}` })}
+    ></path>`;
+  }
+
+  render() {
+    const levels = sortedCopy(this.levels ?? [], (a, b) => a.level - b.level);
+    const first = levels[0];
+    if (first && first.level !== this.min) {
+      levels.unshift({ level: this.min, stroke: "var(--info-color)" });
+    }
+    const unit = this.label === "%" ? "%" : ` ${this.label}`;
+    return html`<svg viewBox="-50 -50 100 55" class="gauge">
+        <path class="levels-base" d=${GAUGE_ARC}></path>
+        ${levels.map((level) => this._level(level))} ${this.needle ? this._needle() : this._value()}
+      </svg>
+      <svg class="text">
+        <text class="value-text" x="0" y="-5" dominant-baseline="middle" text-anchor="middle">
+          ${this.valueText ?? this.value}${unit}
+        </text>
+      </svg>`;
+  }
+
+  protected updated() {
+    const box = this.renderRoot.querySelector<SVGTextElement>(".value-text")?.getBBox();
+    if (box) {
+      this.renderRoot
+        .querySelector(".text")
+        ?.setAttribute("viewBox", `${box.x} ${box.y} ${box.width} ${box.height}`);
+    }
+  }
+
+  static styles = css`
+    :host {
+      display: block;
+      position: relative;
+    }
+    .levels-base {
+      fill: none;
+      stroke: var(--primary-background-color);
+      stroke-width: 12px;
+    }
+    .level {
+      fill: none;
+      stroke-width: 12px;
+    }
+    .value {
+      fill: none;
+      stroke-width: 12px;
+      stroke: var(--gauge-color);
+      transition: stroke-dashoffset 1s;
+    }
+    .needle {
+      fill: var(--primary-text-color);
+      stroke: var(--card-background-color);
+      color: var(--primary-text-color);
+      stroke-width: 1px;
+      stroke-linecap: round;
+      transform-origin: 0 0;
+      transition: all 1s;
+    }
+    .text {
+      max-width: 55%;
+      max-height: 40%;
+      position: absolute;
+      bottom: 10%;
+      left: 50%;
+      transform: translate(-50%);
+    }
+    .value-text {
+      font-size: var(--ha-font-size-l);
+      fill: var(--primary-text-color);
+      direction: ltr;
+    }
+  `;
+}
+
+class HaTooltip extends LitElement {
+  @property() for?: string;
+  @property() placement = "top";
+
+  static styles = css`
+    :host {
+      display: none;
+    }
+  `;
+}
+
 const elements: [tag: string, element: CustomElementConstructor][] = [
   ["ha-card", HaCard],
   ["ha-svg-icon", HaSvgIcon],
@@ -229,11 +359,14 @@ const elements: [tag: string, element: CustomElementConstructor][] = [
   ["ha-icon-button", HaIconButton],
   ["ha-button", HaButton],
   ["ha-ripple", HaRipple],
+  ["ha-gauge", HaGauge],
+  ["ha-tooltip", HaTooltip],
 ];
 
 /**
  * The Home Assistant frontend elements the cards render: `ha-card`, the icons and the ripple at
- * rest look as in Home Assistant; buttons are bare stand-ins and the ripple never reacts.
+ * rest look as in Home Assistant; buttons are bare stand-ins, the ripple never reacts and the
+ * tooltip never opens.
  */
 export const defineHaElements = (): void => {
   for (const [tag, element] of elements) {

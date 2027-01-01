@@ -17,6 +17,7 @@ import {
   type SelectedPeriod,
   shiftPeriod,
 } from "@flixlix-cards/shared/states/utils/selected-period";
+import { createHaCard } from "@flixlix-cards/shared/utils/create-ha-card";
 import { registerCustomCard } from "@flixlix-cards/shared/utils/register-custom-card";
 import { nonEmpty } from "@flixlix-cards/shared/utils/utils";
 import {
@@ -80,23 +81,6 @@ const startOfDay = (date: Date) => new Date(date.getFullYear(), date.getMonth(),
 
 const endOfDay = (date: Date) =>
   new Date(date.getFullYear(), date.getMonth(), date.getDate(), 23, 59, 59, 999);
-
-type CardHelpers = { createCardElement: (config: object) => unknown };
-
-const isCardHelpers = (value: unknown): value is CardHelpers =>
-  typeof value === "object" &&
-  value !== null &&
-  "createCardElement" in value &&
-  typeof value.createCardElement === "function";
-
-/** Creates one of HA's own cards; creating it makes HA load the card's module and elements. */
-const createHaCard = async (
-  config: object,
-  stillNeeded: () => boolean = () => true
-): Promise<unknown> => {
-  const helpers = await window.loadCardHelpers?.();
-  return isCardHelpers(helpers) && stillNeeded() ? helpers.createCardElement(config) : undefined;
-};
 
 /** HA's date range picker: a calendar popover with presets, as in HA's energy period selector. */
 const DATE_PICKER = "ha-date-range-picker";

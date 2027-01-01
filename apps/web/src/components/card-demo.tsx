@@ -3,6 +3,7 @@ import {
   breakdownDemo,
   type Demo,
   energyDemo,
+  gaugeDemo,
   houseDemo,
   periodDemo,
   powerDemo,
@@ -11,7 +12,7 @@ import {
 } from "@/components/demos";
 
 const demos: Record<
-  "power" | "house" | "energy" | "period" | "selector" | "breakdown" | "sortable",
+  "power" | "house" | "energy" | "period" | "selector" | "breakdown" | "gauge" | "sortable",
   Demo
 > = {
   power: powerDemo,
@@ -20,6 +21,7 @@ const demos: Record<
   period: periodDemo,
   selector: selectorDemo,
   breakdown: breakdownDemo,
+  gauge: gaugeDemo,
   sortable: sortableDemo,
 };
 

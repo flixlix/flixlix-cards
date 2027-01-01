@@ -2,6 +2,7 @@ import { type HomeAssistant } from "custom-card-helpers";
 import * as React from "react";
 
 import { type StateFixtures } from "@flixlix-cards/shared/preview/fake-hass";
+import { type EnergyPreferences } from "@flixlix-cards/shared/utils/energy-dashboard-entities";
 import { cn } from "cn";
 
 type CardElement = HTMLElement & { hass?: HomeAssistant; setConfig(config: object): void };
@@ -19,6 +20,7 @@ const loadPreview = () =>
     import("home-flow-card/source"),
     import("energy-flow-card-plus/source"),
     import("energy-breakdown-card/source"),
+    import("energy-gauge-bundle-card/source"),
     import("energy-period-selector-plus/source"),
     import("sortable-list-card/source"),
   ]).then(([elements, hass, picker, dropdown]) => {
@@ -89,6 +91,23 @@ const updated = (card: HTMLElement): Promise<unknown> =>
   "updateComplete" in card && card.updateComplete instanceof Promise
     ? card.updateComplete
     : Promise.resolve();
+
+const ENERGY_PREFERENCES: EnergyPreferences = {
+  energy_sources: [
+    {
+      type: "grid",
+      stat_energy_from: "sensor.grid_import_energy",
+      stat_energy_to: "sensor.grid_export_energy",
+    },
+    { type: "solar", stat_energy_from: "sensor.solar_energy" },
+    {
+      type: "battery",
+      stat_energy_from: "sensor.battery_discharge_energy",
+      stat_energy_to: "sensor.battery_charge_energy",
+    },
+  ],
+  device_consumption: [],
+};
 
 const DAY = 86_400_000;
 
@@ -218,6 +237,7 @@ export function CardPreview({
         templates,
         darkMode: scheme === "dark",
         energyCollection,
+        energyPreferences: ENERGY_PREFERENCES,
         statistics: (window) => growthOver(latestStates.current, window),
       });
     }

@@ -9,6 +9,7 @@ const cardConfigs: Record<CardType, JsonObject> = {
   "home-flow-card": { grid: { entity: "sensor.grid_power" } },
   "energy-flow-card-plus": { entities: { grid: { entity: "sensor.grid_import_energy" } } },
   "energy-breakdown-card": { entities: [{ entity: "sensor.ev_charger_power" }] },
+  "energy-gauge-bundle-card": { gauge_type: "autarky" },
   "sortable-list-card": { items: [{ key: "alpha" }, { key: "beta" }] },
 };
 

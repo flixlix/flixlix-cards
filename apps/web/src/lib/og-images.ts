@@ -6,6 +6,7 @@ export const OG_IMAGES = [
   "house",
   "energy",
   "breakdown",
+  "gauge",
   "period",
   "sortable",
 ] as const;
