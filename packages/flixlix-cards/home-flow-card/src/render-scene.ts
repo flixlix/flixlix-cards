@@ -89,7 +89,7 @@ export type SceneInput = {
    */
   reserveGenerator: boolean;
   /** A car at home: charging or feeding the home, or parked and faded. */
-  car?: "active" | "idle";
+  car?: "active" | "idle" | undefined;
   layout: SceneLayout;
 };
 

@@ -425,8 +425,8 @@ export const getEntityEnergyFromGrowthMap = (
 export type FossilEnergyConsumption = Record<string, number>;
 
 export type EnergyCollectionFossilData = {
-  co2SignalEntity?: string;
-  fossilEnergyConsumption?: FossilEnergyConsumption;
+  co2SignalEntity?: string | undefined;
+  fossilEnergyConsumption?: FossilEnergyConsumption | undefined;
 };
 
 export const subscribeEnergyCollectionData = (

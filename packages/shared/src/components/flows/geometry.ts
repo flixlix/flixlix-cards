@@ -18,13 +18,13 @@ export type FlowLayout = {
   /** Where the solar–battery axis crosses the grid–home axis. */
   hub: Point;
   home: Ring;
-  grid?: Ring;
-  solar?: Ring;
-  battery?: Ring;
-  rightTop?: Ring;
-  rightBottom?: Ring;
+  grid?: Ring | undefined;
+  solar?: Ring | undefined;
+  battery?: Ring | undefined;
+  rightTop?: Ring | undefined;
+  rightBottom?: Ring | undefined;
   /** Under the grid, left of the battery. */
-  auxiliary?: Ring;
+  auxiliary?: Ring | undefined;
 };
 
 export type LayoutNodes = {
@@ -210,16 +210,16 @@ export type FlowLine = { d: string; reversed: string };
 export type FlowPaths = {
   /** Pixels per line unit; flow dots have a radius of one unit. */
   scale: number;
-  solarToHome?: FlowLine;
-  solarToGrid?: FlowLine;
-  solarToBattery?: FlowLine;
-  gridToHome?: FlowLine;
-  batteryToHome?: FlowLine;
-  batteryToGrid?: FlowLine;
-  rightTopToHome?: FlowLine;
-  rightBottomToHome?: FlowLine;
+  solarToHome?: FlowLine | undefined;
+  solarToGrid?: FlowLine | undefined;
+  solarToBattery?: FlowLine | undefined;
+  gridToHome?: FlowLine | undefined;
+  batteryToHome?: FlowLine | undefined;
+  batteryToGrid?: FlowLine | undefined;
+  rightTopToHome?: FlowLine | undefined;
+  rightBottomToHome?: FlowLine | undefined;
   /** From the auxiliary node to the node it connects to. */
-  auxiliary?: FlowLine;
+  auxiliary?: FlowLine | undefined;
 };
 
 const flowLine = (path: Path): FlowLine => ({ d: toD(path), reversed: toD(reverse(path)) });

@@ -25,13 +25,13 @@ export type HeatPumpReading = {
 
 /** What the card draws beyond the shared nodes, each read as the nodes are. */
 export type HouseFixtures = {
-  car?: CarReading;
-  heatPump?: HeatPumpReading;
+  car?: CarReading | undefined;
+  heatPump?: HeatPumpReading | undefined;
   /**
    * The generator's energy over the period, on an energy card: it feeds the inverter beside the
    * grid whenever it ran. Live, the generator stands in for the grid during an outage instead.
    */
-  generator?: number | null;
+  generator?: number | null | undefined;
 };
 
 /**
@@ -61,7 +61,7 @@ export type HouseWire = {
    * Which side of the node's route the wire runs on, seen from the node, while the node has a
    * wire for each direction: -1 for the direction into the inverter, 1 for the one out of it.
    */
-  lane?: -1 | 1;
+  lane?: -1 | 1 | undefined;
 };
 
 const SOLAR = "var(--energy-solar-color)";

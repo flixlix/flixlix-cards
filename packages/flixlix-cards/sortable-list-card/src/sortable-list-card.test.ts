@@ -55,6 +55,8 @@ const baseConfig: SortableListCardConfig = {
   ],
 };
 
+const { entity: _entity, ...configWithoutEntity } = baseConfig;
+
 describe("sortable-list-card utils", () => {
   test("configKeys uses key, falling back to entity", () => {
     expect(
@@ -162,7 +164,7 @@ describe("sortable-list-card utils", () => {
   });
 
   test("buildSaveCall returns null when no entity and no save_action", () => {
-    expect(buildSaveCall({ ...baseConfig, entity: undefined }, ["a"])).toBeNull();
+    expect(buildSaveCall(configWithoutEntity, ["a"])).toBeNull();
   });
 });
 
@@ -340,8 +342,7 @@ describe("sortable-list-card", () => {
     const callService = vi.fn<CallService>();
     const card = await mount(
       {
-        ...baseConfig,
-        entity: undefined,
+        ...configWithoutEntity,
         save_action: { service: "script.persist", data: { order: "{value_list}" } },
       },
       makeHass("battery,ev,heating", callService)
@@ -392,8 +393,7 @@ describe("sortable-list-card", () => {
   test("without an entity the order stays local and is not reconciled", async () => {
     const card = await mount(
       {
-        ...baseConfig,
-        entity: undefined,
+        ...configWithoutEntity,
         save_action: { service: "script.persist", data: { order: "{value_csv}" } },
       },
       makeHass("", vi.fn<CallService>())

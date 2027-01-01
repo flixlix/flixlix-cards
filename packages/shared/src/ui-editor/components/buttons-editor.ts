@@ -30,17 +30,17 @@ export class ButtonsEditor extends LitElement {
 
   private _buttonKeys = new WeakMap<CardButton, string>();
 
-  private _sortable?: SortableJs;
+  private _sortable?: SortableJs | undefined;
 
   /** Keeps the dragged row's DOM slot so lit's `repeat` can reorder from the original position. */
-  private _dragPlaceholder?: Comment;
+  private _dragPlaceholder?: Comment | undefined;
 
-  public connectedCallback(): void {
+  public override connectedCallback(): void {
     super.connectedCallback();
     void loadHaForm();
   }
 
-  public disconnectedCallback(): void {
+  public override disconnectedCallback(): void {
     super.disconnectedCallback();
     this._sortable?.destroy();
     this._sortable = undefined;
@@ -71,7 +71,7 @@ export class ButtonsEditor extends LitElement {
     );
   }
 
-  protected render() {
+  protected override render() {
     const hass = this.hass;
     if (!hass || !this.config) {
       return html``;
@@ -135,7 +135,7 @@ export class ButtonsEditor extends LitElement {
     `;
   }
 
-  protected updated(): void {
+  protected override updated(): void {
     this._syncSortable();
   }
 
@@ -198,7 +198,7 @@ export class ButtonsEditor extends LitElement {
 
   private _computeLabel = (schema: HaFormLabelSchema) => computeEditorLabel(this.hass, schema);
 
-  static get styles(): CSSResultGroup {
+  static override get styles(): CSSResultGroup {
     return [
       sortableStyles,
       css`

@@ -1,3 +1,4 @@
+import { type ConfigPatch } from "@flixlix-cards/shared/types";
 import { loadHaForm } from "@flixlix-cards/shared/ui-editor/utils/load-ha-form";
 import { fireEvent, type HomeAssistant, type LovelaceCardEditor } from "custom-card-helpers";
 import { LitElement, css, html, nothing } from "lit";
@@ -150,12 +151,12 @@ export class EnergyBreakdownCardEditor extends LitElement implements LovelaceCar
     this._config = config;
   }
 
-  connectedCallback(): void {
+  override connectedCallback(): void {
     super.connectedCallback();
     void loadHaForm();
   }
 
-  protected render() {
+  protected override render() {
     if (!this.hass || !this._config) {
       return nothing;
     }
@@ -334,7 +335,10 @@ export class EnergyBreakdownCardEditor extends LitElement implements LovelaceCar
     this._update({ entities });
   }
 
-  private _patchEntity(index: number, patch: Partial<EnergyBreakdownEntityConfig>) {
+  private _patchEntity(
+    index: number,
+    patch: ConfigPatch<Omit<EnergyBreakdownEntityConfig, "entity">>
+  ) {
     if (!this._config) {
       return;
     }
@@ -404,7 +408,7 @@ export class EnergyBreakdownCardEditor extends LitElement implements LovelaceCar
     return LABELS[schema.name] ?? schema.label ?? schema.name;
   };
 
-  static styles = css`
+  static override styles = css`
     .root {
       display: flex;
       flex-direction: column;

@@ -90,7 +90,7 @@ export class HomeFlowCard extends LitElement {
   private _carStatus: CarStatus = "hidden";
   private _appliedCardState?: CardState;
   private readonly _pulseDurations = new WeakMap<Element, number>();
-  private _unitSlide?: ReturnType<typeof unitSlide>;
+  private _unitSlide?: ReturnType<typeof unitSlide> | undefined;
   private readonly _actions = new EntityActions(this, () => ({
     hass: this.hass,
     clickableEntities: this._config.clickable_entities,
@@ -115,7 +115,7 @@ export class HomeFlowCard extends LitElement {
     this._config = this._views.config ?? withDefaults(toFlowConfig(cardConfig));
   }
 
-  public connectedCallback() {
+  public override connectedCallback() {
     super.connectedCallback();
     if (typeof document !== "undefined") {
       document.addEventListener("visibilitychange", this._handleVisibilityChange);
@@ -125,7 +125,7 @@ export class HomeFlowCard extends LitElement {
     }
   }
 
-  public disconnectedCallback() {
+  public override disconnectedCallback() {
     if (typeof document !== "undefined") {
       document.removeEventListener("visibilitychange", this._handleVisibilityChange);
     }
@@ -147,7 +147,7 @@ export class HomeFlowCard extends LitElement {
     return 6;
   }
 
-  protected shouldUpdate(changedProps: PropertyValues<this>): boolean {
+  protected override shouldUpdate(changedProps: PropertyValues<this>): boolean {
     this._energy.subscribe();
     return cardShouldUpdate(
       changedProps,
@@ -162,7 +162,7 @@ export class HomeFlowCard extends LitElement {
     );
   }
 
-  protected willUpdate(changedProps: PropertyValues): void {
+  protected override willUpdate(changedProps: PropertyValues): void {
     super.willUpdate(changedProps);
     if (!this._config || !this.hass) {
       return;
@@ -212,7 +212,7 @@ export class HomeFlowCard extends LitElement {
     return car ? carStatus(this.hass, car, this._read, family, this._conditions.context) : "hidden";
   }
 
-  protected render(): TemplateResult | typeof nothing {
+  protected override render(): TemplateResult | typeof nothing {
     if (!this._config || !this.hass) {
       return nothing;
     }
@@ -280,7 +280,7 @@ export class HomeFlowCard extends LitElement {
     return this.hass.locale?.language ?? "en";
   }
 
-  protected updated(changedProps: PropertyValues): void {
+  protected override updated(changedProps: PropertyValues): void {
     super.updated(changedProps);
     if (!this._config || !this.hass || !this.shadowRoot) {
       return;
@@ -307,7 +307,7 @@ export class HomeFlowCard extends LitElement {
     return this._config.animate_numbers !== false && canAnimate;
   }
 
-  static styles = [styles, viewSelectorStyles, viewDropdownStyles];
+  static override styles = [styles, viewSelectorStyles, viewDropdownStyles];
 }
 
 declare global {

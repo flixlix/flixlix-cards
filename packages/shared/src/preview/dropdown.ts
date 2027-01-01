@@ -45,22 +45,22 @@ class Dropdown extends LitElement {
   // ponytail: a fixed popover stays put while the page scrolls; it closes on the next click.
   private close = () => this.menu?.hidePopover();
 
-  connectedCallback() {
+  override connectedCallback() {
     super.connectedCallback();
     addEventListener("scroll", this.close, { passive: true });
   }
 
-  disconnectedCallback() {
+  override disconnectedCallback() {
     super.disconnectedCallback();
     removeEventListener("scroll", this.close);
   }
 
-  render() {
+  override render() {
     return html`<slot name="trigger" @click=${this.toggle}></slot>
       <div popover role="menu" @click=${this.pick}><slot></slot></div>`;
   }
 
-  static styles = css`
+  static override styles = css`
     :host {
       display: inline-block;
     }
@@ -87,12 +87,12 @@ class DropdownItem extends LitElement {
   @property({ type: Boolean, reflect: true }) selected = false;
   @property({ type: Boolean, reflect: true }) checked = false;
 
-  connectedCallback() {
+  override connectedCallback() {
     super.connectedCallback();
     this.tabIndex = 0;
   }
 
-  updated() {
+  override updated() {
     const checkbox = this.type === "checkbox";
     this.setAttribute("role", checkbox ? "menuitemcheckbox" : "menuitem");
     if (checkbox) {
@@ -100,7 +100,7 @@ class DropdownItem extends LitElement {
     }
   }
 
-  render() {
+  override render() {
     return html`<span class="check">
         ${
           this.type === "checkbox" && this.checked
@@ -111,7 +111,7 @@ class DropdownItem extends LitElement {
       <slot></slot>`;
   }
 
-  static styles = css`
+  static override styles = css`
     :host {
       display: flex;
       align-items: center;
@@ -137,7 +137,7 @@ class DropdownItem extends LitElement {
 }
 
 class Divider extends LitElement {
-  static styles = css`
+  static override styles = css`
     :host {
       display: block;
       margin: 4px 0;

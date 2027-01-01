@@ -16,7 +16,7 @@ export const subscribeRenderTemplate = (
   onChange: (result: RenderTemplateResult) => void,
   params: {
     template: string;
-    entity_ids?: string | string[];
+    entity_ids?: string | string[] | undefined;
     variables?: Record<string, unknown>;
     timeout?: number;
     strict?: boolean;

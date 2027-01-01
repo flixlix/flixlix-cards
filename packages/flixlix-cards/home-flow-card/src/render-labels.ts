@@ -39,7 +39,7 @@ export const includeLabel = (
     valueSize = 1,
     scale = 1,
     layout,
-  }: { aside?: boolean; valueSize?: number; scale?: number; layout: SceneLayout }
+  }: { aside?: boolean; valueSize?: number | undefined; scale?: number; layout: SceneLayout }
 ) => {
   const anchor = labelAnchor(node, layout);
   const [x, y] = project(anchor.at);

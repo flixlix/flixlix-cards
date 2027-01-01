@@ -43,13 +43,13 @@ export type EnergyBreakdownCardConfig = LovelaceCardConfig & {
 
 export type ResolvedSegment = {
   key: string;
-  entity?: string;
+  entity?: string | undefined;
   name: string;
-  icon?: string;
+  icon?: string | undefined;
   color: string;
   value: number;
   percent: number;
   unit: string;
-  decimals?: number;
+  decimals?: number | undefined;
   config?: EnergyBreakdownEntityConfig;
 };

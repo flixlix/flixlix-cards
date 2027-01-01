@@ -23,7 +23,7 @@ function cardMeta(
   overview?: { title?: string; h1?: string }
 ): Record<string, PageMeta> {
   const overviewH1 = overview?.h1 ?? `${name} for Home Assistant`;
-  const pages: { path: string; h1: string; title?: string; description: string }[] = [
+  const pages: { path: string; h1: string; title?: string | undefined; description: string }[] = [
     {
       path: base,
       h1: overviewH1,

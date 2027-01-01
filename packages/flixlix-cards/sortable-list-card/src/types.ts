@@ -31,7 +31,7 @@ export type SortableListCardConfig = LovelaceCardConfig & {
 export type ResolvedItem = {
   key: string;
   name: string;
-  icon?: string;
-  entity?: string;
-  state?: string;
+  icon?: string | undefined;
+  entity?: string | undefined;
+  state?: string | undefined;
 };

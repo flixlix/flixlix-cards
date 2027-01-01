@@ -107,7 +107,7 @@ for (const { scenario, title } of CASES) {
     await page.evaluate(() => document.fonts.ready);
     const { config, states, width } = await readCard(haCard);
 
-    const docs = await browser.newPage({ viewport: page.viewportSize() ?? undefined });
+    const docs = await browser.newPage({ viewport: page.viewportSize() });
     const playground = { yaml: JSON.stringify(config), states, width };
     const search = new URLSearchParams({ s: JSON.stringify(playground) });
     await docs.goto(`${DOCS_URL}/power-flow-card-plus/playground?${search}`);

@@ -61,10 +61,10 @@ export class EnergyBreakdownCard extends LitElement implements LovelaceCard {
 
   @query(".chart-host") private _chartHost?: HTMLElement;
 
-  private _outsideClickListener?: (event: PointerEvent) => void;
-  private _unsubEnergyPeriodListener?: () => void;
-  private _energyCollectionKey?: string;
-  private _energyRefreshInFlight?: Promise<void>;
+  private _outsideClickListener?: ((event: PointerEvent) => void) | undefined;
+  private _unsubEnergyPeriodListener?: (() => void) | undefined;
+  private _energyCollectionKey?: string | undefined;
+  private _energyRefreshInFlight?: Promise<void> | undefined;
   private _energyRefreshGeneration = 0;
   private _energyRefreshPending = false;
 
@@ -128,7 +128,7 @@ export class EnergyBreakdownCard extends LitElement implements LovelaceCard {
     return this._config?.chart_type === "bar" ? (legend ? 3 : 2) : legend ? 5 : 4;
   }
 
-  public connectedCallback(): void {
+  public override connectedCallback(): void {
     super.connectedCallback();
     if (typeof window !== "undefined" && typeof window.matchMedia === "function") {
       this._isCoarsePointer = window.matchMedia("(pointer: coarse)").matches;
@@ -137,14 +137,14 @@ export class EnergyBreakdownCard extends LitElement implements LovelaceCard {
     void this._refreshEnergyData();
   }
 
-  public disconnectedCallback(): void {
+  public override disconnectedCallback(): void {
     this._removeOutsideListener();
     this._unsubEnergyPeriodListener?.();
     this._unsubEnergyPeriodListener = undefined;
     super.disconnectedCallback();
   }
 
-  protected shouldUpdate(changed: PropertyValues<this>): boolean {
+  protected override shouldUpdate(changed: PropertyValues<this>): boolean {
     if (!this._config) {
       return true;
     }
@@ -153,7 +153,7 @@ export class EnergyBreakdownCard extends LitElement implements LovelaceCard {
     return cardShouldUpdate(changed, this.hass, entityIds);
   }
 
-  protected willUpdate(changed: PropertyValues): void {
+  protected override willUpdate(changed: PropertyValues): void {
     super.willUpdate?.(changed);
     if (!this._config || !this.hass) {
       return;
@@ -163,7 +163,7 @@ export class EnergyBreakdownCard extends LitElement implements LovelaceCard {
     }
   }
 
-  protected updated(changed: PropertyValues): void {
+  protected override updated(changed: PropertyValues): void {
     super.updated(changed);
     if (changed.has("_activeIndex")) {
       if (this._activeIndex !== null) {
@@ -358,7 +358,7 @@ export class EnergyBreakdownCard extends LitElement implements LovelaceCard {
     );
   }
 
-  protected render(): TemplateResult | typeof nothing {
+  protected override render(): TemplateResult | typeof nothing {
     if (!this._config || !this.hass) {
       return nothing;
     }
@@ -695,7 +695,7 @@ export class EnergyBreakdownCard extends LitElement implements LovelaceCard {
     `;
   }
 
-  static styles = css`
+  static override styles = css`
     :host {
       --ebc-track-color: var(--divider-color, rgba(0, 0, 0, 0.08));
       --ebc-track-strength: 0.35;

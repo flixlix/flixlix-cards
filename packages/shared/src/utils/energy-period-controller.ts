@@ -18,13 +18,13 @@ export type EnergyPeriodSource = {
   hass: HomeAssistant | undefined;
   /** The energy collection, i.e. the dashboard's date picker, to follow. */
   collectionKey: string | undefined;
-  period?: EnergyPeriodKey;
+  period?: EnergyPeriodKey | undefined;
   statisticIds: string[];
   /**
    * The low-carbon sensor and the grid import statistics its share is weighed by, fetched while
    * Home Assistant's collection does not carry the period's fossil consumption.
    */
-  fossil?: { entity: string; gridImportIds: string[] };
+  fossil?: { entity: string; gridImportIds: string[] } | undefined;
 };
 
 /**
@@ -37,10 +37,10 @@ export class EnergyPeriodController implements ReactiveController {
   private _growthMap: Record<string, number> = {};
   private _loaded = false;
   private _collectionFossil: EnergyCollectionFossilData = {};
-  private _fetchedFossil?: FossilEnergyConsumption;
-  private _unsubPeriod?: () => void;
-  private _unsubFossil?: () => void;
-  private _subscribedKey?: string;
+  private _fetchedFossil?: FossilEnergyConsumption | undefined;
+  private _unsubPeriod?: (() => void) | undefined;
+  private _unsubFossil?: (() => void) | undefined;
+  private _subscribedKey?: string | undefined;
   private _queue: Promise<void> = Promise.resolve();
   private _generation = 0;
   private _refreshPending = false;

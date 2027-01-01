@@ -95,12 +95,12 @@ export class EnergyPeriodSelectorPlus extends LitElement implements LovelaceCard
   @property({ attribute: false }) public hass!: HomeAssistant;
   @state() private _config?: EnergyPeriodSelectorPlusConfig;
   @state() private _range?: DateRange;
-  @state() private _period?: Period | "custom";
+  @state() private _period?: Period | "custom" | undefined;
   @state() private _compare = false;
   /** HA's own date selection card, kept hidden, so HA creates the energy collection. */
   @state() private _collectionCreator?: HTMLElement;
 
-  private _unwatch?: () => void;
+  private _unwatch?: (() => void) | undefined;
   private _datePickerRequested = false;
   private _creatorTimer?: ReturnType<typeof setTimeout>;
 
@@ -147,21 +147,21 @@ export class EnergyPeriodSelectorPlus extends LitElement implements LovelaceCard
     }
   }
 
-  public connectedCallback(): void {
+  public override connectedCallback(): void {
     super.connectedCallback();
     if (this.hass) {
       this._watch();
     }
   }
 
-  public disconnectedCallback(): void {
+  public override disconnectedCallback(): void {
     super.disconnectedCallback();
     this._unwatch?.();
     this._unwatch = undefined;
     clearTimeout(this._creatorTimer);
   }
 
-  protected willUpdate(changed: PropertyValues<this>): void {
+  protected override willUpdate(changed: PropertyValues<this>): void {
     if (this._datePickerShown) {
       void this._loadDatePicker();
     }
@@ -402,7 +402,7 @@ export class EnergyPeriodSelectorPlus extends LitElement implements LovelaceCard
     }).formatRange(start, end);
   }
 
-  protected render() {
+  protected override render() {
     if (!this._config || !this.hass) {
       return nothing;
     }
@@ -598,7 +598,7 @@ export class EnergyPeriodSelectorPlus extends LitElement implements LovelaceCard
     </ha-dropdown>`;
   }
 
-  static styles = css`
+  static override styles = css`
     :host {
       display: block;
       /* Home Flow Card's view picker track: the text color, faint, on the card. */

@@ -50,17 +50,17 @@ export class IndividualRowEditor extends LitElement {
 
   private _entityKeys = new WeakMap<IndividualDeviceType, string>();
 
-  private _sortable?: SortableJs;
+  private _sortable?: SortableJs | undefined;
 
   /** Keeps the dragged row's DOM slot so lit's `repeat` can reorder from the original position. */
-  private _dragPlaceholder?: Comment;
+  private _dragPlaceholder?: Comment | undefined;
 
-  public connectedCallback(): void {
+  public override connectedCallback(): void {
     super.connectedCallback();
     void loadHaForm();
   }
 
-  public disconnectedCallback() {
+  public override disconnectedCallback() {
     super.disconnectedCallback();
     this._destroySortable();
   }
@@ -74,7 +74,7 @@ export class IndividualRowEditor extends LitElement {
     return key;
   }
 
-  protected render() {
+  protected override render() {
     const hass = this.hass;
     if (!this.entities || !hass) {
       return html` <p>No entities configured.</p> `;
@@ -195,7 +195,7 @@ export class IndividualRowEditor extends LitElement {
     fireEvent(this, "config-changed", { config });
   }
 
-  protected firstUpdated(): void {
+  protected override firstUpdated(): void {
     this._createSortable();
   }
 
@@ -286,7 +286,7 @@ export class IndividualRowEditor extends LitElement {
     fireEvent(this, "entities-changed", { entities: newConfigEntities });
   }
 
-  static get styles(): CSSResultGroup {
+  static override get styles(): CSSResultGroup {
     return [
       sortableStyles,
       conditionsPanelStyles,

@@ -96,7 +96,7 @@ export class EnergyFlowCardPlus extends LitElement {
     };
   }
 
-  public connectedCallback() {
+  public override connectedCallback() {
     super.connectedCallback();
     if (typeof document !== "undefined") {
       document.addEventListener("visibilitychange", this._handleVisibilityChange);
@@ -106,7 +106,7 @@ export class EnergyFlowCardPlus extends LitElement {
     }
   }
 
-  public disconnectedCallback() {
+  public override disconnectedCallback() {
     if (typeof document !== "undefined") {
       document.removeEventListener("visibilitychange", this._handleVisibilityChange);
     }
@@ -132,7 +132,7 @@ export class EnergyFlowCardPlus extends LitElement {
     return flowCardGridOptions();
   }
 
-  protected shouldUpdate(changedProps: PropertyValues<this>): boolean {
+  protected override shouldUpdate(changedProps: PropertyValues<this>): boolean {
     if (!this._config) {
       return true;
     }
@@ -140,7 +140,7 @@ export class EnergyFlowCardPlus extends LitElement {
     return cardShouldUpdate(changedProps, this.hass, watchedEntities(this._config));
   }
 
-  protected willUpdate(changedProps: PropertyValues): void {
+  protected override willUpdate(changedProps: PropertyValues): void {
     super.willUpdate(changedProps);
     if (!this._config || !this.hass) {
       return;
@@ -165,7 +165,7 @@ export class EnergyFlowCardPlus extends LitElement {
     });
   }
 
-  protected render(): TemplateResult | typeof nothing {
+  protected override render(): TemplateResult | typeof nothing {
     const cardState = this._cardState;
     if (!this._config || !this.hass) {
       return nothing;
@@ -191,7 +191,7 @@ export class EnergyFlowCardPlus extends LitElement {
     );
   }
 
-  protected updated(changedProps: PropertyValues): void {
+  protected override updated(changedProps: PropertyValues): void {
     super.updated(changedProps);
     if (!this._config || !this.hass) {
       return;
@@ -216,5 +216,5 @@ export class EnergyFlowCardPlus extends LitElement {
     return { entity, gridImportIds: gridImportIds(this._config.entities.grid) };
   }
 
-  static styles = styles;
+  static override styles = styles;
 }

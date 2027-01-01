@@ -118,7 +118,7 @@ export type BatteryLook = {
   /** In [0, 1], or null without a state of charge entity. */
   soc: number | null;
   /** The bar's colour; without one it takes the card's own charge colour. */
-  level?: ChargeLevel;
+  level?: ChargeLevel | undefined;
 };
 
 const battery = ({ icon, soc, level }: BatteryLook): Shape[] => [
@@ -231,9 +231,9 @@ const heatPump = (layout: SceneLayout, running: boolean): Shape[] => {
 /** What the house shows: panels with solar, and each fixture that is configured. */
 export type ScenePresence = {
   solar: boolean;
-  battery?: BatteryLook;
+  battery?: BatteryLook | undefined;
   generator?: boolean;
-  heatPump?: { layout: SceneLayout; running: boolean };
+  heatPump?: { layout: SceneLayout; running: boolean } | undefined;
 };
 
 /** Walls and roof: drawn before the wires, which run on them. */

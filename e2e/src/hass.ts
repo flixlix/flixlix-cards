@@ -35,13 +35,13 @@ const parseJson = (text: string): unknown => (text ? JSON.parse(text) : null);
 
 async function request(
   path: string,
-  init: { method?: string; body?: Json | URLSearchParams; token?: string } = {}
+  init: { method?: string; body?: Json | URLSearchParams; token?: string | undefined } = {}
 ): Promise<unknown> {
   const headers: Record<string, string> = {};
   if (init.token) {
     headers.Authorization = `Bearer ${init.token}`;
   }
-  let body: string | URLSearchParams | undefined;
+  let body: string | URLSearchParams | null = null;
   if (init.body instanceof URLSearchParams) {
     body = init.body;
   } else if (init.body !== undefined) {
@@ -49,14 +49,14 @@ async function request(
     body = JSON.stringify(init.body);
   }
   const response = await fetch(`${HASS_URL}${path}`, {
-    method: init.method ?? (body === undefined ? "GET" : "POST"),
+    method: init.method ?? (body === null ? "GET" : "POST"),
     headers,
     body,
   });
   const text = await response.text();
   if (!response.ok) {
     throw new Error(
-      `${init.method ?? (body === undefined ? "GET" : "POST")} ${path} failed with ${response.status}: ${text}`
+      `${init.method ?? (body === null ? "GET" : "POST")} ${path} failed with ${response.status}: ${text}`
     );
   }
   return parseJson(text);

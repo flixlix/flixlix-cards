@@ -57,7 +57,7 @@ class DateRangePicker extends LitElement {
     );
   };
 
-  render() {
+  override render() {
     return html`<button class="icon" aria-label="Select a date range" @click=${() => this.open()}>
         <ha-svg-icon .path=${mdiCalendar}></ha-svg-icon>
       </button>
@@ -90,7 +90,7 @@ class DateRangePicker extends LitElement {
       </dialog>`;
   }
 
-  static styles = css`
+  static override styles = css`
     :host {
       position: relative;
       display: inline-block;

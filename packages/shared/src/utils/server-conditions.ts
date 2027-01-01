@@ -30,7 +30,7 @@ const keyOf = (condition: Condition) => JSON.stringify(condition);
 export class ServerConditionsController implements ReactiveController {
   private readonly _verdicts = new Map<string, ServerVerdict>();
   private readonly _subscriptions = new Map<string, Promise<UnsubscribeFunc>>();
-  private _connection?: Connection;
+  private _connection?: Connection | undefined;
   private _connected = false;
 
   readonly context: ConditionContext = {

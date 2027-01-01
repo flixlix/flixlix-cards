@@ -231,9 +231,9 @@ function CommandMenu({ onClose }: { onClose: () => void }) {
   }, [activeIndex]);
 
   function navigateTo(entry: SearchEntry) {
-    const [pathname, hash] = entry.to.split("#");
+    const [pathname = entry.to, hash] = entry.to.split("#");
     trackEvent("Open search result", { result: entry.to });
-    void router.navigate({ to: pathname, hash: hash ?? undefined });
+    void router.navigate({ to: pathname, ...(hash === undefined ? {} : { hash }) });
     onClose();
   }
 

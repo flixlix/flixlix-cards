@@ -9,10 +9,10 @@ import { type UnitFamily } from "./types";
 export type Formatter = (value: number | string | null, options?: FormatOptions) => string;
 
 type FormatOptions = {
-  unit?: string;
-  unitWhiteSpace?: boolean;
-  decimals?: number;
-  accept_negative?: boolean;
+  unit?: string | undefined;
+  unitWhiteSpace?: boolean | undefined;
+  decimals?: number | undefined;
+  accept_negative?: boolean | undefined;
   /** The value is a reading in W or Wh, so an explicit W/Wh-prefixed `unit` rescales it. */
   reading?: boolean;
 };
