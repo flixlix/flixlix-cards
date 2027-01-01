@@ -16,6 +16,12 @@ import noPacedKeyPoints from "./rules/no-paced-key-points.js";
 import noReactiveMutation from "./rules/no-reactive-mutation.js";
 import noUnsupportedCss from "./rules/no-unsupported-css.js";
 import noUnsupportedRuntimeApis from "./rules/no-unsupported-runtime-apis.js";
+import documentedOptions from "./rules/documented-options.js";
+import domainNames from "./rules/domain-names.js";
+import noAssertionBypass from "./rules/no-assertion-bypass.js";
+import noSwallowedError from "./rules/no-swallowed-error.js";
+import noTautologicalTest from "./rules/no-tautological-test.js";
+import testBesideModule from "./rules/test-beside-module.js";
 
 export default definePlugin({
   meta: { name: "flixlix" },
@@ -37,5 +43,11 @@ export default definePlugin({
     "no-reactive-mutation": noReactiveMutation,
     "no-unsupported-css": noUnsupportedCss,
     "no-unsupported-runtime-apis": noUnsupportedRuntimeApis,
+    "documented-options": documentedOptions,
+    "domain-names": domainNames,
+    "no-assertion-bypass": noAssertionBypass,
+    "no-swallowed-error": noSwallowedError,
+    "no-tautological-test": noTautologicalTest,
+    "test-beside-module": testBesideModule,
   },
 });

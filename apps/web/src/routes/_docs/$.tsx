@@ -1,4 +1,3 @@
-/* oxlint-disable typescript/only-throw-error -- TanStack Router signals not-found by throwing a Response */
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 
 import { PageHeader, PageLinks } from "@/components/docs/doc-primitives";

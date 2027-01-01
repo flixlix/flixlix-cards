@@ -424,14 +424,14 @@ export const getEntityEnergyFromGrowthMap = (
 
 export type FossilEnergyConsumption = Record<string, number>;
 
-export type EnergyCollectionFossilData = {
+export type CollectionFossilShare = {
   co2SignalEntity?: string;
   fossilEnergyConsumption?: FossilEnergyConsumption;
 };
 
-export const subscribeEnergyCollectionData = (
+export const subscribeEnergyCollection = (
   hass: HomeAssistant,
-  callback: (data: EnergyCollectionFossilData) => void,
+  callback: (data: CollectionFossilShare) => void,
   collectionKey?: string
 ): (() => void) | null => {
   const collection = getEnergyCollection(hass, collectionKey);

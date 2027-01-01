@@ -2,7 +2,7 @@ import {
   type RenderTemplateResult,
   subscribeRenderTemplate,
 } from "@flixlix-cards/shared/ha/template/ha-websocket";
-import { type FlowCardPlusConfig, type TemplatesObj } from "@flixlix-cards/shared/types";
+import { type FlowCardPlusConfig, type TemplateResults } from "@flixlix-cards/shared/types";
 import { type HomeAssistant } from "custom-card-helpers";
 import { type UnsubscribeFunc } from "home-assistant-js-websocket";
 import { type ReactiveController, type ReactiveElement } from "lit";
@@ -37,7 +37,7 @@ export class SecondaryTemplates implements ReactiveController {
     _host.addController(this);
   }
 
-  public templates(config: FlowCardPlusConfig): TemplatesObj {
+  public templates(config: FlowCardPlusConfig): TemplateResults {
     const result = (topic: string) => this._results[topic]?.result;
     return {
       gridSecondary: result("gridSecondary"),

@@ -293,8 +293,11 @@ export class EnergyPeriodSelectorPlus extends LitElement implements LovelaceCard
         energyDefaultPeriodStorageKey(this.hass, this._config?.collection_key),
         HA_PERIOD_PRESET[period]
       );
-    } catch {
-      // Storage is unavailable (private mode); the period still applies to this page.
+    } catch (error) {
+      // Storage is unavailable (private mode) or full; the period still applies to this page.
+      if (!(error instanceof DOMException)) {
+        throw error;
+      }
     }
   }
 

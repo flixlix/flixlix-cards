@@ -61,6 +61,7 @@ interface mainConfigOptions {
    * How flow dots move: `gpu` (Web Animations, off the main thread), `classic` (SVG
    * `<animateMotion>`, on the main thread as before 0.4.0) or `auto`, the default, which picks
    * `classic` on GPUs known to draw `gpu` dots wrong.
+   * @yamlOnly
    */
   dot_animation?: DotAnimationOption;
   no_labels?: boolean;
@@ -74,14 +75,21 @@ interface mainConfigOptions {
   sort_individual_devices?: boolean;
   allow_layout_break?: boolean;
   topology?: Topology;
-  /* LEGACY - JUST TO AVOID ERRORS */
+  /** @deprecated Use `kilo_threshold`. */
   w_threshold?: number;
+  /** @deprecated Use `base_decimals`. */
   w_decimals?: number;
+  /** @deprecated Use `kilo_decimals`. */
   kw_decimals?: number;
+  /** @deprecated Use `kilo_threshold`. */
   wh_threshold?: number;
+  /** @deprecated Use `kilo_threshold`. */
   wh_kwh_threshold?: number;
+  /** @deprecated Use `base_decimals`. */
   wh_decimals?: number;
+  /** @deprecated Use `kilo_decimals`. */
   kwh_decimals?: number;
+  /** @deprecated Use `mega_decimals`. */
   mwh_decimals?: number;
 }
 
@@ -129,7 +137,6 @@ interface Solar extends BaseConfigEntity {
   color?: ColorValue;
   color_icon?: boolean;
   color_value?: boolean;
-  color_label?: boolean;
   secondary_info?: SummableSecondaryInfoType;
   display_zero?: boolean;
   display_zero_state?: boolean;
@@ -157,7 +164,6 @@ interface FossilFuelPercentage extends BaseConfigEntity {
   display_zero_state?: boolean;
   display_zero_tolerance?: number;
   color_value?: boolean;
-  color_label?: boolean;
   unit_white_space?: boolean;
   calculate_flow_rate?: boolean | number;
   secondary_info: SecondaryInfoType;
@@ -179,7 +185,9 @@ export type ConfigEntities = {
   fossil_fuel_percentage?: FossilFuelPercentage;
   individual?: IndividualField;
   auxiliary?: Auxiliary;
+  /** @deprecated Use `individual`. */
   individual1?: IndividualField;
+  /** @deprecated Use `individual`. */
   individual2?: IndividualField;
 };
 

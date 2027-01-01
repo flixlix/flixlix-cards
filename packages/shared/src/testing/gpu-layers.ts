@@ -28,7 +28,7 @@ const nextLayerTree = (session: Session) =>
   });
 
 const readLayerReasons = async (): Promise<string[]> => {
-  const session = cdp() as unknown as Session;
+  const session = cdp() as Session;
   const tree = nextLayerTree(session);
   await session.send("LayerTree.enable");
   // LayerTree only reports on the next frame it commits, so paint something for one.

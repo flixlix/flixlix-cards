@@ -1,4 +1,3 @@
-/* oxlint-disable typescript/only-throw-error -- TanStack Router signals redirect and not-found by throwing a Response */
 import { createFileRoute, notFound, redirect } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/_docs/$card/configurator")({

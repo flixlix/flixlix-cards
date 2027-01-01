@@ -146,9 +146,9 @@ type CardOptions = CardKeys<PowerFlowCardPlusConfig> & {
   min_expected_value?: number;
   /** Where the wires' pulses are fastest, in the card's unit. Defaults to 2000. */
   max_expected_value?: number;
-  /** The older, live-only name of `min_expected_value`, in W. */
+  /** The older, live-only name of `min_expected_value`, in W. @deprecated */
   min_expected_power?: number;
-  /** The older, live-only name of `max_expected_value`, in W. */
+  /** The older, live-only name of `max_expected_value`, in W. @deprecated */
   max_expected_power?: number;
   /** Roll the numbers to their new value when a reading changes. Defaults to true. */
   animate_numbers?: boolean;

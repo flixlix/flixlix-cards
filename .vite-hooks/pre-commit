@@ -1,3 +1,2 @@
-if git diff --cached --name-only --diff-filter=ACMR | grep -q '^\.changeset/.*\.md$'; then
-  pnpm check:changesets
-fi
+# The same checks as CI, over the whole working tree: a changed type can break a file that isn't staged.
+pnpm check

@@ -4,9 +4,9 @@ declare global {
   }
 }
 
-type CardHelpers = { createCardElement: (config: object) => unknown };
+type CardElementFactory = { createCardElement: (config: object) => unknown };
 
-const isCardHelpers = (value: unknown): value is CardHelpers =>
+const createsCardElements = (value: unknown): value is CardElementFactory =>
   typeof value === "object" &&
   value !== null &&
   "createCardElement" in value &&
@@ -18,5 +18,7 @@ export const createHaCard = async (
   stillNeeded: () => boolean = () => true
 ): Promise<unknown> => {
   const helpers = await window.loadCardHelpers?.();
-  return isCardHelpers(helpers) && stillNeeded() ? helpers.createCardElement(config) : undefined;
+  return createsCardElements(helpers) && stillNeeded()
+    ? helpers.createCardElement(config)
+    : undefined;
 };

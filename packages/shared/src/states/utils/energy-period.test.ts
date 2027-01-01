@@ -11,7 +11,7 @@ import {
   findEnergyCollection,
   getEntityEnergyFromGrowthMap,
   getGlobalEnergyPeriodWindow,
-  subscribeEnergyCollectionData,
+  subscribeEnergyCollection,
   watchGlobalEnergyPeriodChanges,
 } from "./energy-period";
 
@@ -409,15 +409,15 @@ describe("getEntityEnergyFromGrowthMap", () => {
   });
 });
 
-describe("subscribeEnergyCollectionData", () => {
+describe("subscribeEnergyCollection", () => {
   test("is null without an energy collection", () => {
-    expect(subscribeEnergyCollectionData(hassWithConnection({}), vi.fn())).toBeNull();
+    expect(subscribeEnergyCollection(hassWithConnection({}), vi.fn())).toBeNull();
   });
 
   test("forwards the CO2 signal entity and fossil consumption of each update", () => {
     const collection = fakeEnergyCollection(day(1), day(2));
     const onData = vi.fn();
-    subscribeEnergyCollectionData(hassWithConnection({ _energy: collection }), onData);
+    subscribeEnergyCollection(hassWithConnection({ _energy: collection }), onData);
 
     collection.publish({
       co2SignalEntity: "sensor.co2",
@@ -433,7 +433,7 @@ describe("subscribeEnergyCollectionData", () => {
   test("drops malformed fossil data instead of passing it on", () => {
     const collection = fakeEnergyCollection(day(1), day(2));
     const onData = vi.fn();
-    subscribeEnergyCollectionData(hassWithConnection({ _energy: collection }), onData);
+    subscribeEnergyCollection(hassWithConnection({ _energy: collection }), onData);
 
     collection.publish({ co2SignalEntity: 42, fossilEnergyConsumption: { a: "1" } });
     collection.publish(null);
@@ -445,7 +445,7 @@ describe("subscribeEnergyCollectionData", () => {
   test("stops forwarding after unsubscribing", () => {
     const collection = fakeEnergyCollection(day(1), day(2));
     const onData = vi.fn();
-    const unsubscribe = subscribeEnergyCollectionData(
+    const unsubscribe = subscribeEnergyCollection(
       hassWithConnection({ _energy_custom: collection }),
       onData,
       "energy_custom"

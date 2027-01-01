@@ -4,7 +4,7 @@ import { type HassEntity } from "home-assistant-js-websocket";
 import { isEntityAvailable } from "./existence-entity";
 import { getFirstEntityName } from "./mutli-entity";
 
-export const getEntityStateObj = (
+export const findHassEntity = (
   hass: HomeAssistant,
   entity: string | undefined
 ): HassEntity | undefined => {

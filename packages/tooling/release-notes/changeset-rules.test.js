@@ -27,3 +27,11 @@ it("rejects a second paragraph and a long summary", () => {
 it("rejects an empty summary", () => {
   expect(changesetProblems(frontmatter)).toEqual(["the summary is empty"]);
 });
+
+it.each(["minor", "major"])("rejects a %s bump", (bump) => {
+  const changeset = `---\n"home-flow-card": patch\n"power-flow-card-plus": ${bump}\n---\n\nfeat: a new option.\n`;
+
+  expect(changesetProblems(changeset, "new-option")).toEqual([
+    expect.stringContaining(`bump \`patch\`, not \`${bump}\``),
+  ]);
+});

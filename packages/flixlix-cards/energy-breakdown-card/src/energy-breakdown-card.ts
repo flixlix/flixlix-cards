@@ -216,11 +216,8 @@ export class EnergyBreakdownCard extends LitElement implements LovelaceCard {
     }
     const generation = ++this._energyRefreshGeneration;
     if (this._energyRefreshInFlight) {
-      try {
-        await this._energyRefreshInFlight;
-      } catch {
-        /* swallow — about to retry */
-      }
+      // Only waits its turn: the refresh that started it gets its error.
+      await Promise.allSettled([this._energyRefreshInFlight]);
     }
     if (generation !== this._energyRefreshGeneration) {
       return;

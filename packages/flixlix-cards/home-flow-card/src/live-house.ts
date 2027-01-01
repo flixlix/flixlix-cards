@@ -4,7 +4,7 @@ import {
   powerReadings,
   wattsReader,
 } from "@flixlix-cards/shared/card-state";
-import { type TemplatesObj } from "@flixlix-cards/shared/types";
+import { type TemplateResults } from "@flixlix-cards/shared/types";
 import { type HomeAssistant } from "custom-card-helpers";
 import { carScene, carStatus } from "./car-node";
 import { drawHouse } from "./draw-house";
@@ -13,7 +13,7 @@ import { type FlowConfig } from "./types";
 export type LiveHouseInput = {
   config: FlowConfig;
   hass: HomeAssistant;
-  templates: TemplatesObj;
+  templates: TemplateResults;
   width: number;
   pageHidden: boolean;
   conditionContext: ConditionContext;

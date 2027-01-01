@@ -9,6 +9,7 @@ export type EnergyBreakdownEntityConfig = {
   color?: string;
   unit_of_measurement?: string;
   decimals?: number;
+  /** @yamlOnly */
   multiplier?: number;
   tap_action?: ActionConfig;
   hold_action?: ActionConfig;

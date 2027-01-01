@@ -283,12 +283,19 @@ function configOptions(
       ["button", "link", "navigate", "action"]
     ),
     make("kilo_decimals", `Decimals shown when ${card === "power" ? "kW" : "kWh"} are displayed.`),
+    make("mega_decimals", `Decimals shown when ${card === "power" ? "MW" : "MWh"} are displayed.`),
     make("base_decimals", `Decimals shown when ${card === "power" ? "W" : "Wh"} are displayed.`),
     make("keep_trailing_zeros", "Keep trailing zeros, e.g. 1.0 instead of 1."),
     make(
       "kilo_threshold",
       `${card === "power" ? "Watts" : "Watt-hours"} before switching to ${card === "power" ? "kW" : "kWh"}.`
     ),
+    make(
+      "mega_threshold",
+      `${card === "power" ? "Watts" : "Watt-hours"} before switching to ${card === "power" ? "MW" : "MWh"}.`
+    ),
+    make("disable_dots", "Keep the lines still, without flow dots."),
+    make("no_labels", "Hide the names above and below the circles."),
     make("min_flow_rate", "Time (s) for the fastest dot to travel 175px of line."),
     make("max_flow_rate", "Time (s) for the slowest dot to travel 175px of line."),
     make("clickable_entities", "Open the entity's more-info dialog when clicking a circle."),
@@ -351,8 +358,11 @@ function configOptions(
     make("state_of_charge", "Battery state of charge sensor (required).", "battery"),
     make("state_of_charge_unit", "Unit for the SoC.", "battery"),
     make("state_of_charge_decimals", "Decimals for the SoC.", "battery"),
+    make("show_state_of_charge", "Show or hide the SoC text.", "battery"),
     make("color_state_of_charge_value", "Coloring of the SoC text.", "battery"),
     make("subtract_individual", "Subtract individual devices from home consumption.", "home"),
+    make("circle_animation", "Turning-in animation of the home's ring.", "home"),
+    make("hide", "Hide the home circle.", "home"),
     make("override_state", "Use the home entity state directly.", "home"),
     make("state_type", "fossil_fuel_percentage state type, power or percentage.", "fossil-fuel"),
     make(
@@ -366,6 +376,8 @@ function configOptions(
       "Calculated rate by default; false = fixed pace, number = seconds.",
       "fossil-fuel"
     ),
+    make("show_direction", "Arrow for an individual device's direction of flow.", "individual"),
+    make("use_metadata", "Take the name and icon from the entity.", "grid"),
     make("inverted_animation", "Reverse dot direction for an individual device.", "individual"),
     make("connect_to", "Auxiliary line to the grid, the battery or none.", "auxiliary"),
     make("decimals", "Decimals for a grid, solar, battery or individual device value.", "grid"),
@@ -394,7 +406,10 @@ function configOptions(
     ),
   ];
   if (card === "energy") {
-    opts.push(make("collection_key", "Bind to a specific energy collection.", "collection-key"));
+    opts.push(
+      make("collection_key", "Bind to a specific energy collection.", "collection-key"),
+      make("energy_date_selection", "Follow the selected period, or show current states.")
+    );
   }
   return opts;
 }

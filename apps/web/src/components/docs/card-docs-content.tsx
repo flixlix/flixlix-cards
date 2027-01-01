@@ -338,6 +338,12 @@ const ADVANCED_CARD_OPTIONS = (v: Variant): OptionRow[] => [
     description: `Decimals when ${v.unitKilo} are displayed.`,
   },
   {
+    name: "mega_decimals",
+    type: "number",
+    default: "2",
+    description: `Decimals when M${v.unit} are displayed.`,
+  },
+  {
     name: "base_decimals",
     type: "number",
     default: "1",
@@ -354,6 +360,12 @@ const ADVANCED_CARD_OPTIONS = (v: Variant): OptionRow[] => [
     type: "number",
     default: "0",
     description: v.thresholdDescription,
+  },
+  {
+    name: "mega_threshold",
+    type: "number",
+    default: "1000000",
+    description: `From how many ${v.unit} values are shown in M${v.unit}.`,
   },
   {
     name: "clickable_entities",
@@ -395,6 +407,12 @@ const ADVANCED_CARD_OPTIONS = (v: Variant): OptionRow[] => [
         icons, values and lines in the wrong place with <code>gpu</code> dots.
       </>
     ),
+  },
+  {
+    name: "disable_dots",
+    type: "boolean",
+    default: "false",
+    description: "Keep the lines still, without flow dots.",
   },
   // The energy card always uses the relative formula, so these never apply there
   ...(v.key === "energy"
@@ -486,6 +504,12 @@ const ADVANCED_CARD_OPTIONS = (v: Variant): OptionRow[] => [
       </>
     ),
   },
+  {
+    name: "no_labels",
+    type: "boolean",
+    default: "false",
+    description: "Hide the names above and below the circles.",
+  },
   ...(v.key === "energy"
     ? [
         {
@@ -498,6 +522,13 @@ const ADVANCED_CARD_OPTIONS = (v: Variant): OptionRow[] => [
               Defaults to the active dashboard's collection.
             </>
           ),
+        } satisfies OptionRow,
+        {
+          name: "energy_date_selection",
+          type: "boolean",
+          default: "true",
+          description:
+            "Show what each entity gained over the selected period. false shows its current state instead.",
         } satisfies OptionRow,
       ]
     : []),
@@ -567,6 +598,12 @@ const GRID_OPTIONS: OptionRow[] = [
     default: "false",
     description: "Invert sign convention (positive = production).",
   },
+  {
+    name: "use_metadata",
+    type: "boolean",
+    default: "false",
+    description: "Take the name and icon from the entity when name and icon are not set.",
+  },
 ];
 
 const SOLAR_OPTIONS: OptionRow[] = [
@@ -619,6 +656,12 @@ const SOLAR_OPTIONS: OptionRow[] = [
     type: "boolean",
     default: "false",
     description: "Invert sign convention.",
+  },
+  {
+    name: "use_metadata",
+    type: "boolean",
+    default: "false",
+    description: "Take the name and icon from the entity when name and icon are not set.",
   },
 ];
 
@@ -697,6 +740,18 @@ const BATTERY_OPTIONS: OptionRow[] = [
     default: "false",
     description: "Invert sign convention.",
   },
+  {
+    name: "use_metadata",
+    type: "boolean",
+    default: "false",
+    description: "Take the name and icon from the entity when name and icon are not set.",
+  },
+  {
+    name: "show_state_of_charge",
+    type: "boolean",
+    default: "true",
+    description: "Set to false to hide the SoC while it still picks the battery icon.",
+  },
 ];
 
 /** unit_of_measurement, unit_white_space and decimals, shared by grid, solar and battery. */
@@ -772,6 +827,24 @@ const HOME_OPTIONS: OptionRow[] = [
     type: "boolean",
     default: "false",
     description: "Use the entity state directly instead of recomputing from sources.",
+  },
+  {
+    name: "use_metadata",
+    type: "boolean",
+    default: "false",
+    description: "Take the name and icon from the entity when name and icon are not set.",
+  },
+  {
+    name: "circle_animation",
+    type: "boolean",
+    default: "true",
+    description: "Set to false to show the home's ring without its turning-in animation.",
+  },
+  {
+    name: "hide",
+    type: "boolean",
+    default: "false",
+    description: "Hide the home circle.",
   },
 ];
 
@@ -855,6 +928,18 @@ const INDIVIDUAL_OPTIONS: OptionRow[] = [
     description:
       "Show the device only while all of these conditions hold, in the format of a card's visibility tab. While hidden it counts as zero. The UI editor has them under Advanced Options.",
   },
+  {
+    name: "use_metadata",
+    type: "boolean",
+    default: "false",
+    description: "Take the name and icon from the entity when name and icon are not set.",
+  },
+  {
+    name: "show_direction",
+    type: "boolean",
+    default: "false",
+    description: "Show an arrow next to the value for the direction of the flow.",
+  },
 ];
 
 const FOSSIL_OPTIONS: OptionRow[] = [
@@ -921,6 +1006,12 @@ const FOSSIL_OPTIONS: OptionRow[] = [
     default: "true",
     description:
       "Unset or true uses the calculated flow rate, false a fixed pace, a number fixed seconds per 175px of line.",
+  },
+  {
+    name: "use_metadata",
+    type: "boolean",
+    default: "false",
+    description: "Take the name and icon from the entity when name and icon are not set.",
   },
 ];
 

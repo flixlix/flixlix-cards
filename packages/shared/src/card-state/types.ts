@@ -9,7 +9,7 @@ import {
   type NonFossilObject,
   type PowerFlowCardPlusConfig,
   type SolarObject,
-  type TemplatesObj,
+  type TemplateResults,
 } from "@flixlix-cards/shared/types";
 import { type HomeAssistant } from "custom-card-helpers";
 import { type ConditionContext } from "./conditions";
@@ -61,7 +61,7 @@ export type CardStateInput = {
   /** Used for names, icons, translations and non-numeric entity states only. */
   hass: HomeAssistant;
   readings: Readings;
-  templates: TemplatesObj;
+  templates: TemplateResults;
   /** The screen and the time, for an individual device's `visibility` conditions. */
   conditionContext: ConditionContext;
   /** Card content width in pixels. */

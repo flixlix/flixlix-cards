@@ -3,7 +3,7 @@ import { CIRCLE_CIRCUMFERENCE } from "@flixlix-cards/shared/const/circle";
 import {
   type FlowCardPlusConfig,
   type FlowRateModel,
-  type TemplatesObj,
+  type TemplateResults,
 } from "@flixlix-cards/shared/types";
 import { type HomeAssistant, NumberFormat, TimeFormat } from "custom-card-helpers";
 import * as fc from "fast-check";
@@ -45,7 +45,7 @@ const hassWith = (states: Record<string, string> = {}): HomeAssistant => {
   return hass as HomeAssistant;
 };
 
-const noTemplates: TemplatesObj = {
+const noTemplates: TemplateResults = {
   gridSecondary: undefined,
   solarSecondary: undefined,
   homeSecondary: undefined,

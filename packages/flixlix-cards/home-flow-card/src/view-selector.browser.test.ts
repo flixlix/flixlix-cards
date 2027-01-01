@@ -199,12 +199,14 @@ describe("view selector", () => {
   });
 
   test("an unknown view is a config error", () => {
-    const config = {
+    const config: object = {
       type: "custom:home-flow-card",
       ...card,
       views: ["live", "decade"],
-    } as unknown as HomeFlowCardConfig;
-    expect(() => new HomeFlowCard().setConfig(config)).toThrow("views takes any of");
+    };
+    expect(() => new HomeFlowCard().setConfig(config as HomeFlowCardConfig)).toThrow(
+      "views takes any of"
+    );
   });
 
   test("a node without an energy sensor is left out of the periods", async () => {
