@@ -1,7 +1,7 @@
 {
   "name": "energy-gauge-bundle-card",
   "private": true,
-  "version": "0.0.3",
+  "version": "0.0.4",
   "type": "module",
   "description": "Autarky and self-consumption gauges for the Home Assistant energy period",
   "keywords": [
