@@ -1,5 +1,11 @@
 # @flixlix-cards/web
 
+## 1.2.2
+
+### Patch Changes
+
+- **Docs:** Energy Gauge Bundle Card has its own pages, with live examples and every option. ([#580](https://github.com/flixlix/flixlix-cards/pull/580))
+
 ## 1.2.1
 
 ### Patch Changes
