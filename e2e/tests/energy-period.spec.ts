@@ -35,6 +35,30 @@ test("switching the period in energy-date-selection shows that period's imported
   await expect(ev).toHaveText(kWh(yesterday["sensor.ev_charger_energy"]));
 });
 
+test("energy-gauge-bundle-card follows the period with the energy dashboard's own sources", async ({
+  page,
+}) => {
+  test.skip(
+    new Date().getUTCHours() === 0,
+    "During the first UTC hour of the day the energy cards default to yesterday"
+  );
+  await openDashboard(page, CARD_DASHBOARDS["energy-gauge-bundle-card"]);
+  const gauge = (title: string) =>
+    cardByTitle(page, "energy-gauge-bundle-card", title).locator("ha-gauge");
+  await expect(gauge("Autarky")).toHaveText(/58\.3\s*%/);
+  await expect(gauge("Self-consumption")).toHaveText(/75\s*%/);
+  await expect(page.locator("hui-energy-self-sufficiency-gauge-card ha-gauge")).toHaveText(
+    /58\s*%/
+  );
+
+  await page
+    .locator("hui-energy-period-selector")
+    .getByRole("button", { name: /previous/i })
+    .click();
+
+  await expect(gauge("Autarky")).toHaveText(/35\.7\s*%/);
+});
+
 test("energy-period-selector-plus drives HA's own energy collection", async ({ page }) => {
   test.skip(
     new Date().getUTCHours() === 0,

@@ -6,7 +6,8 @@ export const GUIDE_LINKS = [
   {
     to: "/guides",
     title: "Which card to use",
-    description: "Live watts, an isometric house, period energy, a donut, a date picker or a list.",
+    description:
+      "Live watts, an isometric house, period energy, a donut, a gauge, a date picker or a list.",
   },
   {
     to: "/guides/solar-battery-power-flow",

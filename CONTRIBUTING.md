@@ -19,6 +19,7 @@ Each card is located in its own folder inside [`packages/flixlix-cards`](package
 - `home-flow-card`
 - `energy-flow-card-plus`
 - `energy-breakdown-card`
+- `energy-gauge-bundle-card`
 - `sortable-list-card`
 - `energy-period-selector-plus`
 

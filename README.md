@@ -13,6 +13,7 @@ This is a monorepo for all my Home Assistant cards, including their source code,
 - **[Home Flow Card](https://cards.flixlix.com/home-flow-card)** — the same live power as an isometric house. [README](packages/flixlix-cards/home-flow-card/README.md)
 - **[Energy Flow Card Plus](https://cards.flixlix.com/energy-flow-card-plus)** — solar, battery and grid energy over a day, week or year. [README](packages/flixlix-cards/energy-flow-card-plus/README.md)
 - **[Energy Breakdown Card](https://cards.flixlix.com/energy-breakdown-card)** — a donut or bar of where that energy went. [README](packages/flixlix-cards/energy-breakdown-card/README.md)
+- **[Energy Gauge Bundle Card](https://cards.flixlix.com/energy-gauge-bundle-card)** — how self-sufficient your home was, or how much of its solar it used, as a gauge. [README](packages/flixlix-cards/energy-gauge-bundle-card/README.md)
 - **[Energy Period Selector Plus](https://cards.flixlix.com/energy-period-selector-plus)** — a custom energy date picker for those cards. [README](packages/flixlix-cards/energy-period-selector-plus/README.md)
 - **[Sortable List Card](https://cards.flixlix.com/sortable-list-card)** — a drag-to-reorder list, including a HEMS load-priority list. [README](packages/flixlix-cards/sortable-list-card/README.md)
 

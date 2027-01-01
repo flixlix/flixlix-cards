@@ -121,6 +121,16 @@ const PAGE_META: Record<string, PageMeta> = {
     examples:
       "Copy-paste Energy Breakdown Card examples for Home Assistant: a donut of energy use, a stacked bar, and a legend showing values and percentages.",
   }),
+  ...cardMeta("/energy-gauge-bundle-card", "Energy Gauge Bundle Card", {
+    overview:
+      "Energy Gauge Bundle Card is a Home Assistant Lovelace card: a gauge of your home's autarky or solar self-consumption over the energy dashboard's period.",
+    installation:
+      "Install Energy Gauge Bundle Card on Home Assistant from its HACS custom repository or by hand. It reads your Energy dashboard, so it needs no entities.",
+    configuration:
+      "Configure Energy Gauge Bundle Card in Home Assistant: autarky or self-consumption, needle or bar, colour thresholds, range, name, tooltip and decimals.",
+    examples:
+      "Copy-paste Energy Gauge Bundle Card examples for Home Assistant: an autarky gauge, solar self-consumption, your own colour thresholds and a plain gauge.",
+  }),
   ...cardMeta("/sortable-list-card", "Sortable List Card", {
     overview:
       "Sortable List Card is a Home Assistant Lovelace card. Drag a list into order and save it with any service call. Built for a HEMS load-priority list.",

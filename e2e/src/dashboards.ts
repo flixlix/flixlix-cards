@@ -4,6 +4,7 @@ export const CARD_DASHBOARDS = {
   "home-flow-card": "home-flow",
   "energy-flow-card-plus": "energy-flow",
   "energy-breakdown-card": "energy-breakdown",
+  "energy-gauge-bundle-card": "energy-gauge",
   "sortable-list-card": "sortable-list",
 } as const;
 

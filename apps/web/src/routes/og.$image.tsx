@@ -43,6 +43,12 @@ const OG_CARDS: Record<OgImage, OgCard> = {
     demo: "breakdown",
     zoom: 0.72,
   },
+  gauge: {
+    eyebrow: "Home Assistant card",
+    title: "Energy Gauge Bundle Card",
+    tagline: "How much of your home ran without the grid, as a gauge, for any period.",
+    demo: "gauge",
+  },
   period: {
     eyebrow: "Home Assistant card",
     title: "Energy Period Selector Plus",

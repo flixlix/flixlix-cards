@@ -24,6 +24,7 @@ type CardSlug =
   | "home-flow-card"
   | "energy-flow-card-plus"
   | "energy-breakdown-card"
+  | "energy-gauge-bundle-card"
   | "energy-period-selector-plus"
   | "sortable-list-card";
 
@@ -99,10 +100,19 @@ const GROUPS: Group[] = [
         note: "Custom HACS repository",
       },
       {
+        slug: "energy-gauge-bundle-card",
+        title: "Energy Gauge Bundle Card",
+        summary:
+          "How much of your home ran without the grid, or how much of your solar you used yourself, as a gauge. It reads the sources of your Energy dashboard, so there is nothing to set up.",
+        preview: <CardDemo demo="gauge" width={400} />,
+        pages: NO_PLAYGROUND,
+        note: "Custom HACS repository",
+      },
+      {
         slug: "energy-period-selector-plus",
         title: "Energy Period Selector Plus",
         summary:
-          "Day, week, month, year or a custom range in Home Assistant's own calendar, plus previous, next and compare buttons. Drives both cards above.",
+          "Day, week, month, year or a custom range in Home Assistant's own calendar, plus previous, next and compare buttons. Drives the cards above.",
         preview: <CardDemo demo="selector" width={400} />,
         pages: ALL_PAGES,
       },

@@ -14,6 +14,8 @@ export const Route = createFileRoute("/_docs/$card/configurator")({
         throw redirect({ to: "/energy-period-selector-plus/playground", statusCode: 301 });
       case "energy-breakdown-card":
         throw redirect({ to: "/energy-breakdown-card", statusCode: 301 });
+      case "energy-gauge-bundle-card":
+        throw redirect({ to: "/energy-gauge-bundle-card", statusCode: 301 });
       case "sortable-list-card":
         throw redirect({ to: "/sortable-list-card", statusCode: 301 });
       default:
