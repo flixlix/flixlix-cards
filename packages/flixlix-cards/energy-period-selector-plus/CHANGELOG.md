@@ -1,5 +1,11 @@
 # energy-period-selector-plus
 
+## 0.4.1
+
+### Patch Changes
+
+- **Fix:** Flow lines and dots show again on browsers older than Chrome 87 (old Android tablets, kiosk webviews), which ignored `inset` and pushed them out of the card. ([#563](https://github.com/flixlix/flixlix-cards/pull/563), thanks [@omphteliba](https://github.com/omphteliba))
+
 ## 0.4.0
 
 ### Minor Changes
