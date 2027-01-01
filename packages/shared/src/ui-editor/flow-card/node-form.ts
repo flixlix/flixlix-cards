@@ -1,16 +1,23 @@
 import localize from "@flixlix-cards/shared/i18n";
 import { type UnitFamily } from "@flixlix-cards/shared/utils/energy-dashboard-entities";
 import {
-  columns,
   dropdown,
-  entityPicker,
   type FormField,
   type FormGroup,
   type FormSchema,
   plain,
+  sensorPicker,
   toggle,
 } from "../form-schema";
-import { invertState, nameAndIcon, tolerance, useMetadata } from "../schema/_schema-base";
+import { stateOfChargeSection } from "../schema/battery";
+import { stateTypeField } from "../schema/fossil-fuel-percentage";
+import {
+  invertState,
+  nameAndIcon,
+  readingSection,
+  tolerance,
+  useMetadata,
+} from "../schema/_schema-base";
 import { dropSpreadEntity } from "../utils/drop-spread-entity";
 import { entityIds } from "../utils/sensors";
 import { NODE_EDITORS, type NodeKind } from "./nodes";
@@ -20,7 +27,7 @@ import { NODE_EDITORS, type NodeKind } from "./nodes";
  * sensor or one per direction (`entity`), and what it does at zero (`display_zero` with
  * `display_zero_state`). These answers live in the form only.
  */
-type SensorCount = "one" | "two";
+export type SensorCount = "one" | "two";
 type AtZero = "show" | "hide_number" | "hide";
 
 type Node = Readonly<Record<string, unknown>>;
@@ -47,10 +54,25 @@ const atZero = (kind: NodeKind, node: Node): AtZero => {
   return hidesNumber && node.display_zero_state === false ? "hide_number" : "show";
 };
 
+const HOME_COLORS = ["color_value", "color_icon"];
+
+/** The home's colors can be `true` or `false`, which Home Assistant's dropdown shows as empty. */
+const homeColors = (node: Node, [from, to]: [readonly unknown[], readonly unknown[]]) =>
+  Object.fromEntries(
+    HOME_COLORS.filter((name) => from.includes(node[name])).map((name) => [
+      name,
+      to[from.indexOf(node[name])],
+    ])
+  );
+
+const COLOR_FLAGS = [true, false];
+const COLOR_WORDS = ["color_dynamically", "no_color"];
+
 export const toNodeForm = (kind: NodeKind, family: UnitFamily, node: Node = {}): Node => ({
   ...node,
   ...(isTwoWay(kind) ? { sensor_count: sensorCount(family, node) } : {}),
   ...(NODE_EDITORS[kind].displayZero === undefined ? {} : { at_zero: atZero(kind, node) }),
+  ...(kind === "home" ? homeColors(node, [COLOR_FLAGS, COLOR_WORDS]) : {}),
 });
 
 const entityFor = (count: unknown, entity: unknown) => {
@@ -81,6 +103,9 @@ export const fromNodeForm = (
   if (count !== before.sensor_count) {
     node.entity = entityFor(count, node.entity);
   }
+  if (kind === "home") {
+    return { ...node, ...homeColors(node, [COLOR_WORDS, COLOR_FLAGS]) };
+  }
   return answer === before.at_zero ? node : withAtZero(kind, node, answer);
 };
 
@@ -89,48 +114,36 @@ export const FLOW_LABELS = {
   battery: { consumption: "discharging", production: "charging" },
 } as const;
 
-const sensorCountField: FormField = {
-  name: "sensor_count",
-  required: true,
-  selector: {
-    select: {
-      mode: "list",
-      options: [
-        { value: "one", label: localize("editor.one_sensor") },
-        { value: "two", label: localize("editor.two_sensors") },
-      ],
-    },
-  },
-};
-
 const sensorPerDirection = (kind: "grid" | "battery"): FormGroup => ({
   type: "grid",
   name: "entity",
-  column_min_width: "200px",
   schema: (["consumption", "production"] as const).map((direction) =>
-    entityPicker(direction, { translation_key: FLOW_LABELS[kind][direction] })
+    sensorPicker(direction, { translation_key: FLOW_LABELS[kind][direction] })
   ),
 });
 
 const SENSOR_SCHEMAS: Record<Exclude<NodeKind, "grid" | "battery">, FormSchema> = {
-  solar: [entityPicker("entity"), invertState],
-  home: [entityPicker("entity"), plain(toggle("override_state", { help: "override_state" }))],
+  solar: [sensorPicker("entity"), invertState],
+  home: [sensorPicker("entity"), plain(toggle("override_state", { help: "override_state" }))],
   fossil_fuel_percentage: [
-    entityPicker("entity", { help: "fossil_entity" }),
+    sensorPicker("entity", { help: "fossil_entity" }),
     toggle("invert_state", { translation_key: "invert_state_non_fossil" }),
   ],
-  auxiliary: [entityPicker("entity")],
-  individual: [entityPicker("entity")],
+  auxiliary: [sensorPicker("entity")],
+  individual: [sensorPicker("entity")],
 };
 
-/** The fields for a node's sensor and which way it counts. */
+const hasSensor = ({ entity }: Node): boolean =>
+  (isCombo(entity) || typeof entity === "string") && entityIds(entity).length > 0;
+
+/** The fields for a node's sensor and, once there is one, which way it counts. */
 export const sensorSchema = (kind: NodeKind, form: Node): FormSchema => {
-  if (!isTwoWay(kind)) {
-    return SENSOR_SCHEMAS[kind];
+  if (isTwoWay(kind)) {
+    return form.sensor_count === "two"
+      ? [sensorPerDirection(kind)]
+      : [sensorPicker("entity"), ...(hasSensor(form) ? [invertState] : [])];
   }
-  return form.sensor_count === "two"
-    ? [sensorCountField, sensorPerDirection(kind)]
-    : [sensorCountField, entityPicker("entity"), invertState];
+  return hasSensor(form) ? SENSOR_SCHEMAS[kind] : SENSOR_SCHEMAS[kind].slice(0, 1);
 };
 
 const atZeroField = (hidesNumber: boolean): FormField =>
@@ -143,26 +156,44 @@ const atZeroField = (hidesNumber: boolean): FormField =>
         : []),
       { value: "hide", label: localize("editor.at_zero_hide") },
     ],
-    { required: true }
+    { required: true, writes: ["display_zero", "display_zero_state"] }
   );
 
 const displayStateField = plain(
-  dropdown("display_state", [
-    { value: "two_way", label: localize("editor.display_state_two_way") },
-    { value: "one_way_no_zero", label: localize("editor.display_state_one_way_no_zero") },
-    { value: "one_way", label: localize("editor.display_state_one_way") },
-  ])
+  dropdown(
+    "display_state",
+    [
+      { value: "two_way", label: localize("editor.display_state_two_way") },
+      { value: "one_way_no_zero", label: localize("editor.display_state_one_way_no_zero") },
+      { value: "one_way", label: localize("editor.display_state_one_way") },
+    ],
+    { default: "two_way" }
+  )
 );
 
+const readingSections = (kind: NodeKind): FormSchema => {
+  const { displayZero, hidesNumber = false, decimals } = NODE_EDITORS[kind];
+  return displayZero === undefined
+    ? []
+    : [
+        readingSection(decimals, [
+          ...(kind === "fossil_fuel_percentage" ? [stateTypeField] : []),
+          atZeroField(hidesNumber),
+          tolerance,
+          ...(isTwoWay(kind) ? [displayStateField] : []),
+        ]),
+      ];
+};
+
 /** Every other option of a node. */
-export const optionsSchema = (kind: NodeKind): FormSchema => {
-  const { displayZero, hidesNumber = false, lead, schema } = NODE_EDITORS[kind];
+export const optionsSchema = (kind: NodeKind, node: Node): FormSchema => {
+  const { lead, schema } = NODE_EDITORS[kind];
   return [
     ...(lead ? [lead] : []),
     ...nameAndIcon,
-    ...(displayZero === undefined ? [] : columns([atZeroField(hidesNumber), tolerance])),
-    ...(isTwoWay(kind) ? [displayStateField] : []),
-    useMetadata,
+    ...(hasSensor(node) ? [useMetadata] : []),
+    ...readingSections(kind),
+    ...(node.state_of_charge ? [stateOfChargeSection] : []),
     ...schema,
   ];
 };

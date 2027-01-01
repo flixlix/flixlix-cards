@@ -1,15 +1,21 @@
 import { css } from "lit";
 import { conditionsPanelStyles } from "../components/conditions-panel";
 import { sortableStyles } from "../utils/sortable-styles";
-import { directionStyles } from "./direction";
+import { choicesStyles } from "./choices";
+import { colorFieldStyles } from "./color-field";
+import { fieldsStyles } from "./fields";
 import { guidedSetupStyles } from "./guided-setup";
 import { nodeRowStyles } from "./node-row";
+import { searchStyles } from "./search";
 
 export const editorStyles = [
   sortableStyles,
   conditionsPanelStyles,
   nodeRowStyles,
-  directionStyles,
+  choicesStyles,
+  colorFieldStyles,
+  fieldsStyles,
+  searchStyles,
   guidedSetupStyles,
   css`
     ha-form {
@@ -37,22 +43,35 @@ export const editorStyles = [
 
     .add-device {
       display: block;
-      margin-top: 8px;
+      margin-top: 16px;
     }
 
     .remove-node {
       align-self: flex-start;
+      margin-inline-start: -8px;
+    }
+
+    .card-options {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* the sections Home Assistant's own editors fill continue the list of ours */
+    .sections + .section,
+    .sections + ha-expansion-panel.conditions {
+      margin-top: -16px;
+    }
+
+    .direction .hint {
+      display: block;
+      margin-top: 4px;
     }
 
     .sensor {
       display: flex;
       flex-direction: column;
       gap: 16px;
-    }
-
-    .buttons {
-      display: block;
-      margin-top: 24px;
     }
 
     .legacy-fields-alert {

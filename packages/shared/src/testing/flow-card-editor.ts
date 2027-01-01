@@ -46,8 +46,8 @@ export const formData = (form: Element): Record<string, unknown> => {
 
 /** Every option shown under a part of the editor. */
 export const shownOptions = (editor: Element, scope: string): string[] =>
-  [...query(editor, scope).querySelectorAll("ha-form")].flatMap((form) =>
-    fieldPaths(property(form, "schema"))
+  [...query(editor, scope).querySelectorAll<HTMLElement>(".field")].flatMap(
+    ({ dataset }) => dataset.option ?? []
   );
 
 /** The form under a part of the editor that holds an option. */
@@ -68,12 +68,20 @@ export const change = (form: Element, changes: Record<string, unknown>): void =>
   );
 };
 
+/** jsdom draws nothing, so it has nothing to scroll. */
+const ignoreScrolling = (): void => {
+  if (!("scrollIntoView" in Element.prototype)) {
+    Object.defineProperty(Element.prototype, "scrollIntoView", { value: () => undefined });
+  }
+};
+
 /** Mounts an editor and, like Home Assistant, feeds every config it writes back in. */
 export async function mountFlowCardEditor<T extends FlowCardPlusConfig>(
   editor: Editor & { setConfig: (config: T) => void },
   hass: HomeAssistant,
   config: T
 ) {
+  ignoreScrolling();
   let written: T | undefined;
   editor.hass = hass;
   editor.setConfig(config);

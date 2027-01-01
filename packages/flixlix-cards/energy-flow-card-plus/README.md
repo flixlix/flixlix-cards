@@ -612,9 +612,9 @@ This should give you something like this:
 
 ### UI Editor
 
-Everything is on one page. Each circle and device is a row that opens in place, and **Find an option** searches every option by its name, what it does or its YAML key. Grid and battery ask whether you have one sensor or two before they ask for an entity.
+Everything is on one page. Each circle and device is a row that opens in place, and **Find an option** searches every option by its name, what it does or its YAML key. Grid and battery ask whether you have one sensor or two before they ask for an entity. A row says so when Home Assistant no longer has its sensor.
 
-A new card fills in the sensors it can find from your energy dashboard. When it finds none, the editor starts with a few questions: what you have at home, how each of those is measured, and which devices to show. You can skip them.
+A new card fills in the sensors it can find from your energy dashboard. When it finds none, the editor starts with a few questions: what you have at home, how each of those is measured, and which devices to show. You can skip them. Until a circle has a sensor, the card says **Needs a sensor**.
 
 <img width="700" alt="The editor with the grid row open, asking for one sensor per direction" src="https://raw.githubusercontent.com/flixlix/flixlix-cards/main/packages/flixlix-cards/energy-flow-card-plus/assets/ui-editor.png">
 

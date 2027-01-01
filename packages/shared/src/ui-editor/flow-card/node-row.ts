@@ -10,7 +10,9 @@ import { mdiChevronDown, mdiChevronUp, mdiDrag } from "@mdi/js";
 import { type HomeAssistant } from "custom-card-helpers";
 import { css, html, nothing } from "lit";
 import { entityIds, reading } from "../utils/sensors";
-import { NODE_EDITORS, nodeConfig, type NodeKind, type NodeRef } from "./nodes";
+import { directionNow } from "./direction";
+import { FLOW_LABELS } from "./node-form";
+import { NODE_EDITORS, nodeConfig, nodeId, type NodeKind, type NodeRef } from "./nodes";
 
 const entityName = (hass: HomeAssistant, id: string): string =>
   nonEmpty(hass.states[id]?.attributes.friendly_name) ?? id;
@@ -34,6 +36,14 @@ export const nodeTitle = (
       : kindLabel(hass, ref.kind);
   return computeFieldName(hass, node, fallback);
 };
+
+/** The first sensor of a node that Home Assistant doesn't have, such as a renamed one. */
+const missingSensor = (
+  hass: HomeAssistant,
+  config: FlowCardPlusConfig,
+  ref: NodeRef
+): string | undefined =>
+  entityIds(nodeConfig(config, ref)?.entity).find((id) => hass.states[id] === undefined);
 
 /** The sensors a node reads, by name or, where the title already is that name, by id; the home's own sensor counts only when it overrides. */
 const sourceText = (hass: HomeAssistant, config: FlowCardPlusConfig, ref: NodeRef): string => {
@@ -61,6 +71,25 @@ const readingText = (
         .flatMap((id) => reading(hass, id) ?? [])
         .join(" / ");
 
+/** Which way the card takes a grid or battery sensor to flow, which its sign alone leaves open. */
+const directionText = (
+  hass: HomeAssistant,
+  config: FlowCardPlusConfig,
+  { kind }: NodeRef,
+  family: UnitFamily
+): string => {
+  const now =
+    family === "power" && (kind === "grid" || kind === "battery")
+      ? directionNow(hass, config.entities[kind])
+      : undefined;
+  return now && (kind === "grid" || kind === "battery")
+    ? localize(`editor.${FLOW_LABELS[kind][now]}`)
+    : "";
+};
+
+export const nodeIcon = (hass: HomeAssistant, config: FlowCardPlusConfig, ref: NodeRef): string =>
+  computeFieldIcon(hass, nodeConfig(config, ref), NODE_EDITORS[ref.kind].icon);
+
 type NodeRow = {
   hass: HomeAssistant;
   config: FlowCardPlusConfig;
@@ -74,8 +103,9 @@ type NodeRow = {
 
 /** A node as a row that opens in place. */
 export const nodeRowHtml = ({ hass, config, family, ref, open, onToggle, form }: NodeRow) => {
-  const { icon, color } = NODE_EDITORS[ref.kind];
-  return html`<div class="node ${ref.kind}">
+  const { color } = NODE_EDITORS[ref.kind];
+  const missing = missingSensor(hass, config, ref);
+  return html`<div class="node ${ref.kind} ${open ? "open" : ""}" data-place=${nodeId(ref)}>
     <div class="node-head">
       ${
         ref.kind === "individual"
@@ -88,15 +118,21 @@ export const nodeRowHtml = ({ hass, config, family, ref, open, onToggle, form }:
         aria-expanded=${open ? "true" : "false"}
         @click=${onToggle}
       >
-        <ha-icon
-          .icon=${computeFieldIcon(hass, nodeConfig(config, ref), icon)}
-          style="color: ${color}"
-        ></ha-icon>
+        <ha-icon .icon=${nodeIcon(hass, config, ref)} style="color: ${color}"></ha-icon>
         <span class="node-text">
           <span class="node-name">${nodeTitle(hass, config, ref)}</span>
-          <span class="node-source">${sourceText(hass, config, ref)}</span>
+          ${
+            missing === undefined
+              ? html`<span class="node-source">${sourceText(hass, config, ref)}</span>`
+              : html`<span class="node-source missing">
+                  ${hass.localize("ui.card.common.entity_not_found")}: ${missing}
+                </span>`
+          }
         </span>
-        <span class="node-reading">${readingText(hass, config, ref, family)}</span>
+        <span class="node-now">
+          <span class="node-reading">${readingText(hass, config, ref, family)}</span>
+          <span class="node-direction">${directionText(hass, config, ref, family)}</span>
+        </span>
         <ha-svg-icon .path=${open ? mdiChevronUp : mdiChevronDown}></ha-svg-icon>
       </button>
     </div>
@@ -119,6 +155,16 @@ export const nodeRowStyles = css`
   .node-head {
     display: flex;
     align-items: center;
+    border-radius: calc(var(--ha-card-border-radius, 12px) - 1px);
+  }
+
+  .node-head:hover {
+    background: var(--input-fill-color, rgba(127, 127, 127, 0.12));
+  }
+
+  .node.open .node-head {
+    border-end-start-radius: 0;
+    border-end-end-radius: 0;
   }
 
   .handle {
@@ -171,14 +217,31 @@ export const nodeRowStyles = css`
     font-size: 12px;
   }
 
-  .node-reading {
+  .node-source.missing {
+    color: var(--error-color, #db4437);
+  }
+
+  .node-now {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
     white-space: nowrap;
+  }
+
+  .node-direction {
+    color: var(--secondary-text-color);
+    font-size: 12px;
+  }
+
+  .node-toggle:focus-visible {
+    outline: 2px solid var(--primary-color);
+    outline-offset: -2px;
   }
 
   .node-form {
     display: flex;
     flex-direction: column;
-    gap: 24px;
-    padding: 8px 12px 16px;
+    gap: 16px;
+    padding: 8px 12px;
   }
 `;

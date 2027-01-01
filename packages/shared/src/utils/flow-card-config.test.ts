@@ -4,6 +4,7 @@ import {
   assertRenderableFlowCardConfig,
   clickableEntitiesWithDefault,
   displayZeroLinesWithDefaults,
+  needsSensor,
 } from "./flow-card-config";
 import { defaultValues } from "./get-default-config";
 
@@ -22,6 +23,17 @@ describe("flow card config", () => {
         fakeConfig({ entities: { solar: { entity: "sensor.solar" } } })
       )
     ).not.toThrow();
+  });
+
+  test.each([
+    { entities: {}, needs: true },
+    { entities: { grid: { entity: "" } }, needs: true },
+    { entities: { individual: [{ entity: "sensor.ev" }] }, needs: true },
+    { entities: { solar: { entity: "sensor.solar" } }, needs: false },
+    // these need converting first, which the error explains
+    { entities: { individual1: { entity: "sensor.ev" } }, needs: false },
+  ])("$entities waits for a sensor: $needs", ({ entities, needs }) => {
+    expect(needsSensor(fakeConfig({ entities } as Parameters<typeof fakeConfig>[0]))).toBe(needs);
   });
 
   test("display zero lines fall back per field to the defaults", () => {

@@ -21,10 +21,10 @@ const MODE_FIELDS: Record<string, FormField[]> = {
 export const displayZeroLinesSchema = (mode: string): FormGroup => ({
   name: "display_zero_lines",
   type: "grid",
-  column_min_width: "400px",
   schema: [
     dropdown("mode", ["show", "hide", "transparency", "grey_out", "custom"], {
       translation_key: "label.display_zero_lines",
+      default: "show",
     }),
     ...columns(MODE_FIELDS[mode] ?? []),
   ],

@@ -22,20 +22,22 @@ export type ConditionsPanel = {
   icon: string;
   conditions: unknown[];
   onChange: (conditions: unknown) => void;
+  /** Drawn without a border of its own, as part of a list. */
+  listed?: boolean;
 };
 
 /** A panel holding one list of conditions, open while it holds any. */
 export const conditionsPanelHtml = (
   hass: HomeAssistant,
-  { key, header, label, hint, icon, conditions, onChange }: ConditionsPanel
+  { key, header, label, hint, icon, conditions, onChange, listed = false }: ConditionsPanel
 ) => {
   const changed = (event: CustomEvent<{ value: unknown }>) => {
     event.stopPropagation();
     onChange(event.detail.value);
   };
   return html`<ha-expansion-panel
-    class="conditions ${key}"
-    outlined
+    class="conditions ${key} ${listed ? "section" : ""}"
+    ?outlined=${!listed}
     .header=${header}
     .expanded=${conditions.length > 0}
   >

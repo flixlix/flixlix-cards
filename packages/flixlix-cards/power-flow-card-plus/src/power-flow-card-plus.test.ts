@@ -53,6 +53,22 @@ async function renderCard(config: PowerFlowCardPlusConfig, hass: HomeAssistant) 
 }
 
 describe("render", () => {
+  test("says it needs a sensor until it has one to draw from", async () => {
+    const waiting = {
+      type: "custom:power-flow-card-plus",
+      entities: {},
+    } as PowerFlowCardPlusConfig;
+    const hass = makeHass({ "sensor.grid": "100" });
+    const { card, root, text } = await renderCard(waiting, hass);
+    expect(text(".needs-sensor")).toContain("Needs a sensor");
+
+    card.setConfig({ ...waiting, entities: { grid: { entity: "sensor.grid" } } });
+    await card.updateComplete;
+
+    expect(root.querySelector(".needs-sensor")).toBeNull();
+    expect(text(".circle-container.grid")).toContain("100");
+  });
+
   test("renders correctly", () => {
     const config = {
       type: "custom:power-flow-card-plus",

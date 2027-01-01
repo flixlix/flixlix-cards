@@ -14,6 +14,8 @@ export type FormField = {
   help?: string;
   /** What the card does while the option is unset. */
   default?: unknown;
+  /** The options a field that lives in the form only writes, also found by their names. */
+  writes?: readonly string[];
   required?: boolean;
 };
 
@@ -23,8 +25,6 @@ export type FormGroup = {
   name: string;
   title?: string;
   icon?: string;
-  expanded?: boolean;
-  column_min_width?: string;
   schema: FormSchema;
 };
 
@@ -67,9 +67,19 @@ export const textBox = (name: string, more: Partial<FormField> = {}): FormField 
   ...more,
 });
 
+/** What can hold a number to read, so a picker does not list every light and automation. */
+export const SENSOR_DOMAINS = ["sensor", "input_number", "number", "counter"];
+
 export const entityPicker = (name: string, more: Partial<FormField> = {}): FormField => ({
   name,
   selector: { entity: {} },
+  ...more,
+});
+
+/** A picker for what a node reads. */
+export const sensorPicker = (name: string, more: Partial<FormField> = {}): FormField => ({
+  name,
+  selector: { entity: { filter: { domain: SENSOR_DOMAINS } } },
   ...more,
 });
 
@@ -98,18 +108,19 @@ export const dropdown = (
 });
 
 const grid = (schema: FormSchema): FormGroup[] =>
-  schema.length > 0 ? [{ type: "grid", name: "", column_min_width: "200px", schema }] : [];
+  schema.length > 0 ? [{ type: "grid", name: "", schema }] : [];
 
-const isToggle = (entry: FormField | FormGroup) => !isGroup(entry) && "boolean" in entry.selector;
+export const isToggle = (entry: FormField | FormGroup): boolean =>
+  !isGroup(entry) && "boolean" in entry.selector;
 
-/**
- * Lays fields out in two columns where there is room, inputs before toggles: ha-form aligns a
- * row's cells at the top, so a toggle beside a taller input would sit off-centre.
- */
-export const columns = (fields: FormSchema): FormGroup[] => [
-  ...grid(fields.filter((field) => !isToggle(field))),
-  ...grid(fields.filter(isToggle)),
-];
+export const isColor = ({ selector }: FormField): boolean => "color_rgb" in selector;
+
+const isRow = (entry: FormField | FormGroup): boolean =>
+  !isGroup(entry) && (isColor(entry) || isToggle(entry));
+
+/** Lays fields out in two columns where there is room, colors and toggles in rows at the end. */
+export const columns = (fields: FormSchema): FormGroup[] =>
+  grid([...fields.filter((field) => !isRow(field)), ...fields.filter(isRow)]);
 
 /** A closed section; with a `name`, its fields are nested under that key. */
 export const section = (title: string, icon: string, schema: FormSchema, name = ""): FormGroup => ({
@@ -123,16 +134,34 @@ export const section = (title: string, icon: string, schema: FormSchema, name = 
 /** The groups a field sits in, outermost first. */
 export type Ancestors = readonly FormGroup[];
 
-/** The schema with only the fields that match, keeping the groups around them, opened. */
-export const filterSchema = (
+/** Where an option is in the config: the groups with a name, then its own. */
+export const optionPath = ({ name }: FormField, ancestors: Ancestors): string[] => [
+  ...ancestors.map((group) => group.name).filter(Boolean),
+  name,
+];
+
+/** Names a section by the titles on the way to it. */
+export const sectionPath = (ancestors: Ancestors): string =>
+  ancestors.flatMap(({ title }) => title ?? []).join("/");
+
+/** Every option of a schema with the groups it sits in. */
+export const optionsIn = (
   schema: FormSchema,
-  matches: (field: FormField, ancestors: Ancestors) => boolean,
   ancestors: Ancestors = []
+): { field: FormField; ancestors: Ancestors }[] =>
+  schema.flatMap((entry) =>
+    isGroup(entry) ? optionsIn(entry.schema, [...ancestors, entry]) : [{ field: entry, ancestors }]
+  );
+
+/** The fields that match, without the sections around them. */
+export const looseFields = (
+  schema: FormSchema,
+  matches: (field: FormField) => boolean
 ): FormSchema =>
   schema.flatMap((entry): FormSchema => {
     if (!isGroup(entry)) {
-      return matches(entry, ancestors) ? [entry] : [];
+      return matches(entry) ? [entry] : [];
     }
-    const inner = filterSchema(entry.schema, matches, [...ancestors, entry]);
-    return inner.length > 0 ? [{ ...entry, expanded: true, schema: inner }] : [];
+    const inner = looseFields(entry.schema, matches);
+    return entry.name && inner.length > 0 ? [{ ...entry, type: "grid", schema: inner }] : inner;
   });
