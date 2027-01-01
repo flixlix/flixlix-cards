@@ -616,6 +616,8 @@ Everything is on one page. Each circle and device is a row that opens in place, 
 
 A new card fills in the sensors it can find from your energy dashboard. When it finds none, the editor starts with a few questions: what you have at home, how each of those is measured, and which devices to show. You can skip them.
 
+<img width="700" alt="The editor with the grid row open, asking for one sensor per direction" src="https://raw.githubusercontent.com/flixlix/flixlix-cards/main/packages/flixlix-cards/energy-flow-card-plus/assets/ui-editor.png">
+
 ### Flow Formula
 
 This formula is based on the official formula used by the Energy Distribution card. Each line's flow rate is relative to all the other lines.

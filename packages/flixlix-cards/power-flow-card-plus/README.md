@@ -601,9 +601,15 @@ This should give you something like this:
 
 Everything is on one page. Each circle and device is a row that opens in place, and **Find an option** searches every option by its name, what it does or its YAML key. Grid and battery ask whether you have one sensor or two before they ask for an entity.
 
+<img width="700" alt="A search for decimals, listing the matching options of the card and of each circle" src="https://raw.githubusercontent.com/flixlix/flixlix-cards/main/packages/flixlix-cards/power-flow-card-plus/assets/ui-editor-search.png">
+
 Under a grid or battery sensor that counts both directions, the editor says what the card makes of its value right now, such as **Buying from the grid** or **Selling to the grid**. If that is wrong, pick the other one: it sets `invert_state` for you.
 
+<img width="700" alt="The editor with the battery row open: one sensor or two, its entity, and the direction check set to Charging" src="https://raw.githubusercontent.com/flixlix/flixlix-cards/main/packages/flixlix-cards/power-flow-card-plus/assets/ui-editor.png">
+
 A new card fills in the sensors it can find from your energy dashboard. When it finds none, the editor starts with a few questions: what you have at home, how each of those is measured, and which devices to show. You can skip them.
+
+<img width="700" alt="The setup question about how the grid is measured, with the card drawn next to it" src="https://raw.githubusercontent.com/flixlix/flixlix-cards/main/packages/flixlix-cards/power-flow-card-plus/assets/ui-editor-setup.png">
 
 ### Flow Formula
 
