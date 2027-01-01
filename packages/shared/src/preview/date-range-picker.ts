@@ -10,7 +10,9 @@ const toInput = (date: Date | undefined) =>
 /** `2026-11-08` → that day at local midnight; `undefined` for an empty or partial input. */
 const fromInput = (value: string): Date | undefined => {
   const [year, month, day] = value.split("-").map(Number);
-  return year && month && day ? new Date(year, month - 1, day) : undefined;
+  return year === undefined || month === undefined || day === undefined
+    ? undefined
+    : new Date(year, month - 1, day);
 };
 
 /**

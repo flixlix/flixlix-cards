@@ -7,7 +7,7 @@ import { CAR, CAR_PROFILES, profileAt } from "./shape.ts";
  */
 
 const normalized = (v: readonly number[]) => {
-  const length = Math.hypot(...v) || 1;
+  const length = Math.max(Math.hypot(...v), Number.EPSILON);
   return v.map((x) => x / length);
 };
 const dot = (a: readonly number[], b: readonly number[]) =>
@@ -42,11 +42,11 @@ const underGlass = (u: number, y: number, z: number) => {
 /** The roof's part of the canopy faces up; the side window faces out. */
 const facesUp = (normal: readonly (number | undefined)[]) => {
   const [nx = 0, ny = 0, nz = 0] = normal;
-  return nz / (Math.hypot(nx, ny, nz) || 1) >= 0.8;
+  return nz / Math.max(Math.hypot(nx, ny, nz), Number.EPSILON) >= 0.8;
 };
 
 const regionOf = (samples: Samples, index: number): number => {
-  if (!samples.covered[index]) {
+  if (samples.covered[index] !== 1) {
     return 0;
   }
   const [u, y, z, nx, ny, nz] = Array.from(samples.attributes.subarray(index * 6, index * 6 + 6));
@@ -124,7 +124,7 @@ export const carSurface = (grid: SampleGrid): CarSurface => {
     height: grid.height,
     regions,
     light: Float32Array.from({ length: count }, (_, i) =>
-      regions[i] ? Math.max(dot(normalAt(i), LIGHT), 0) ** 1.4 : -1
+      (regions[i] ?? 0) > 0 ? Math.max(dot(normalAt(i), LIGHT), 0) ** 1.4 : -1
     ),
     shine: Uint8Array.from({ length: count }, (_, i) =>
       regions[i] === BODY && dot(normalAt(i), HALFWAY) > 0.985 ? 1 : 0

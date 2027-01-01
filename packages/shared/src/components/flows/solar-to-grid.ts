@@ -1,9 +1,10 @@
 import { html, nothing } from "lit";
 import { flowDot } from "../flow-dot";
+import { carriesPower } from "./carries-power";
 import { type Flows } from "./index";
 
 const solarToGridDot = ({ animate, solar, flows, paths }: Flows) => {
-  if (!animate || !solar.state.toGrid || !solar.has) {
+  if (!animate || !carriesPower(solar.state.toGrid) || !solar.has) {
     return nothing;
   }
 

@@ -74,7 +74,7 @@ const readCard = (card: Locator) =>
     const config: unknown = parent && "config" in parent ? parent.config : undefined;
     const hass: unknown = "hass" in element ? element.hass : undefined;
     const allStates =
-      hass && typeof hass === "object" && "states" in hass && hass.states ? hass.states : {};
+      typeof hass === "object" && hass !== null && "states" in hass ? (hass.states ?? {}) : {};
     const ids = new Set(JSON.stringify(config).match(/\b[a-z_]+\.[a-z0-9_]+\b/g));
     const states: Record<string, unknown> = Object.fromEntries(
       Object.entries(allStates).filter(([id]) => ids.has(id))

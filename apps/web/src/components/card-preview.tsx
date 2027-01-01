@@ -147,7 +147,9 @@ const growthOver = (states: StateFixtures, { start, end }: { start: Date; end: D
   return Object.fromEntries(
     Object.entries(states).flatMap(([id, fixture]) => {
       const perUnit = wattHoursPer(fixture);
-      return perUnit ? [[id, Math.round(stateNumber(fixture) * perUnit * factor)]] : [];
+      return perUnit === undefined
+        ? []
+        : [[id, Math.round(stateNumber(fixture) * perUnit * factor)]];
     })
   );
 };

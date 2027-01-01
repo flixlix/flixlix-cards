@@ -41,7 +41,7 @@ export const carStatus = (
   if (car.idle && family === "power") {
     return conditionsMet(car.idle, hass, context) ? "idle" : "active";
   }
-  return read(car.entity) ? "active" : "idle";
+  return (read(car.entity) ?? 0) === 0 ? "idle" : "active";
 };
 
 /** The card's conditions, its individual devices' and its car's, for Home Assistant to check. */

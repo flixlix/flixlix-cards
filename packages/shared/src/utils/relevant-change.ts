@@ -25,7 +25,7 @@ export const hasRelevantChange = (
  * when it has a relevant change.
  */
 export const cardShouldUpdate = (
-  changed: PropertyValues<{ hass: HomeAssistant }>,
+  changed: PropertyValues<{ hass?: HomeAssistant }>,
   hass: HomeAssistant | undefined,
   entityIds: readonly string[]
 ): boolean =>

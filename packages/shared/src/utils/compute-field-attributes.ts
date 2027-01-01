@@ -2,7 +2,7 @@ import { type ConfigEntity } from "@flixlix-cards/shared/types";
 import { type HomeAssistant } from "custom-card-helpers";
 import { getEntityStateObj } from "../states/utils/get-entity-state-obj";
 import { computeEntityName } from "./entity-name";
-import { nonEmpty } from "./utils";
+import { isFilled, nonEmpty } from "./utils";
 
 /** An entity attribute for a node with `use_metadata`; a combo entity tries consumption first. */
 const metadataAttribute = (
@@ -59,7 +59,7 @@ export const computeFieldName = (
   field: ConfigEntity | undefined,
   fallback: string
 ): string => {
-  if (field?.name) {
+  if (field && isFilled(field.name)) {
     return fieldEntityName(hass, field, field.name) ?? fallback;
   }
   if (field?.use_metadata) {

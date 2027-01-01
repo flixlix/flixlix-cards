@@ -96,7 +96,7 @@ const targetZones = (hass: HomeAssistant, target: ZoneTarget & { exclude?: ZoneT
 /** The person's state while a zone is their active zone; a passive zone never is. */
 const activeZoneState = (hass: HomeAssistant, zone: string): string | undefined => {
   const state = hass.states[zone];
-  if (!state || state.attributes.passive) {
+  if (!state || state.attributes.passive === true) {
     return undefined;
   }
   return zone === "zone.home" ? "home" : state.attributes.friendly_name;

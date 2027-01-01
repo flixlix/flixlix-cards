@@ -22,7 +22,7 @@ export type LabelContext = {
   clickable: boolean;
   /** Numbers roll with number-flow; otherwise they are plain text. */
   animateNumbers: boolean;
-  locale: HomeAssistant["locale"];
+  locale: HomeAssistant["locale"] | undefined;
 };
 
 /**

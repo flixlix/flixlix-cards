@@ -92,7 +92,7 @@ const fewest = (run: readonly GridPoint[], tolerance: Tolerance): GridPoint[] =>
   if (!first || !last || run.length < 3) {
     return [...run];
   }
-  const length = distance(first, last) || 1e-9;
+  const length = Math.max(distance(first, last), 1e-9);
   const strays = run.map(
     (point) =>
       Math.abs(

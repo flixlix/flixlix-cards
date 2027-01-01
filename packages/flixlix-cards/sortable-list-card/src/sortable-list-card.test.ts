@@ -231,6 +231,17 @@ describe("sortable-list-card", () => {
     document.body.replaceChildren();
   });
 
+  test("a card connected before it gets hass renders once hass arrives", async () => {
+    const card = new SortableListCard();
+    card.setConfig({ ...baseConfig });
+    document.body.append(card);
+    await card.updateComplete;
+    expect(rows(card)).toHaveLength(0);
+
+    await setHass(card, makeHass("heating,ev,battery"));
+    expect(rowKeys(card)).toEqual(["heating", "ev", "battery"]);
+  });
+
   test("setConfig throws when items is not a list", () => {
     const card = new SortableListCard();
     const config: Partial<SortableListCardConfig> = { type: "custom:sortable-list-card" };

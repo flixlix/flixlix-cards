@@ -114,6 +114,22 @@ describe("powerReadings", () => {
     expect(result.solar).toEqual({ total: 350, secondary: 50 });
   });
 
+  test.each([
+    { secondary: "0", total: 0 },
+    { secondary: "unavailable", total: null },
+  ])("an unavailable solar entity plus $secondary W reads as $total", ({ secondary, total }) => {
+    const solar = {
+      entity: "sensor.roof",
+      secondary_info: { entity: "sensor.balcony", sum_total: true },
+    };
+    const result = readings(
+      { solar },
+      { "sensor.roof": ["unavailable"], "sensor.balcony": [secondary] }
+    );
+
+    expect(result.solar).toEqual({ total, secondary: 0 });
+  });
+
   describe("an individual with secondary_info.sum_total", () => {
     test.each([
       { main: "0", secondary: "7200", total: 7200 },

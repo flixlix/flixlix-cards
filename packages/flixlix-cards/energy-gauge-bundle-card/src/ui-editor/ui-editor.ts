@@ -150,7 +150,7 @@ const withoutDefaults = (
 
 @customElement("energy-gauge-bundle-card-editor")
 export class EnergyGaugeBundleCardEditor extends LitElement implements LovelaceCardEditor {
-  @property({ attribute: false }) public hass!: HomeAssistant;
+  @property({ attribute: false }) public hass?: HomeAssistant;
   @state() private _config?: EnergyGaugeBundleCardConfig;
 
   public setConfig(config: EnergyGaugeBundleCardConfig): void {

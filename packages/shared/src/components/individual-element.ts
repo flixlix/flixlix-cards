@@ -5,6 +5,7 @@ import {
   type IndividualObject,
 } from "@flixlix-cards/shared/types";
 import { html, nothing, type TemplateResult } from "lit";
+import { carriesPower } from "./flows/carries-power";
 import { type FlowLine } from "./flows/geometry";
 import { flowDot } from "./flow-dot";
 import { spacer } from "./spacer";
@@ -14,7 +15,7 @@ const stateShown = (node: IndividualObject): boolean =>
   node.field?.display_zero_state !== false || (node.state ?? 0) > (node.displayZeroTolerance ?? 0);
 
 export const isFlowing = (node: IndividualObject): boolean =>
-  !!node.state && node.state >= (node.displayZeroTolerance ?? 0);
+  carriesPower(node.state) && (node.state ?? 0) >= (node.displayZeroTolerance ?? 0);
 
 /** Icons for a dot running towards the device and away from it. */
 export type DirectionArrows = { inflow: string; outflow: string };

@@ -33,7 +33,7 @@ const FLIP_DURATION = 180;
 
 @customElement("sortable-list-card")
 export class SortableListCard extends LitElement implements LovelaceCard {
-  @property({ attribute: false }) public hass!: HomeAssistant;
+  @property({ attribute: false }) public hass?: HomeAssistant;
   @state() private _config?: SortableListCardConfig;
   @state() private _order: string[] = [];
   @state() private _dragging = false;
@@ -68,9 +68,6 @@ export class SortableListCard extends LitElement implements LovelaceCard {
   }
 
   public setConfig(config: SortableListCardConfig): void {
-    if (!config) {
-      throw new Error("Invalid configuration");
-    }
     if (!Array.isArray(config.items)) {
       throw new Error("`items` must be a list");
     }
@@ -89,12 +86,8 @@ export class SortableListCard extends LitElement implements LovelaceCard {
   }
 
   public disconnectedCallback(): void {
-    if (this._pendingTimer) {
-      clearTimeout(this._pendingTimer);
-    }
-    if (this._animTimer) {
-      clearTimeout(this._animTimer);
-    }
+    clearTimeout(this._pendingTimer);
+    clearTimeout(this._animTimer);
     this._cancelFlip();
     super.disconnectedCallback();
   }
@@ -113,22 +106,19 @@ export class SortableListCard extends LitElement implements LovelaceCard {
       return;
     }
     if (changed.has("hass") || changed.has("_config")) {
-      this._syncFromState();
+      this._syncFromState(this.hass, this._config);
     }
   }
 
-  private _syncFromState(): void {
-    if (!this._config) {
-      return;
-    }
+  private _syncFromState(hass: HomeAssistant, config: SortableListCardConfig): void {
     if (this._dragging) {
       return;
     }
-    const entity = this._config.entity;
+    const entity = config.entity;
     if (!entity) {
       return;
     }
-    const stateObj = this.hass.states[entity];
+    const stateObj = hass.states[entity];
     const cur = stateObj ? stateObj.state : "";
     if (this._pending !== null) {
       if (cur === this._pending) {
@@ -136,7 +126,7 @@ export class SortableListCard extends LitElement implements LovelaceCard {
       }
       return;
     }
-    const next = resolveOrder(this._config, cur);
+    const next = resolveOrder(config, cur);
     if (JSON.stringify(next) !== JSON.stringify(this._order)) {
       this._snapshotPositions();
       this._order = next;
@@ -145,10 +135,8 @@ export class SortableListCard extends LitElement implements LovelaceCard {
 
   private _clearPending(): void {
     this._pending = null;
-    if (this._pendingTimer) {
-      clearTimeout(this._pendingTimer);
-      this._pendingTimer = undefined;
-    }
+    clearTimeout(this._pendingTimer);
+    this._pendingTimer = undefined;
   }
 
   private _cancelFlip(): void {
@@ -202,7 +190,7 @@ export class SortableListCard extends LitElement implements LovelaceCard {
         return;
       }
       const delta = prevTop - row.getBoundingClientRect().top;
-      if (!delta) {
+      if (delta === 0) {
         return;
       }
       animated = true;
@@ -216,9 +204,7 @@ export class SortableListCard extends LitElement implements LovelaceCard {
   }
 
   private _scheduleAnimationEnd(): void {
-    if (this._animTimer) {
-      clearTimeout(this._animTimer);
-    }
+    clearTimeout(this._animTimer);
     this._animTimer = setTimeout(() => {
       this._animating = false;
       this._animTimer = undefined;
@@ -265,9 +251,7 @@ export class SortableListCard extends LitElement implements LovelaceCard {
     }
     if (this._config.entity) {
       this._pending = formatOrder(this._order, this._config.value_format ?? "csv");
-      if (this._pendingTimer) {
-        clearTimeout(this._pendingTimer);
-      }
+      clearTimeout(this._pendingTimer);
       this._pendingTimer = setTimeout(() => {
         this._pending = null;
         this._pendingTimer = undefined;
@@ -322,7 +306,7 @@ export class SortableListCard extends LitElement implements LovelaceCard {
     }
     const title = this._config.title;
     const resolved = resolveItems(this.hass, this._config);
-    if (!resolved.length) {
+    if (resolved.length === 0) {
       return html`<ha-card .header=${title}>
         <div class="empty">No items configured. Add some in the card editor.</div>
       </ha-card>`;
@@ -362,7 +346,7 @@ export class SortableListCard extends LitElement implements LovelaceCard {
     const showHandle = this._config?.show_handle !== false;
     const showArrows = this._config?.show_arrows !== false;
     const showRank = this._config?.show_rank !== false;
-    const showState = this._config?.show_state === true && item?.entity;
+    const showState = this._config?.show_state === true && !!item?.entity;
     const { dropBefore, dropAfter } = this._dropIndicator(index, total);
     return html`
       <div

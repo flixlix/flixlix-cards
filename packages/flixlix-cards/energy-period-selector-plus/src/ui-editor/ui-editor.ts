@@ -180,7 +180,7 @@ const fromFormData = (
   previous: PeriodDefinition
 ): PeriodDefinition => ({
   label: label ?? "",
-  duration: unit && count ? { [unit]: count } : previous.duration,
+  duration: unit && count !== undefined && count !== 0 ? { [unit]: count } : previous.duration,
   ...(starts ? { starts } : {}),
 });
 
@@ -218,7 +218,7 @@ const computeLabel = (field: { name: string }) => LABELS[field.name] ?? field.na
 
 @customElement("energy-period-selector-plus-editor")
 export class EnergyPeriodSelectorPlusEditor extends LitElement implements LovelaceCardEditor {
-  @property({ attribute: false }) public hass!: HomeAssistant;
+  @property({ attribute: false }) public hass?: HomeAssistant;
   @state() private _config?: EnergyPeriodSelectorPlusConfig;
   /** Which of the user's own periods is open for editing, by position among them. */
   @state() private _editing = -1;
@@ -283,12 +283,12 @@ export class EnergyPeriodSelectorPlusEditor extends LitElement implements Lovela
                 <span class="secondary">${describeDefinition(definition)}</span>
               </div>
               <ha-icon-button
-                .label=${nonEmpty(this.hass.localize("ui.common.edit")) ?? "Edit"}
+                .label=${nonEmpty(this.hass?.localize("ui.common.edit")) ?? "Edit"}
                 .path=${this._editing === index ? mdiChevronUp : mdiPencil}
                 @click=${() => (this._editing = this._editing === index ? -1 : index)}
               ></ha-icon-button>
               <ha-icon-button
-                .label=${nonEmpty(this.hass.localize("ui.common.delete")) ?? "Delete"}
+                .label=${nonEmpty(this.hass?.localize("ui.common.delete")) ?? "Delete"}
                 .path=${mdiClose}
                 class="remove"
                 @click=${() => this._removeDefinition(definition)}

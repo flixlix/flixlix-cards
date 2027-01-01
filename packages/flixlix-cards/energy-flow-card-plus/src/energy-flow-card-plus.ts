@@ -49,8 +49,8 @@ const isPageHidden = () => typeof document !== "undefined" && document.visibilit
 
 @customElement("energy-flow-card-plus")
 export class EnergyFlowCardPlus extends LitElement {
-  @property({ attribute: false }) public hass!: HomeAssistant;
-  @state() private _config!: EnergyFlowCardPlusConfig;
+  @property({ attribute: false }) public hass?: HomeAssistant;
+  @state() private _config?: EnergyFlowCardPlusConfig;
   private readonly _width = new WidthController(this, "#energy-flow-card-plus");
   @state() private _pageHidden = isPageHidden();
   private readonly _energy = new EnergyPeriodController(this, () => ({
@@ -63,7 +63,7 @@ export class EnergyFlowCardPlus extends LitElement {
   private _appliedCardState?: CardState;
   private readonly _actions = new EntityActions(this, () => ({
     hass: this.hass,
-    clickableEntities: this._config.clickable_entities,
+    clickableEntities: this._config?.clickable_entities ?? false,
   }));
   private readonly _flowLayout = new FlowLayoutController(this, "energy-flow-card-plus");
   private readonly _conditions = new ServerConditionsController(this, () => ({
@@ -210,7 +210,7 @@ export class EnergyFlowCardPlus extends LitElement {
    */
   private _fossilSource() {
     const entity = this._config?.entities.fossil_fuel_percentage?.entity;
-    if (this._config?.energy_date_selection === false || !entity) {
+    if (!this._config || this._config.energy_date_selection === false || !entity) {
       return undefined;
     }
     return { entity, gridImportIds: gridImportIds(this._config.entities.grid) };

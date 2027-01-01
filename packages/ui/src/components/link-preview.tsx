@@ -139,8 +139,8 @@ export const LinkPreviewContent = ({ children, className }: LinkPreviewContentPr
     motionCursorY.set(cursorPosition.y);
   }, [cursorPosition.x, cursorPosition.y, motionCursorX, motionCursorY]);
 
-  const offsetX = useTransform(motionCursorX, [0, triggerSize.width || 1], [-8, 8]);
-  const offsetY = useTransform(motionCursorY, [0, triggerSize.height || 1], [-8, 8]);
+  const offsetX = useTransform(motionCursorX, [0, Math.max(triggerSize.width, 1)], [-8, 8]);
+  const offsetY = useTransform(motionCursorY, [0, Math.max(triggerSize.height, 1)], [-8, 8]);
 
   const springX = useSpring(offsetX, { bounce: 0 });
   const springY = useSpring(offsetY, { bounce: 0 });

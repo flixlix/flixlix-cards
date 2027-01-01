@@ -102,7 +102,7 @@ export function substitute(value: unknown, ctx: SubstitutionContext): unknown {
   if (Array.isArray(value)) {
     return value.map((v) => substitute(v, ctx));
   }
-  if (value && typeof value === "object") {
+  if (typeof value === "object" && value !== null) {
     return substituteRecord(value, ctx);
   }
   return value;

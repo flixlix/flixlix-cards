@@ -5,8 +5,8 @@ import { html, LitElement, type TemplateResult } from "lit";
 import { property } from "lit/decorators.js";
 
 export class IndividualDevicesEditor extends LitElement {
-  public hass!: HomeAssistant;
-  @property({ attribute: false }) public config!: PowerFlowCardPlusConfig;
+  public hass?: HomeAssistant;
+  @property({ attribute: false }) public config?: PowerFlowCardPlusConfig;
 
   protected render(): TemplateResult {
     if (!this.config || !this.hass) {
@@ -25,6 +25,9 @@ export class IndividualDevicesEditor extends LitElement {
   }
 
   private _entitiesChanged = (ev: HASSDomEvent<HASSDomEvents["entities-changed"]>): void => {
+    if (!this.config) {
+      return;
+    }
     const config = {
       ...this.config,
       entities: {

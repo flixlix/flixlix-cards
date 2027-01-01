@@ -1,10 +1,11 @@
 import { html, nothing } from "lit";
 import { flowDot } from "../flow-dot";
+import { carriesPower } from "./carries-power";
 import { type Flows } from "./index";
 
 /** Runs from the grid to the battery, against the line's drawing direction. */
 const batteryFromGridDot = ({ animate, grid, flows, paths }: Flows) => {
-  if (!animate || !grid.state.toBattery || !paths.batteryToGrid) {
+  if (!animate || !carriesPower(grid.state.toBattery) || !paths.batteryToGrid) {
     return nothing;
   }
 
@@ -18,7 +19,7 @@ const batteryFromGridDot = ({ animate, grid, flows, paths }: Flows) => {
 };
 
 const batteryToGridDot = ({ animate, battery, flows, paths }: Flows) => {
-  if (!animate || !battery.state.toGrid) {
+  if (!animate || !carriesPower(battery.state.toGrid)) {
     return nothing;
   }
 

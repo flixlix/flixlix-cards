@@ -16,7 +16,7 @@ const pointText = ([x, y]: ScreenPoint) => `${round2(x)} ${round2(y)}`;
 
 /** The point `distance` from `from` towards `to`. */
 const towards = (from: ScreenPoint, to: ScreenPoint, distance: number): ScreenPoint => {
-  const length = Math.hypot(to[0] - from[0], to[1] - from[1]) || 1;
+  const length = Math.max(Math.hypot(to[0] - from[0], to[1] - from[1]), Number.EPSILON);
   return [
     from[0] + ((to[0] - from[0]) * distance) / length,
     from[1] + ((to[1] - from[1]) * distance) / length,
@@ -48,7 +48,7 @@ export const roundedPath = (points: readonly ScreenPoint[], radius: number): str
 
 /** The unit normal to the left of the segment from `from` to `to`, on screen. */
 const leftNormal = (from: ScreenPoint, to: ScreenPoint): ScreenPoint => {
-  const length = Math.hypot(to[0] - from[0], to[1] - from[1]) || 1;
+  const length = Math.max(Math.hypot(to[0] - from[0], to[1] - from[1]), Number.EPSILON);
   return [(to[1] - from[1]) / length, -(to[0] - from[0]) / length];
 };
 

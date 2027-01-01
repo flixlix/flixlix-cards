@@ -22,20 +22,20 @@ const twoWay = (read: EntityReader, entity: string | ComboEntity | undefined): T
   };
 };
 
-const solarReading = (hass: HomeAssistant, config: FlowCardPlusConfig, read: EntityReader) => {
+const solarReading = (config: FlowCardPlusConfig, read: EntityReader) => {
   const solar = config.entities.solar;
   if (!solar?.entity) {
     return { total: null, secondary: 0 };
   }
   const secondaryEntity = solar.secondary_info?.entity;
   const secondary =
-    solar.secondary_info?.sum_total && secondaryEntity
-      ? Math.max(getEntityStateWatts(hass, secondaryEntity), 0)
-      : 0;
+    solar.secondary_info?.sum_total && secondaryEntity ? read(secondaryEntity) : null;
+  const secondaryProduction = Math.max(secondary ?? 0, 0);
   const production = read(solar.entity);
   return {
-    total: production === null && !secondary ? null : (production ?? 0) + secondary,
-    secondary,
+    total:
+      production === null && secondary === null ? null : (production ?? 0) + secondaryProduction,
+    secondary: secondaryProduction,
   };
 };
 
@@ -48,7 +48,7 @@ export function powerReadings(hass: HomeAssistant, config: FlowCardPlusConfig): 
     status: "ready",
     family: "power",
     grid: twoWay(read, entities.grid?.entity),
-    solar: solarReading(hass, config, read),
+    solar: solarReading(config, read),
     battery: twoWay(read, entities.battery?.entity),
     home: entities.home?.override_state && entities.home.entity ? read(entities.home.entity) : null,
     generator: generator ? read(generator) : null,

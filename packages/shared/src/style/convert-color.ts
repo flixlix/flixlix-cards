@@ -1,4 +1,4 @@
-export const convertColorListToHex = (colorList: number[]): string => {
+export const convertColorListToHex = (colorList: number[] | null | undefined): string => {
   if (!colorList) {
     return "";
   }

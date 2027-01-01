@@ -6,6 +6,7 @@ import {
 import { nonFossilSchema } from "@flixlix-cards/shared/ui-editor/schema/fossil-fuel-percentage";
 import { individualSchema } from "@flixlix-cards/shared/ui-editor/schema/individual";
 import { solarSchema } from "@flixlix-cards/shared/ui-editor/schema/solar";
+import { isFilled } from "@flixlix-cards/shared/utils/utils";
 import { type HomeAssistant } from "custom-card-helpers";
 import { LitElement } from "lit";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vite-plus/test";
@@ -131,7 +132,7 @@ function fieldDefault(schema: unknown, name: string): unknown {
       return item.default;
     }
     const nested =
-      "schema" in item && !("name" in item && item.name)
+      "schema" in item && !("name" in item && isFilled(item.name))
         ? fieldDefault(item.schema, name)
         : undefined;
     if (nested !== undefined) {

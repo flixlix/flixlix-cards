@@ -92,7 +92,7 @@ export type GridPowerOutage = {
   entity_generator?: string;
 };
 
-export type IndividualDeviceType = BaseConfigEntity & {
+export type IndividualDeviceType = Omit<BaseConfigEntity, "entity" | "color"> & {
   entity: string;
   color?: ColorValue;
   /** Circle colour while the device draws nothing. */

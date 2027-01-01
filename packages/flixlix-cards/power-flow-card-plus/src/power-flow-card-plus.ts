@@ -44,15 +44,15 @@ const isPageHidden = () => typeof document !== "undefined" && document.visibilit
 
 @customElement("power-flow-card-plus")
 export class PowerFlowCardPlus extends LitElement {
-  @property({ attribute: false }) public hass!: HomeAssistant;
-  @state() private _config!: PowerFlowCardPlusConfig;
+  @property({ attribute: false }) public hass?: HomeAssistant;
+  @state() private _config?: PowerFlowCardPlusConfig;
   private readonly _width = new WidthController(this, "#power-flow-card-plus");
   @state() private _pageHidden = isPageHidden();
   private _cardState?: CardState;
   private _appliedCardState?: CardState;
   private readonly _actions = new EntityActions(this, () => ({
     hass: this.hass,
-    clickableEntities: this._config.clickable_entities,
+    clickableEntities: this._config?.clickable_entities ?? false,
   }));
   private readonly _flowLayout = new FlowLayoutController(this, "power-flow-card-plus");
   private readonly _conditions = new ServerConditionsController(this, () => ({

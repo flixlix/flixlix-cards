@@ -342,7 +342,7 @@ const hitsAt = (root: ShadowRoot, label: HTMLElement, x: number, y: number) =>
       return other === label ? [] : [`label ${other.className}`];
     }
     const drawn = ["polygon", "path"].includes(element.tagName.toLowerCase());
-    const ground = element.getAttribute("filter") ?? element.closest(".leader");
+    const ground = element.hasAttribute("filter") || element.closest(".leader") !== null;
     return drawn && !ground
       ? [element.closest("g[class]")?.getAttribute("class") ?? element.tagName]
       : [];

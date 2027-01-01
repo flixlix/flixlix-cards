@@ -64,7 +64,7 @@ const secondaryShown = (
   if (templateResult || info?.display_zero) {
     return true;
   }
-  if (!state) {
+  if (state === null) {
     return false;
   }
   if (!isNumberValue(state)) {
@@ -197,8 +197,10 @@ export const auxiliaryNode = (
   );
 };
 
-const byStateThenEntity = (a: IndividualSlot, b: IndividualSlot) =>
-  (b.node.state ?? 0) - (a.node.state ?? 0) || a.node.entity.localeCompare(b.node.entity);
+const byStateThenEntity = (a: IndividualSlot, b: IndividualSlot) => {
+  const byState = (b.node.state ?? 0) - (a.node.state ?? 0);
+  return byState === 0 ? a.node.entity.localeCompare(b.node.entity) : byState;
+};
 
 /** Cards narrower than this show two individual devices unless `allow_layout_break` is set. */
 const WIDTH_FOR_FOUR_INDIVIDUALS = 359;
